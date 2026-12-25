@@ -255,6 +255,42 @@ window.PACKS_INDEX = {
      ]
     }
    ]
+  },
+  {
+   "id": "math0",
+   "version": 4,
+   "bytes": 135283,
+   "counts": {
+    "lectures": 7,
+    "sections": 51,
+    "questions": 225,
+    "audio": 0
+   },
+   "name": "رياضة صفر",
+   "en": "Math 0 (Preparatory Mathematics)",
+   "short": "رياضة ٠",
+   "color": "teal",
+   "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة.",
+   "manifest": "packs/math0/manifest.json",
+   "versions": [
+    {
+     "version": 4,
+     "at": "2026-12-25",
+     "bytes": 135283,
+     "counts": {
+      "lectures": 7,
+      "sections": 51,
+      "questions": 225,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل — سبع محاضرات، من غير صوت لسه",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "data/math0.js",
+      "data/math0-audio.js"
+     ]
+    }
+   ]
   }
  ]
 };
