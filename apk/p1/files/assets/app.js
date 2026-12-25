@@ -50,7 +50,9 @@
     /* النسخ: ver = النسخة اللي بيتذاكر منها (فاضية = الأخيرة)،
        pv = النسخة اللي state.prog بتاعتها، vprog = تقدم النسخ القديمة،
        vmeta = اتفتحت/آخر فتح/عدد الفتحات لكل نسخة */
-    ver: {}, pv: {}, vprog: {}, vmeta: {}
+    ver: {}, pv: {}, vprog: {}, vmeta: {},
+    /* المؤسسات: كل واحدة فاتحة ولا مقفولة في القايمة (بتتحفظ) */
+    inst: {}
   };
   var state = load();
   var LSB = LS + ".bak";
@@ -372,21 +374,77 @@
   }
 
   /* ---------------- sidebar ---------------- */
+  /* المؤسسات من الكتالوج. الافتراضي: اللي الكتالوج قال عليه open،
+     وبعد كده اللي المستخدم فتحه أو قفله هو اللي يمشي. */
+  function instList() {
+    try {
+      if (window.PACKS && typeof window.PACKS.institutions === "function") return window.PACKS.institutions();
+    } catch (e) {}
+    return [{ id: "mansoura", name: "جامعة المنصورة", open: true, empty: "" }];
+  }
+  function instOf(id) {
+    try {
+      if (window.PACKS && typeof window.PACKS.instOf === "function") return window.PACKS.instOf(id);
+    } catch (e) {}
+    var l = instList();
+    return l[0].id;
+  }
+  function instOpen(x) {
+    var m = state.inst || {};
+    if (Object.prototype.hasOwnProperty.call(m, x.id)) return !!m[x.id];
+    return !!x.open;
+  }
+  function toggleInst(id) {
+    if (!id) return;
+    var cur = null;
+    for (var i = 0, l = instList(); i < l.length; i++) if (l[i].id === id) cur = l[i];
+    if (!cur) return;
+    state.inst = state.inst || {};
+    state.inst[id] = !instOpen(cur);
+    save(true);
+    renderSide(parse());     /* القايمة بس، من غير رسم الصفحة ولا حركة تمرير */
+  }
+
   function renderSide(r) {
-    var h = '<h4>المواد</h4><ul class="snav">';
+    var insts = instList();
+    var groups = {}, order = [];
+    insts.forEach(function (x) { groups[x.id] = []; order.push(x); });
     S.subjects.forEach(function (s) {
-      var on = (r.s && r.s.id === s.id) ? " on" : "";
-      /* نفس قاعدة الكارت: الحالة من اللي على الجهاز فعلاً، مش من «محقونة ولا لأ» */
-      var stt = subjectState(s);
-      var c = catalogCounts(s);
-      var n = (stt === "ready") ? s.lectures.length : ((c && c.lectures) ? c.lectures : "·");
-      var tag = "";
-      if (stt === "absent") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(تنزيل)</span>';
-      else if (stt === "downloading") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(بتنزّل)</span>';
-      h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
-        n + '</span><span>' + esc(s.short || s.name) + tag + '</span></a></li>';
+      var k = instOf(s.id);
+      if (!groups[k]) { groups[k] = []; order.push({ id: k, name: k, open: false, empty: "" }); }
+      groups[k].push(s);
     });
-    h += "</ul>";
+
+    var h = '<h4>المواد</h4>';
+    order.forEach(function (x) {
+      var open = instOpen(x);
+      var list = groups[x.id] || [];
+      h += '<button type="button" class="inst' + (open ? " open" : "") + '" data-inst="' + esc(x.id) + '"' +
+        ' aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="iname">' + esc(x.name) + '</span>' +
+        '<span class="icount">' + cnt(list.length) + '</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>';
+      if (!open) return;
+      if (!list.length) {
+        h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
+        return;
+      }
+      h += '<ul class="snav">';
+      list.forEach(function (s) {
+        var on = (r.s && r.s.id === s.id) ? " on" : "";
+        /* نفس قاعدة الكارت: الحالة من اللي على الجهاز فعلاً، مش من «محقونة ولا لأ» */
+        var stt = subjectState(s);
+        var c = catalogCounts(s);
+        var n = (stt === "ready") ? s.lectures.length : ((c && c.lectures) ? c.lectures : "·");
+        var tag = "";
+        if (stt === "absent") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(تنزيل)</span>';
+        else if (stt === "downloading") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(بتنزّل)</span>';
+        h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
+          n + '</span><span>' + esc(s.short || s.name) + tag + '</span></a></li>';
+      });
+      h += "</ul>";
+    });
 
     if (r.s && r.s.ready) {
       h += '<h4>محاضرات ' + esc(r.s.short || r.s.name) + "</h4><ul class=\"snav\">";
@@ -453,6 +511,19 @@
     return out.join("");
   }
 
+  /* عدد المواد في الرئيسية: إجمالي الكتالوج كله. مش بيتأثر بفتح أو قفل أي
+     مجموعة في القايمة — عدد كل مجموعة مكانه في راسها. */
+  function catalogTotal() {
+    var n = (S.subjects || []).length;
+    try {
+      if (window.PACKS && typeof window.PACKS.list === "function") {
+        var l = window.PACKS.list().length;
+        if (l > n) n = l;
+      }
+    } catch (e) {}
+    return n;
+  }
+
   function vHome() {
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
     S.subjects.forEach(function (s) {
@@ -484,7 +555,7 @@
       '<span class="stat">التقدم محفوظ على الجهاز</span>' +
       '</div></section>';
 
-    h += '<h2 class="h2">المواد <small>' + cnt(S.subjects.length) + ' مواد</small></h2><div class="subs">';
+    h += '<h2 class="h2">المواد <small>' + cnt(catalogTotal()) + ' مواد</small></h2><div class="subs">';
     S.subjects.forEach(function (s) {
       var stt = subjectState(s);
       var best = bestOf(s.id);
@@ -2260,6 +2331,12 @@
     document.getElementById("btnFocus").addEventListener("click", function () {
       document.body.classList.toggle("focus");
       save();
+    });
+    sideEl.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-inst]") : null;
+      if (!b) return;
+      e.preventDefault();
+      toggleInst(b.getAttribute("data-inst"));
     });
     document.getElementById("btnMenu").addEventListener("click", function () {
       document.body.classList.toggle("drawer");

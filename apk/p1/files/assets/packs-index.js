@@ -4,6 +4,7 @@ window.PACKS_INDEX = {
  "packs": [
   {
    "id": "electronics",
+   "inst": "mansoura",
    "version": 3,
    "bytes": 14615249,
    "counts": {
@@ -42,6 +43,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "math",
+   "inst": "mansoura",
    "version": 1,
    "bytes": 9529386,
    "counts": {
@@ -78,6 +80,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "computing",
+   "inst": "mansoura",
    "version": 2,
    "bytes": 10553178,
    "counts": {
@@ -114,6 +117,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "comm",
+   "inst": "mansoura",
    "version": 2,
    "bytes": 18376517,
    "counts": {
@@ -150,6 +154,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "programming",
+   "inst": "mansoura",
    "version": 1,
    "bytes": 17225979,
    "counts": {
@@ -186,6 +191,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "english",
+   "inst": "mansoura",
    "version": 1,
    "bytes": 25334306,
    "counts": {
@@ -222,6 +228,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "qadaya",
+   "inst": "mansoura",
    "version": 12,
    "bytes": 35543270,
    "counts": {
@@ -258,6 +265,7 @@ window.PACKS_INDEX = {
   },
   {
    "id": "math0",
+   "inst": "mansoura",
    "version": 4,
    "bytes": 135283,
    "counts": {
@@ -291,6 +299,56 @@ window.PACKS_INDEX = {
      ]
     }
    ]
+  },
+  {
+   "id": "infosys",
+   "inst": "future",
+   "version": 2,
+   "bytes": 116248,
+   "counts": {
+    "lectures": 4,
+    "sections": 32,
+    "questions": 121,
+    "audio": 0
+   },
+   "name": "نظم المعلومات",
+   "en": "Introduction to Information Systems",
+   "short": "نظم المعلومات",
+   "color": "blue",
+   "desc": "مقدمة في نظم المعلومات: البيانات والمعلومات والمعرفة وقيمة المعلومة، مكونات النظام وأنواعه، التجارة الإلكترونية، ERP و TPS، نظم المعلومات الإدارية ودعم القرار، إدارة المعرفة والذكاء الاصطناعي والأنظمة الخبيرة والواقع الافتراضي، وتطوير الأنظمة (الجدوى والنماذج الأولية وأدوات CASE) — شرح كامل وأسئلة محلولة.",
+   "manifest": "packs/infosys/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-25",
+     "bytes": 116248,
+     "counts": {
+      "lectures": 4,
+      "sections": 32,
+      "questions": 121,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/infosys/manifest.json",
+     "entry": [
+      "data/infosys.js",
+      "data/infosys-audio.js"
+     ]
+    }
+   ]
+  }
+ ],
+ "institutions": [
+  {
+   "id": "mansoura",
+   "name": "جامعة المنصورة",
+   "open": true
+  },
+  {
+   "id": "future",
+   "name": "المعهد العالي (المستقبل)",
+   "open": false,
+   "empty": "مواد المعهد هتنزل هنا"
   }
  ]
 };
