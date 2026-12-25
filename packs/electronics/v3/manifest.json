@@ -14,10 +14,10 @@
   "audio": 12
  },
  "entry": [
-  "data/electronics.js",
-  "data/electronics-en.js",
-  "data/electronics-quiz-en.js",
-  "data/electronics-audio.js"
+  "packs/electronics/v3/data/electronics.js",
+  "packs/electronics/v3/data/electronics-en.js",
+  "packs/electronics/v3/data/electronics-quiz-en.js",
+  "packs/electronics/v3/data/electronics-audio.js"
  ],
  "files": [
   {

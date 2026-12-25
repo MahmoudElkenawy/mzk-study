@@ -14,8 +14,8 @@
   "audio": 154
  },
  "entry": [
-  "data/comm.js",
-  "data/comm-audio.js"
+  "packs/comm/v2/data/comm.js",
+  "packs/comm/v2/data/comm-audio.js"
  ],
  "files": [
   {

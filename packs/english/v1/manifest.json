@@ -14,8 +14,8 @@
   "audio": 110
  },
  "entry": [
-  "data/english.js",
-  "data/english-audio.js"
+  "packs/english/v1/data/english.js",
+  "packs/english/v1/data/english-audio.js"
  ],
  "files": [
   {

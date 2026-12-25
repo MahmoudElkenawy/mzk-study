@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "computing",
+ "versions": [
+  {
+   "version": 2,
+   "at": "2026-12-25",
+   "bytes": 10553178,
+   "counts": {
+    "lectures": 12,
+    "sections": 148,
+    "questions": 224,
+    "audio": 12
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/computing/manifest.json",
+   "entry": [
+    "data/computing.js",
+    "data/computing-audio.js"
+   ]
+  }
+ ]
+}

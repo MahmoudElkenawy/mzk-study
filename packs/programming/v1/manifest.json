@@ -14,8 +14,8 @@
   "audio": 137
  },
  "entry": [
-  "data/programming.js",
-  "data/programming-audio.js"
+  "packs/programming/v1/data/programming.js",
+  "packs/programming/v1/data/programming-audio.js"
  ],
  "files": [
   {

@@ -581,3 +581,23 @@ body.drawer .side,body.drawer .side .snav,body.drawer .side .sub{background-imag
 body.drawer .side .snav a,body.drawer .side .sub a{color:var(--ink)}
 body.drawer .side .snav a .n{color:var(--ink2)}
 body.drawer .side h4{color:var(--ink3)}
+
+/* ===== نسخ المادة ===== */
+.vlist{display:grid;gap:12px}
+.vrow{border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(180deg,var(--s2),var(--s1))}
+.vrow.on{border-color:var(--cyan-line);background:linear-gradient(180deg,rgba(var(--cyan-rgb),.10),var(--s1))}
+.vhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vhead b{font-size:15.5px}
+.vtag{font-size:10.5px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--ink2);font-weight:600;line-height:1.7}
+.vtag.latest{color:var(--teal-t);border-color:var(--cyan-line);background:rgba(var(--cyan-rgb),.10);direction:ltr}
+.vtag.act{color:var(--teal-t);border-color:var(--cyan-line);background:rgba(var(--cyan-rgb),.08)}
+.vtag.wait{color:var(--amber-t);border-color:var(--amber-bg);background:rgba(var(--amber-rgb),.07)}
+.vline{font-size:12.3px;color:var(--ink2);margin-top:6px;line-height:1.7}
+.vline.dim{color:var(--ink3)}
+.vline.bad{color:var(--wrong-ink)}
+.vprog{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:12px;color:var(--ink3)}
+.vprog .bar{flex:1;min-width:60px}
+.vact{margin-top:11px;gap:8px}
+.vnote{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--amber-bg);background:rgba(var(--amber-rgb),.07);color:var(--amber-t);border-radius:14px;padding:11px 13px;font-size:12.8px;line-height:1.75;margin-bottom:14px}
+.vnote svg{width:16px;height:16px;flex:none;margin-top:3px}
+.vnote a{color:var(--amber-t);text-decoration:underline}

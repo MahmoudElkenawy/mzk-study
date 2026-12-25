@@ -14,8 +14,8 @@
   "audio": 12
  },
  "entry": [
-  "data/computing.js",
-  "data/computing-audio.js"
+  "packs/computing/v2/data/computing.js",
+  "packs/computing/v2/data/computing-audio.js"
  ],
  "files": [
   {

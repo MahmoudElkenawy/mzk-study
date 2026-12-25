@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "comm",
+ "versions": [
+  {
+   "version": 2,
+   "at": "2026-12-25",
+   "bytes": 18376517,
+   "counts": {
+    "lectures": 13,
+    "sections": 154,
+    "questions": 322,
+    "audio": 154
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/comm/manifest.json",
+   "entry": [
+    "data/comm.js",
+    "data/comm-audio.js"
+   ]
+  }
+ ]
+}

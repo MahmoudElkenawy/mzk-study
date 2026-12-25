@@ -14,8 +14,8 @@
   "audio": 9
  },
  "entry": [
-  "data/math.js",
-  "data/math-audio.js"
+  "packs/math/v1/data/math.js",
+  "packs/math/v1/data/math-audio.js"
  ],
  "files": [
   {

@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "programming",
+ "versions": [
+  {
+   "version": 1,
+   "at": "2026-12-25",
+   "bytes": 17225979,
+   "counts": {
+    "lectures": 12,
+    "sections": 137,
+    "questions": 300,
+    "audio": 137
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/programming/manifest.json",
+   "entry": [
+    "data/programming.js",
+    "data/programming-audio.js"
+   ]
+  }
+ ]
+}
