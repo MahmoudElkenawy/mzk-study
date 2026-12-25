@@ -46,6 +46,32 @@
     return null;
   }
   function info(id) { return byId[id] || null; }
+
+  /* ---------------- المؤسسات ----------------
+     الكتالوج هو اللي بيقول فيه كام مؤسسة واسم كل واحدة (institutions)،
+     وكل باك بيقول تبع مين (inst). مفيش رقم مكتوب في الكود: لو الكتالوج
+     مالوش مؤسسات خالص، بنعمل مؤسسة واحدة فيها كل المواد فمفيش حاجة تختفي،
+     وأي مادة من غير inst بتقع في أول مؤسسة. */
+  var FALLBACK_INST = { id: "mansoura", name: "جامعة المنصورة", open: true };
+  function institutions() {
+    var raw = (IDX.institutions || []).filter(function (x) { return x && x.id; });
+    var out = raw.map(function (x) {
+      return {
+        id: String(x.id),
+        name: String(x.name || x.short || x.id),
+        open: !!x.open,
+        empty: x.empty ? String(x.empty) : ""
+      };
+    });
+    return out.length ? out : [{ id: FALLBACK_INST.id, name: FALLBACK_INST.name, open: true, empty: "" }];
+  }
+  function instOf(id) {
+    var list = institutions();
+    var p = info(id) || {};
+    var k = p.inst || p.institution || "";
+    for (var i = 0; i < list.length; i++) if (list[i].id === k) return k;
+    return list[0].id;
+  }
   function bridge() { return window.MzkPacks || null; }
   function key(id, v) { return id + '@' + v; }
   function latestOf(id) {
@@ -408,6 +434,8 @@
     index: IDX,
     list: function () { return (IDX.packs || []).slice(); },
     info: info,
+    institutions: institutions,
+    instOf: instOf,
     latest: latestOf,
     versions: function (id) { return catalog(id).slice(); },
     versionInfo: recOf,
