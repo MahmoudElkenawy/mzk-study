@@ -373,10 +373,15 @@
     var h = '<h4>المواد</h4><ul class="snav">';
     S.subjects.forEach(function (s) {
       var on = (r.s && r.s.id === s.id) ? " on" : "";
+      /* نفس قاعدة الكارت: الحالة من اللي على الجهاز فعلاً، مش من «محقونة ولا لأ» */
+      var stt = subjectState(s);
+      var c = catalogCounts(s);
+      var n = (stt === "ready") ? s.lectures.length : ((c && c.lectures) ? c.lectures : "·");
+      var tag = "";
+      if (stt === "absent") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(تنزيل)</span>';
+      else if (stt === "downloading") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(بتنزّل)</span>';
       h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
-        (s.ready ? s.lectures.length : "·") + '</span><span>' + esc(s.short || s.name) +
-        (s.ready ? "" : ' <span style="font-size:10.5px;color:var(--ink3)">' +
-          ((window.PACKS && window.PACKS.status(s.id).state !== "present") ? "(تنزيل)" : "(قريبًا)") + '</span>') + '</span></a></li>';
+        n + '</span><span>' + esc(s.short || s.name) + tag + '</span></a></li>';
     });
     h += "</ul>";
 
@@ -416,13 +421,48 @@
   }
 
   /* ---------------- dashboard ---------------- */
+  /* أرقام المادة من الكتالوج: صح حتى لو المحتوى مش محقون لسه */
+  function catalogCounts(s) {
+    var rec = null;
+    try {
+      if (window.PACKS && typeof window.PACKS.versionInfo === "function") rec = window.PACKS.versionInfo(s.id, dv(s.id));
+      if (!rec && window.PACKS && typeof window.PACKS.info === "function") rec = window.PACKS.info(s.id);
+    } catch (e) { rec = null; }
+    return (rec && rec.counts) || (s.pack && s.pack.counts) || null;
+  }
+  /* حالة المادة الحقيقية: محقونة / على الجهاز بس مش محقونة / بتتنزّل / محتاجة تنزيل */
+  function subjectState(s) {
+    if (s.lectures && s.lectures.length) return "ready";
+    var pk = null;
+    try { pk = window.PACKS ? window.PACKS.status(s.id, dv(s.id)) : null; } catch (e) { pk = null; }
+    if (!pk) return "ready";
+    if (pk.state === "present" || pk.state === "preparing") return "present";
+    if (pk.state === "downloading") return "downloading";
+    if (pk.canLoad) return "web";        /* على الموقع: ملفات النسخة على السيرفر، بتتحمّل عند الفتح */
+    return "absent";
+  }
+  function countsLine(c) {
+    var out = [];
+    if (!c) return "";
+    if (c.lectures) out.push('<span>' + cnt(c.lectures) + ' محاضرة</span>');
+    if (c.questions) out.push('<span>·</span><span>' + cnt(c.questions) + ' سؤال</span>');
+    if (c.audio) out.push('<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(c.audio) + ' من ' + cnt(c.lectures || c.audio) + '</span>');
+    return out.join("");
+  }
+
   function vHome() {
-    var ready = readySubjects();
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
-    ready.forEach(function (s) {
-      nLec += s.lectures.length;
-      nAudio += audioN(s);
-      s.lectures.forEach(function (L) { nQ += L.quiz.length; nSec += L.sections.length; });
+    S.subjects.forEach(function (s) {
+      var stt = subjectState(s);
+      if (stt !== "ready" && stt !== "present" && stt !== "web") return;
+      if (stt === "ready") {
+        nLec += s.lectures.length;
+        nAudio += audioN(s);
+        s.lectures.forEach(function (L) { nQ += L.quiz.length; nSec += L.sections.length; });
+      } else {
+        var c = catalogCounts(s) || {};
+        nLec += +c.lectures || 0; nQ += +c.questions || 0; nSec += +c.sections || 0; nAudio += +c.audio || 0;
+      }
     });
     var last = lastPlace();
     var h = '<section class="hero"><h1>أهلاً بيك</h1>' +
@@ -443,23 +483,38 @@
 
     h += '<h2 class="h2">المواد <small>' + cnt(S.subjects.length) + ' مواد</small></h2><div class="subs">';
     S.subjects.forEach(function (s) {
-      var pct = s.ready ? subjPct(s) : 0;
+      var stt = subjectState(s);
       var best = bestOf(s.id);
-      var pk = window.PACKS ? window.PACKS.status(s.id, dv(s.id)) : null;
-      var absent = !!(pk && pk.state !== "present");
-      var pkMb = (pk && pk.bytes) ? (Math.round(pk.bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا" : "";
-      var meta = s.ready
-        ? '<span>' + cnt(s.lectures.length) + ' محاضرة</span><span>·</span><span>' +
-          cnt(s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0)) + ' سؤال</span>' +
-          (audioN(s) ? '<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(audioN(s)) + ' من ' + cnt(s.lectures.length) + '</span>' : '') +
-          (best != null ? '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>' : '')
-        : (absent ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>' : '<span>مش متبنية في المرحلة دي</span>');
+      var pk = null;
+      try { pk = window.PACKS ? window.PACKS.status(s.id, dv(s.id)) : null; } catch (e) { pk = null; }
+      var pct = verPct(s.id, dv(s.id));
+      if (pct == null) pct = 0;
+      var c = (stt === "ready")
+        ? { lectures: s.lectures.length, questions: s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0), audio: audioN(s) }
+        : catalogCounts(s);
+      var pkMb = (pk && pk.bytes) ? mbOf(pk.bytes) : "";
+      var pill, pillCls, meta;
+      if (stt === "ready" || stt === "present" || stt === "web") {
+        pillCls = "live";
+        pill = (stt === "ready" && pct) ? "كمّلت " + arNum(pct) + "٪" : "جاهزة";
+        meta = countsLine(c);
+        if (best != null) meta += '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>';
+      } else if (stt === "downloading") {
+        pillCls = "soon"; pill = "بتنزّل";
+        meta = '<span>بتنزّل دلوقتي' + (pkMb ? ' · ' + pkMb : '') + '</span>';
+      } else {
+        pillCls = "soon";
+        var canGet = !!(pk && (pk.canDownload || pk.canLoad));
+        pill = canGet ? "تنزيل" : "مش متاحة";
+        meta = canGet
+          ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>'
+          : '<span>مش على الجهاز ومش متاحة للتنزيل دلوقتي</span>';
+      }
       h += '<a class="subcard" href="#/s/' + s.id + '">' +
         '<div class="ico">' + glyph(s.id) + '</div>' +
         '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
-        '<div class="meta"><span class="pill ' + (s.ready ? "live" : "soon") + '">' +
-        (s.ready ? (pct ? "كمّلت " + arNum(pct) + "٪" : "جاهزة") : (absent ? "تنزيل" : "المرحلة الجاية")) + '</span>' + meta + '</div>' +
-        (s.ready ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
+        '<div class="meta"><span class="pill ' + pillCls + '">' + pill + '</span>' + meta + '</div>' +
+        ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
     });
     h += '</div><p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
     return h;
@@ -1976,6 +2031,7 @@
     state.zoom = z;
     var htmlEl = document.documentElement;
     var host = view || document.querySelector(".main");
+    var sideEl = document.getElementById("side");
     /* التكبير بيخص المحتوى بس. قبل كده كان zoom على <html> كله، فلما تصغّر
        الصفحة بتبقى أقصر من الشاشة: القايمة والإطار بيقفوا في نص الشاشة ويفضل
        فراغ تحت. دلوقتي الإطار (الهيدر، القايمة، المشغّل) بيفضل مقاس الشاشة
@@ -1983,6 +2039,12 @@
     if (htmlEl.style.zoom) htmlEl.style.zoom = "";
     if (ZOOM_NATIVE && host) {
       host.style.zoom = z === 1 ? "" : String(z);
+      /* القايمة الجانبية برّه المحتوى، فبتاخد نفس الزوم لوحدها عشان تصغر معاه،
+         وطولها في CSS = 100vh / --z فبتفضل واخدة الشاشة كلها. */
+      if (sideEl) {
+        sideEl.style.zoom = z === 1 ? "" : String(z);
+        sideEl.style.setProperty("--z", String(z));
+      }
       htmlEl.style.removeProperty("--fs");
       htmlEl.style.setProperty("--fs", (state.fs || 16) + "px");
     } else {
