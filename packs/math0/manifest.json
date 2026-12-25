@@ -1,12 +1,12 @@
 {
  "id": "math0",
- "version": 4,
+ "version": 7,
  "name": "رياضة صفر",
  "en": "Math 0 (Preparatory Mathematics)",
  "short": "رياضة ٠",
  "color": "teal",
  "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة.",
- "bytes": 135283,
+ "bytes": 180266,
  "counts": {
   "lectures": 7,
   "sections": 51,
@@ -20,13 +20,14 @@
  "files": [
   {
    "path": "data/math0.js",
-   "bytes": 135113,
-   "sha256": "60816f34378964c0b2c8571b7040139a15909f18ac19ea0cbedce20295a45217"
+   "bytes": 180096,
+   "sha256": "b949256f26810dc14cd60c2cfa9a49abc9fa5af61163527982867f4f9509baa4"
   },
   {
    "path": "data/math0-audio.js",
    "bytes": 170,
    "sha256": "dfbc58716a5adcc014b7be7aef9c1dde183ff5ef974817ea0f27d424266f28ab"
   }
- ]
+ ],
+ "inst": "mansoura"
 }

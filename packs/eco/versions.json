@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "eco",
+ "versions": [
+  {
+   "version": 3,
+   "at": "2026-12-25",
+   "bytes": 8047967,
+   "counts": {
+    "lectures": 7,
+    "sections": 43,
+    "questions": 141,
+    "audio": 7
+   },
+   "notes": "الشرح الكامل + التعليق الصوتي",
+   "manifest": "packs/eco/manifest.json",
+   "entry": [
+    "data/eco.js",
+    "data/eco-audio.js"
+   ]
+  }
+ ]
+}

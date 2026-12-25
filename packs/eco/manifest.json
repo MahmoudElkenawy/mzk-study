@@ -1,0 +1,68 @@
+{
+ "id": "eco",
+ "version": 3,
+ "name": "مقدمة في علم البيئة",
+ "en": "Introduction to Ecology",
+ "short": "البيئة",
+ "color": "green",
+ "desc": "مقدمة في علم البيئة: البيئة وعلم البيئة وأشكالها والنظام البيئي والتوازن والعوامل البيئية، وأنواع التلوث الستة — الهوائي والمائي والأرضي والضوضائي والضوئي والإشعاعي — بأسبابه وآثاره وطرق الحد منه، مع مراجعة مبنية على ملخص الميدتيرم.",
+ "bytes": 8047967,
+ "counts": {
+  "lectures": 7,
+  "sections": 43,
+  "questions": 141,
+  "audio": 7
+ },
+ "entry": [
+  "data/eco.js",
+  "data/eco-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/eco.js",
+   "bytes": 138292,
+   "sha256": "698b1977103093b830c438561150ac005a0cd11e848bfae4a09ba80f4e198b90"
+  },
+  {
+   "path": "data/eco-audio.js",
+   "bytes": 3376,
+   "sha256": "6d4e07d5d48a63ce6f939d672b51f7d2b85fd24e6e6b27cfb1f7f4b9e235e83b"
+  },
+  {
+   "path": "audio/eco-l01.ogg",
+   "bytes": 1442808,
+   "sha256": "a55349281a5f1338ee99cb7342f49f9acf082f9c86fb56a46642308163358cd5"
+  },
+  {
+   "path": "audio/eco-l02.ogg",
+   "bytes": 963791,
+   "sha256": "c6b2ac231956ba94eb640321f337980cf71c84db9983ddc324af3e12447cd5b6"
+  },
+  {
+   "path": "audio/eco-l03.ogg",
+   "bytes": 1517757,
+   "sha256": "872932f472488eba96ac4f91cbb914ed617554914998d6293ffc63ed11a91970"
+  },
+  {
+   "path": "audio/eco-l04.ogg",
+   "bytes": 1061321,
+   "sha256": "4d7b1d2f054a21dd95d57557e2577b386a78a2f636bb9ac92674f20e3998431e"
+  },
+  {
+   "path": "audio/eco-l05.ogg",
+   "bytes": 826687,
+   "sha256": "0f4b030c71073d4c110c4d9e9b4f126962cbcffcf75319c5f4ee783a10276680"
+  },
+  {
+   "path": "audio/eco-l06.ogg",
+   "bytes": 791185,
+   "sha256": "8c5b0f3be6d8dc29b1aa161380fffc7c2fc9d9e24a2931ac7c341d32d16b9712"
+  },
+  {
+   "path": "audio/eco-l07.ogg",
+   "bytes": 1302750,
+   "sha256": "49930873ee13b7710665c66bbbb66d6ba2fa2adf2fc7b9d7f7ec2e92e996966a"
+  }
+ ],
+ "inst": "future"
+}

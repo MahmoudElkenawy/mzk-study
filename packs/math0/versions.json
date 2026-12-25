@@ -18,6 +18,23 @@
     "packs/math0/v4/data/math0.js",
     "packs/math0/v4/data/math0-audio.js"
    ]
+  },
+  {
+   "version": 7,
+   "at": "2026-12-25",
+   "bytes": 180266,
+   "counts": {
+    "lectures": 7,
+    "sections": 51,
+    "questions": 225,
+    "audio": 0
+   },
+   "notes": "إصلاح اتجاه المعادلات والسطور المختلطة عربي/إنجليزي",
+   "manifest": "packs/math0/manifest.json",
+   "entry": [
+    "data/math0.js",
+    "data/math0-audio.js"
+   ]
   }
  ]
 }

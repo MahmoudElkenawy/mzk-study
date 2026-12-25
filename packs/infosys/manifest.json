@@ -1,17 +1,17 @@
 {
  "id": "infosys",
- "version": 2,
+ "version": 3,
  "name": "نظم المعلومات",
  "en": "Introduction to Information Systems",
  "short": "نظم المعلومات",
  "color": "blue",
  "desc": "مقدمة في نظم المعلومات: البيانات والمعلومات والمعرفة وقيمة المعلومة، مكونات النظام وأنواعه، التجارة الإلكترونية، ERP و TPS، نظم المعلومات الإدارية ودعم القرار، إدارة المعرفة والذكاء الاصطناعي والأنظمة الخبيرة والواقع الافتراضي، وتطوير الأنظمة (الجدوى والنماذج الأولية وأدوات CASE) — شرح كامل وأسئلة محلولة.",
- "bytes": 116248,
+ "bytes": 6277764,
  "counts": {
   "lectures": 4,
   "sections": 32,
   "questions": 121,
-  "audio": 0
+  "audio": 4
  },
  "entry": [
   "data/infosys.js",
@@ -25,8 +25,29 @@
   },
   {
    "path": "data/infosys-audio.js",
-   "bytes": 182,
-   "sha256": "c2c5883cc4e5a733f1b9402a0b1ee55bd85ff6269ce04e3ef3c9fb9724810fe7"
+   "bytes": 2287,
+   "sha256": "3243723cdff84d284bdf5efb0889da19bb15cf6ed2226df20d90f1912f53373a"
+  },
+  {
+   "path": "audio/in-l01.ogg",
+   "bytes": 2482899,
+   "sha256": "7d938172c1d67cf90f8c9b4dab95ee032172b21b874cd00164fb91659309e0d7"
+  },
+  {
+   "path": "audio/in-l02.ogg",
+   "bytes": 1432042,
+   "sha256": "725424ba5476707a3adfaf0f9d1c8543be0b284bdee52b3b3de5d9dbc68193fb"
+  },
+  {
+   "path": "audio/in-l03.ogg",
+   "bytes": 1192788,
+   "sha256": "8e408d2b7f67b22936e478f350b617c4a96e406eb946686f48b83c6459c88b72"
+  },
+  {
+   "path": "audio/in-l04.ogg",
+   "bytes": 1051682,
+   "sha256": "39eb80c88f663ccf98bf356567661e2894389532bc57742aee3cdf580ef80e5b"
   }
- ]
+ ],
+ "inst": "future"
 }

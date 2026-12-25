@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "prog",
+ "versions": [
+  {
+   "version": 2,
+   "at": "2026-12-25",
+   "bytes": 101762,
+   "counts": {
+    "lectures": 6,
+    "sections": 39,
+    "questions": 109,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/prog/manifest.json",
+   "entry": [
+    "data/prog.js",
+    "data/prog-audio.js"
+   ]
+  }
+ ]
+}

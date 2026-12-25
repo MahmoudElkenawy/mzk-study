@@ -1,0 +1,33 @@
+{
+ "id": "prog",
+ "version": 2,
+ "name": "البرمجة (C++)",
+ "en": "Programming Fundamentals (C++)",
+ "short": "برمجة C++",
+ "color": "violet",
+ "desc": "مقدمة البرمجة بلغة C++: أساسيات الكمبيوتر وتمثيل البيانات، المصفوفات، الشروط والحلقات، الدوال والنصوص والمؤشرات، والكائنات والمكتبة القياسية — شرح كامل بالعربي مع المصطلحات بالإنجليزي وأسئلة بعد كل درس.",
+ "bytes": 101762,
+ "counts": {
+  "lectures": 6,
+  "sections": 39,
+  "questions": 109,
+  "audio": 0
+ },
+ "entry": [
+  "packs/prog/v2/data/prog.js",
+  "packs/prog/v2/data/prog-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/prog.js",
+   "bytes": 101591,
+   "sha256": "e9660a708ff9a816f53451c8c85bae5407184b1d9096a7abd69823bd47b40b35"
+  },
+  {
+   "path": "data/prog-audio.js",
+   "bytes": 171,
+   "sha256": "fc0aa4aa5e20ba5adc8d1480fa3a990a6de6f594d241e12cbec34701a0180720"
+  }
+ ],
+ "inst": "future"
+}
