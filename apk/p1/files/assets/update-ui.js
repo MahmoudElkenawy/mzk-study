@@ -6,6 +6,7 @@
   'use strict';
 
   var MB = 1024 * 1024;
+  var action = null;   /* a file update can take over the button */
   var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '', notes: null };
 
   function $(id) { return document.getElementById(id); }
@@ -64,6 +65,8 @@
   }
 
   function startDownload() {
+    /* لو فيه تحديث ملفات، الزرار بينزّل الملفات بدل ما يثبّت نسخة */
+    try { if (action && action() === true) return; } catch (e) {}
     if (!call('download')) {
       // مفيش جسر: منقولش إننا بنزّل حاجة مش موجودة
       S.msg = 'التنزيل مش متاح في النسخة دي.';
@@ -114,7 +117,8 @@
       else msg = 'حجم التحديث لسه مش معروف.';
     } else if (p === 'done') {
       title = 'خلص تنزيل التحديث';
-      msg = S.total > 0 ? 'تم تنزيل ' + mb(S.total) + ' بالكامل.' : 'التنزيل خلص.';
+      /* a file update says what happens next; an APK update keeps the plain line */
+      msg = S.msg || (S.total > 0 ? 'تم تنزيل ' + mb(S.total) + ' بالكامل.' : 'التنزيل خلص.');
       showHide = false; showClose = true;
     } else if (p === 'installing') {
       title = 'بيتثبّت التحديث';
@@ -264,5 +268,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.MZKUpdateUI = { push: window.MzkUpdateProgress, state: function () { return S; } };
+  window.MZKUpdateUI = {
+    push: window.MzkUpdateProgress,
+    state: function () { return S; },
+    setAction: function (fn) { action = (typeof fn === 'function') ? fn : null; },
+    clearAction: function () { action = null; }
+  };
 })();
