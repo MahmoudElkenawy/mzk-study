@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 25,
+ "version": 26,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 129186,
-   "sha256": "503d3b233733f29450a03fda5939bbae0037ea6709341f905a83b5b25efbf40c"
+   "bytes": 133082,
+   "sha256": "4609c912a0ba1fcc393f25e7dcfe79bfbf14a4a675bfeacf4c139f2e61d813ff"
   },
   {
    "path": "assets/audio-engine.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 13531,
-   "sha256": "1cd10195001a01074638736a45cad70b1ea7f0658b74796bfc48f8b79a6aeec6"
+   "bytes": 15957,
+   "sha256": "8d8ed78fd67c5d8d11b8d6d7c3adfca21e02db5cff5b952d9e409c2b44b64106"
   },
   {
    "path": "assets/packs.js",
@@ -90,11 +90,23 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "a668b8842732a123ee158750c533e5117575dca562e9e8144363ffbb32401b02"
+   "sha256": "872424bb5d06f7e31126cee7295ac97ef33fdedeafa79b5d7fa70546ee6c8168"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 26,
+   "versionName": "bundle-26",
+   "date": "2026-12-25",
+   "title": "تفاضل وتكامل ١ و٢ في المعهد العالي، والصوت",
+   "items": [
+    "مادتين جداد تحت «المعهد العالي (المستقبل)»: تفاضل وتكامل ١ وتفاضل وتكامل ٢.",
+    "رياضة ١ بقى فيها الصوت مع كل محاضرة.",
+    "المعادلات والأرقام العربية اتظبط اتجاهها فمابقتش بتتقلب في الشرح.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 25,
    "versionName": "bundle-25",
