@@ -1,0 +1,68 @@
+{
+ "id": "math1",
+ "version": 12,
+ "name": "تفاضل وتكامل ١",
+ "en": "Calculus I",
+ "short": "تفاضل وتكامل",
+ "color": "green",
+ "inst": "future",
+ "desc": "تفاضل وتكامل ١: الأعداد والمتباينات والقيمة المطلقة وكثيرات الحدود والدوال الناطقة والقوى والجذور، والدوال والمجال والمدى والدوال الزوجية والفردية، والنهايات وشروط وجودها وقوانينها، والمشتقة وتعريفها وقواعد الاشتقاق، وتطبيقات القيم العظمى والصغرى — شرح كامل وأسئلة بعد كل درس.",
+ "bytes": 7086787,
+ "counts": {
+  "lectures": 7,
+  "sections": 47,
+  "questions": 130,
+  "audio": 7
+ },
+ "entry": [
+  "packs/math1/v12/data/math1.js",
+  "packs/math1/v12/data/math1-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/math1.js",
+   "bytes": 111625,
+   "sha256": "59e85be001cb1503bb3d83dc00fa8cbd099b3bd486709884a34311e96374146c"
+  },
+  {
+   "path": "data/math1-audio.js",
+   "bytes": 2272,
+   "sha256": "0dabd26c0bbe577ff8ef588172f306b4daa682cc8589ff119cdd5b382253ed7b"
+  },
+  {
+   "path": "audio/math1-l01.ogg",
+   "bytes": 916893,
+   "sha256": "155748f594a17a65cf26e2c72a3ef0fb6225556b9efc60a6d0ca20c7a8afc32e"
+  },
+  {
+   "path": "audio/math1-l02.ogg",
+   "bytes": 1016283,
+   "sha256": "d893bdca4877f726e24ca1f0aee14cc40f738f8b16abd724ed8aad8cd4d42753"
+  },
+  {
+   "path": "audio/math1-l03.ogg",
+   "bytes": 1099055,
+   "sha256": "61e1f916168ae28e073238108183e51a89ae06575c09892c3f0412abcb605b7a"
+  },
+  {
+   "path": "audio/math1-l04.ogg",
+   "bytes": 840563,
+   "sha256": "60fd27f78f605af629f9620baa802b042bcd4b963f2c873275d015d33439ffef"
+  },
+  {
+   "path": "audio/math1-l05.ogg",
+   "bytes": 930267,
+   "sha256": "ebad8ec2faf462694fcfe5a65bb436b7cfd3204d4b55ddad18bb8afaf72c7617"
+  },
+  {
+   "path": "audio/math1-l06.ogg",
+   "bytes": 1137845,
+   "sha256": "a010e6f8020d8e6d18ae0b3c7801a547d6c99280a47a73a3bacef3f3857c5535"
+  },
+  {
+   "path": "audio/math1-l07.ogg",
+   "bytes": 1031984,
+   "sha256": "70614b5fed0e0c6189d356f297e0a76b42a9fcf87e39f0340720567c8c42ad43"
+  }
+ ]
+}
