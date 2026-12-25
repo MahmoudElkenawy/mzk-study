@@ -447,90 +447,147 @@
   {
    "id": "math1",
    "inst": "future",
-   "version": 12,
-   "bytes": 7086787,
+   "version": 13,
+   "bytes": 7132218,
    "counts": {
-    "lectures": 7,
-    "sections": 47,
-    "questions": 130,
+    "lectures": 10,
+    "sections": 65,
+    "questions": 184,
     "audio": 7
    },
-   "name": "تفاضل وتكامل ١",
-   "en": "Calculus I",
+   "name": "تفاضل وتكامل",
+   "en": "Calculus",
    "short": "تفاضل وتكامل",
    "color": "green",
-   "desc": "تفاضل وتكامل ١: مجموعات الأعداد والمتباينات والقيمة المطلقة وقواعد القوى والجذور، والدوال والمجال والمدى والدوال الزوجية والفردية، والنهايات من اليسار واليمين وشروط وجودها وقوانين النهايات، والمشتقة من التعريف وقواعد الاشتقاق وتطبيقات القيم العظمى والصغرى — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+   "desc": "تفاضل وتكامل في مادة واحدة: الأعداد والمتباينات والقيمة المطلقة وكثيرات الحدود والدوال الناطقة والقوى والجذور، والدوال والمجال والمدى والدوال الزوجية والفردية، والنهايات وشروط وجودها وقوانينها، والمشتقة وتعريفها وقواعد الاشتقاق وتطبيقات القيم العظمى والصغرى، ثم التكامل غير المحدود والتكامل بطريقة الملاحظة وتمارين شاملة — عشر محاضرات، شرح كامل وأسئلة بعد كل درس.",
    "manifest": "packs/math1/manifest.json",
    "versions": [
     {
-     "version": 11,
-     "at": "2026-12-25",
-     "bytes": 111804,
-     "counts": {
-      "lectures": 7,
-      "sections": 47,
-      "questions": 130,
-      "audio": 0
-     },
-     "notes": "الشرح الكامل",
-     "manifest": "packs/math1/manifest.json",
-     "entry": [
-      "data/math1.js",
-      "data/math1-audio.js"
-     ]
-    },
-    {
-     "version": 12,
+     "version": 13,
      "at": "2026-12-26",
-     "bytes": 7086787,
+     "bytes": 7132218,
      "counts": {
-      "lectures": 7,
-      "sections": 47,
-      "questions": 130,
+      "lectures": 10,
+      "sections": 65,
+      "questions": 184,
       "audio": 7
      },
-     "notes": "إضافة التعليق الصوتي للمحاضرات السبع",
+     "notes": "دمج تفاضل وتكامل ١ و٢ في مادة واحدة بعشر محاضرات، والصوت مربوط بالمحاضرات ١–٧",
      "manifest": "packs/math1/manifest.json",
      "entry": [
-      "packs/math1/v12/data/math1.js",
-      "packs/math1/v12/data/math1-audio.js"
+      "packs/math1/v13/data/math1.js",
+      "packs/math1/v13/data/math1-audio.js"
      ]
     }
    ]
   },
   {
-   "id": "math2",
+   "id": "cs",
    "inst": "future",
    "version": 10,
-   "bytes": 46309,
+   "bytes": 112088,
    "counts": {
-    "lectures": 3,
-    "sections": 18,
-    "questions": 54,
+    "lectures": 7,
+    "sections": 48,
+    "questions": 144,
     "audio": 0
    },
-   "name": "تفاضل وتكامل ٢",
-   "en": "Calculus II",
-   "short": "تفاضل وتكامل ٢",
-   "color": "green",
-   "desc": "تفاضل وتكامل ٢: التكامل غير المحدود كعملية عكسية للاشتقاق، قاعدة القوة، جدول التكاملات الأساسية، الثابت C، الحالة الخطية (ax+b)، طريقة الملاحظة، التبسيط قبل التكامل، خواص التكامل، والتطبيقات — شرح كامل وأسئلة بعد كل درس.",
-   "manifest": "packs/math2/manifest.json",
+   "name": "مقدمة في علوم الحاسب",
+   "en": "Introduction to Computer Science",
+   "short": "علوم الحاسب",
+   "color": "blue",
+   "desc": "مقدمة في علوم الحاسب: علم الحاسب والتفكير الحسابي والخوارزميات والـ pseudocode، والبتات والثنائي والست عشري وتمثيل النصوص والصور والصوت والضغط، وأنظمة الحاسب والمعالج ودورة التنفيذ والذاكرة ونظام التشغيل، والبرمجة بلغة Python، والخوارزميات وهياكل البيانات وقواعد البيانات و SQL والشبكات والأمن السيبراني والذكاء الاصطناعي والاستخدام المسؤول — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+   "manifest": "packs/cs/manifest.json",
    "versions": [
     {
      "version": 10,
-     "at": "2026-12-25",
-     "bytes": 46309,
+     "at": "2026-12-26",
+     "bytes": 112088,
      "counts": {
-      "lectures": 3,
-      "sections": 18,
-      "questions": 54,
+      "lectures": 7,
+      "sections": 48,
+      "questions": 144,
       "audio": 0
      },
      "notes": "الشرح الكامل",
-     "manifest": "packs/math2/manifest.json",
+     "manifest": "packs/cs/manifest.json",
      "entry": [
-      "data/math2.js",
-      "data/math2-audio.js"
+      "data/cs.js",
+      "data/cs-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eng",
+   "inst": "future",
+   "version": 4,
+   "bytes": 81951,
+   "counts": {
+    "lectures": 7,
+    "sections": 42,
+    "questions": 91,
+    "audio": 0
+   },
+   "name": "مهارات الإنجليزية للحاسبات",
+   "en": "Study Skills in English for IT",
+   "short": "إنجليزي الحاسبات",
+   "color": "teal",
+   "desc": "مهارات الإنجليزية للحاسبات: هيكل العرض التقديمي ولغة العرض والتوصيل، ومقابلات العمل، والتفاوض، والاجتماعات، والكتابة التقنية والتقارير، ومصطلحات الحاسبات — سبع محاضرات بالشرح بالعربي والعبارات الإنجليزية جاهزة، وأسئلة بعد كل درس.",
+   "manifest": "packs/eng/manifest.json",
+   "versions": [
+    {
+     "version": 4,
+     "at": "2026-12-26",
+     "bytes": 81951,
+     "counts": {
+      "lectures": 7,
+      "sections": 42,
+      "questions": 91,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/eng/manifest.json",
+     "entry": [
+      "data/eng.js",
+      "data/eng-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ml",
+   "inst": "future",
+   "version": 2,
+   "bytes": 58381,
+   "counts": {
+    "lectures": 7,
+    "sections": 35,
+    "questions": 70,
+    "audio": 0
+   },
+   "name": "تعلم الآلة",
+   "en": "Machine Learning",
+   "short": "تعلم الآلة",
+   "color": "violet",
+   "desc": "تعلم الآلة: إيه هو ولماذا، والطرق الثلاثة للتعلم (بإشراف، بدون إشراف، تعزيزي)، والتصنيف والانحدار، وخطوات بناء الموديل من قراءة الداتا لحد predict، وتقييم الموديل والإفراط في التعلم وتسريب الداتا، ومشروع عملي كامل — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+   "manifest": "packs/ml/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-26",
+     "bytes": 58381,
+     "counts": {
+      "lectures": 7,
+      "sections": 35,
+      "questions": 70,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/ml/manifest.json",
+     "entry": [
+      "data/ml.js",
+      "data/ml-audio.js"
      ]
     }
    ]

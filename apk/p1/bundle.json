@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 26,
+ "version": 27,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 15957,
-   "sha256": "8d8ed78fd67c5d8d11b8d6d7c3adfca21e02db5cff5b952d9e409c2b44b64106"
+   "bytes": 18912,
+   "sha256": "b9730fd9bf28e73b2c4a4f63a3d5eb16a4a6ef6d1059e1d9abd99fbd6a0d0988"
   },
   {
    "path": "assets/packs.js",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "872424bb5d06f7e31126cee7295ac97ef33fdedeafa79b5d7fa70546ee6c8168"
+   "sha256": "afbbd61b0dc75d66d44553694d96306e00349659b0cb4e48781c10014ffe17ac"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 27,
+   "versionName": "bundle-27",
+   "date": "2026-12-25",
+   "title": "ثلاث مواد جديدة، وتفاضل وتكامل بقى مادة واحدة",
+   "items": [
+    "مقدمة في علوم الحاسب، ومهارات الإنجليزية للحاسبات، وتعلم الآلة بقت جوه التطبيق، كل واحدة بتتنزّل لما تفتحها.",
+    "تفاضل وتكامل ١ و٢ اتدمجوا في مادة واحدة اسمها «تفاضل وتكامل» بعشر محاضرات، والصوت مربوط بالمحاضرات ١–٧.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 26,
    "versionName": "bundle-26",
