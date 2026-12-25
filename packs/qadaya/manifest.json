@@ -1,0 +1,67 @@
+{
+ "id": "qadaya",
+ "version": 12,
+ "name": "القضايا المجتمعية",
+ "en": "Community Issues",
+ "short": "قضايا",
+ "color": "violet",
+ "desc": "مقرر المتطلب الجامعي: ستة فصول إجبارية بشرح كامل، أسئلة صح/خطأ بمفتاح الإجابة الرسمي، وصوت.",
+ "bytes": 35543270,
+ "counts": {
+  "lectures": 7,
+  "sections": 94,
+  "questions": 247,
+  "audio": 7
+ },
+ "entry": [
+  "data/qadaya.js",
+  "data/qadaya-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/qadaya.js",
+   "bytes": 418489,
+   "sha256": "ee4b281ed2c03dd367fbdb80583c623a2b4dae6ee581834338f6b0df9708d0df"
+  },
+  {
+   "path": "data/qadaya-audio.js",
+   "bytes": 3994,
+   "sha256": "ea3fac4f55da5299dabfbe5c7572890e8e1e27a4ab1f10996082941e0b66be63"
+  },
+  {
+   "path": "audio/q-l01.ogg",
+   "bytes": 2716138,
+   "sha256": "d3e227d22ef7e0d80926b7e18c6904140b55d0ff5be54b0d4d439b765f79ab23"
+  },
+  {
+   "path": "audio/q-l02.ogg",
+   "bytes": 2988979,
+   "sha256": "70b2b75f08f2bb9a06a3f9a3440c7d6bc38ab9fbc28473bb103045b26d4eaca3"
+  },
+  {
+   "path": "audio/q-l03.ogg",
+   "bytes": 2992093,
+   "sha256": "4537e4df71fd5f86006aa2dbfcb575c3eeba87f61945243bcc9f976a1a2b47ce"
+  },
+  {
+   "path": "audio/q-l04.ogg",
+   "bytes": 7590888,
+   "sha256": "7c2a168efe302bc57fd1a0587c67d1d1708a3671c2b9428a5ab33a3cd2bb6294"
+  },
+  {
+   "path": "audio/q-l05.ogg",
+   "bytes": 10328301,
+   "sha256": "24aa5c8bdaf84212664809cbffcde8d43f2129019ea3fb1d9746127bfec412d1"
+  },
+  {
+   "path": "audio/q-l06.ogg",
+   "bytes": 4840475,
+   "sha256": "f4e2ff3ba5adba1d6c5d46b30a235832dcea1850745b740a784f4051e0c4be0f"
+  },
+  {
+   "path": "audio/q-l07.ogg",
+   "bytes": 3663913,
+   "sha256": "b214ec2eb20c5563878182e35302bff1cd256950c9f0f13f1f446c18b5e1f798"
+  }
+ ]
+}
