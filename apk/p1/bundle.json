@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 23,
+ "version": 24,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 123671,
-   "sha256": "c8f341c5ae5b873986667d12d2fc44243dd06b88fd37f3d4b57f50fe1a4a26a0"
+   "bytes": 126868,
+   "sha256": "0c98afe353e5c7dc5c3635afe98b260253e4768514c7f7c9730c0d8bf3ee4bb9"
   },
   {
    "path": "assets/audio-engine.js",
@@ -24,13 +24,13 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 8410,
-   "sha256": "d54d3c8ec6a46262564f60a3cfbbf1e0e15e5be1a8dffee052085347bc11af20"
+   "bytes": 10191,
+   "sha256": "cce90fd9f734ba8d90750cf4764ec509145e1440c49f92dfdcf0701830a8e4e0"
   },
   {
    "path": "assets/packs.js",
-   "bytes": 19997,
-   "sha256": "1e29851819dca9ff78a718127c70c741bec7e388cccda50827446966b87e277d"
+   "bytes": 21299,
+   "sha256": "83debbadb932192ba1219bd54092a12afaaf80619e50a1e4ede42399bddf57eb"
   },
   {
    "path": "assets/palettes.css",
@@ -49,8 +49,8 @@
   },
   {
    "path": "assets/styles.css",
-   "bytes": 47896,
-   "sha256": "c0bd81b313eadcb8ba2c2bd32911cbcfaa13561897d9ee85acc07fc75c29e9df"
+   "bytes": 48879,
+   "sha256": "af4d80bedfe5f9f3e33bfce26f7a71a7d162123f2c2a0f70f6c826c14f30ba1a"
   },
   {
    "path": "assets/update-ui.js",
@@ -90,11 +90,23 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "73cf6ca07b3074df98d0450ceecb1d304aeda60a8824cb2f4b407933efe06c65"
+   "sha256": "cbd67d28ea4cefff6b3ee6058d18631b3fdee6e5f0df9e5ebf22d32ce209b7b0"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 24,
+   "versionName": "bundle-24",
+   "date": "2026-12-25",
+   "title": "المواد بقت في مجموعتين",
+   "items": [
+    "المواد بقت متجمّعة: «جامعة المنصورة» فيها الثمانية، و«المعهد العالي (المستقبل)» فيها نظم المعلومات.",
+    "تقدر تقفل وتفتح كل مجموعة، والتطبيق بيفضل فاكر اللي اخترته.",
+    "العدد فوق بيفضل عدد المواد كلها مهما فتحت أو قفلت مجموعة.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 23,
    "versionName": "bundle-23",
