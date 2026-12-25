@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 27,
+ "version": 28,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 133082,
-   "sha256": "4609c912a0ba1fcc393f25e7dcfe79bfbf14a4a675bfeacf4c139f2e61d813ff"
+   "bytes": 136003,
+   "sha256": "55b194bb330f609e674bcd30b7d9b6d4abf1059d7c833f969badffdf13c6ba13"
   },
   {
    "path": "assets/audio-engine.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 18912,
-   "sha256": "b9730fd9bf28e73b2c4a4f63a3d5eb16a4a6ef6d1059e1d9abd99fbd6a0d0988"
+   "bytes": 20144,
+   "sha256": "7e49a2560acb9da7c2e8d52b6d610b1c2366bd93aabe59fdbde2813ebf66032f"
   },
   {
    "path": "assets/packs.js",
@@ -49,8 +49,8 @@
   },
   {
    "path": "assets/styles.css",
-   "bytes": 49379,
-   "sha256": "a85b46be1233cb3fdf1e63fd6ef50d8d11689211ced9fed1734968e5a726b3c8"
+   "bytes": 50261,
+   "sha256": "633bba9cd4d82485fe045918b5bdedd2f04fe0b727e690a9aa58777e7bad5e5c"
   },
   {
    "path": "assets/update-ui.js",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "afbbd61b0dc75d66d44553694d96306e00349659b0cb4e48781c10014ffe17ac"
+   "sha256": "00f5b809920b628fdbb62c75fef6cc258fd0efa39ff96ea2bd78661aeb301dbe"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 28,
+   "versionName": "bundle-28",
+   "date": "2026-12-25",
+   "title": "امتحن نفسك بقى مقسّم زي القايمة",
+   "items": [
+    "لما تفتح «امتحن نفسك» وتختار مادة، المواد بقت متجمّعة: جامعة المنصورة والمعهد العالي (المستقبل).",
+    "مصطلح عربي في تفاضل وتكامل اتصلح.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 27,
    "versionName": "bundle-27",
