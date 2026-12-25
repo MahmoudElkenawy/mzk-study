@@ -1,0 +1,77 @@
+{
+ "id": "math",
+ "version": 1,
+ "name": "الرياضيات",
+ "en": "Mathematics 1 (Discrete Mathematics)",
+ "short": "الرياضيات",
+ "color": "violet",
+ "desc": "رياضيات ١ (رياضيات متقطعة، BS101): المنطق، المجموعات، الدوال والمتتابعات والمصفوفات، العلاقات المتكررة والاستقراء، العلاقات، الجرافات، نظرية الأعداد.",
+ "bytes": 9529386,
+ "counts": {
+  "lectures": 9,
+  "sections": 111,
+  "questions": 168,
+  "audio": 9
+ },
+ "entry": [
+  "data/math.js",
+  "data/math-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/math.js",
+   "bytes": 624350,
+   "sha256": "e6a1db527ef5ad0976c71e0af0bc1f4daab8a7a44600b46a25cb05b0783f5add"
+  },
+  {
+   "path": "data/math-audio.js",
+   "bytes": 7683,
+   "sha256": "ce42ce38105e93c0007aed59c15b1568642a442b1209c0777aa6dec89914eb7e"
+  },
+  {
+   "path": "audio/mth-l01.ogg",
+   "bytes": 1360623,
+   "sha256": "433cbf37dd30912ac030fb3ece3eabddbd00b2d960dd5e261e6395efb1374945"
+  },
+  {
+   "path": "audio/mth-l02.ogg",
+   "bytes": 1251500,
+   "sha256": "1ff22870b9e61cbd47d1fcce81b0f75b950f241cf2ddae2db8324e1d55ca68e3"
+  },
+  {
+   "path": "audio/mth-l03.ogg",
+   "bytes": 964424,
+   "sha256": "a08f56ce38b5f0b4666a73d5ff724752ae0f6563a73ebce0f2dcac3c0d3524a2"
+  },
+  {
+   "path": "audio/mth-l04.ogg",
+   "bytes": 1123825,
+   "sha256": "129c36c80632d253592d6fe759f9758b907bd713fb8dac7e062d310a97a29caf"
+  },
+  {
+   "path": "audio/mth-l05.ogg",
+   "bytes": 1153974,
+   "sha256": "70c62d37d8cc49def05990175c80e0a96df5612ec221f6cba4b6a8912c8d7404"
+  },
+  {
+   "path": "audio/mth-l06.ogg",
+   "bytes": 841170,
+   "sha256": "b1e9a67e48c776ce487dc31613ca8c14a0eb4fb86f43a4a59d20a5e35bf3e3c8"
+  },
+  {
+   "path": "audio/mth-l07.ogg",
+   "bytes": 781492,
+   "sha256": "57d7702c07e36c371ece6d0b0b51653b63e5a8b72fcd9db0e12136140754e1b3"
+  },
+  {
+   "path": "audio/mth-l08.ogg",
+   "bytes": 633502,
+   "sha256": "9ee28ff14eeb502f10c82e1b69b1cf81bcd118a71de01d42ec11e6653e410ee4"
+  },
+  {
+   "path": "audio/mth-l09.ogg",
+   "bytes": 786843,
+   "sha256": "c9d631bb19813d9e3a2b1bcb256f1f9a8b58266c395589417de7cb60bea8f79d"
+  }
+ ]
+}

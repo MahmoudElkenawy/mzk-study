@@ -1,0 +1,92 @@
+{
+ "id": "computing",
+ "version": 2,
+ "name": "مقدمة الحاسبات",
+ "en": "Introduction to Computing",
+ "short": "مقدمة الحاسبات",
+ "color": "cyan",
+ "desc": "مقدمة الحاسبات والمعلوماتية: علوم الحاسب وحل المشكلات، البيانات والمعلومات والأنظمة و SDLC، قواعد البيانات، تحليل البيانات، لغات البرمجة، Scratch، بايثون، الشبكات، الأنظمة المدمجة، الأمن السيبراني.",
+ "bytes": 10553178,
+ "counts": {
+  "lectures": 12,
+  "sections": 148,
+  "questions": 224,
+  "audio": 12
+ },
+ "entry": [
+  "data/computing.js",
+  "data/computing-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/computing.js",
+   "bytes": 494701,
+   "sha256": "bedd6a0892e5e7d32a2f636c0689ebdcdc68c56dc1e3c75c05d90e4219eb7569"
+  },
+  {
+   "path": "data/computing-audio.js",
+   "bytes": 10004,
+   "sha256": "46b457223e68157c9b9020fdf2b8dc47d0d24d7fc6695bb4ff2a03bd34ffbfe5"
+  },
+  {
+   "path": "audio/cmp-l01.ogg",
+   "bytes": 1214171,
+   "sha256": "8e333e9c6a5967c4044794eb62bfaaa87cc4c7e87af0f2359e538e2a40bb2c25"
+  },
+  {
+   "path": "audio/cmp-l02.ogg",
+   "bytes": 1144812,
+   "sha256": "5a0bef03a09af705f133c13de5b0d7686a35c889aba07ef47e5fdff4e644b1d9"
+  },
+  {
+   "path": "audio/cmp-l03.ogg",
+   "bytes": 839983,
+   "sha256": "b82bd6cebb6731aabed0e435b72754995f85644cb216bf85b561a681883bb156"
+  },
+  {
+   "path": "audio/cmp-l04.ogg",
+   "bytes": 1068860,
+   "sha256": "40fd8e49e7a09cdb463e6c4ab5b565c75078e872ca07d9d928d8f180dedba974"
+  },
+  {
+   "path": "audio/cmp-l05.ogg",
+   "bytes": 792019,
+   "sha256": "12851a6c514890cbeb4fa9be9958ea7582036a5ec39f74431eb513925ac0d5c6"
+  },
+  {
+   "path": "audio/cmp-l06.ogg",
+   "bytes": 650282,
+   "sha256": "fc1e41dbb149ac158c1793a8d31a823a3bd627bd99d129d87d1d5c251c777737"
+  },
+  {
+   "path": "audio/cmp-l07.ogg",
+   "bytes": 689579,
+   "sha256": "fd9dbecfa9b2439132cde818cc88aace1568309ee23d0a06f24648071a948500"
+  },
+  {
+   "path": "audio/cmp-l08.ogg",
+   "bytes": 634532,
+   "sha256": "2e88839344aa03c090329ba23131978cd9fb23610f1adb8329a7068837e433ad"
+  },
+  {
+   "path": "audio/cmp-l09.ogg",
+   "bytes": 521667,
+   "sha256": "a5a6b6fb180398a7d37b8c537b5d72ba9bff07a64fb01cffa2febfcc9e6dc957"
+  },
+  {
+   "path": "audio/cmp-l10.ogg",
+   "bytes": 558225,
+   "sha256": "c198aaa2dfc767ec102dab6cebfdab1dbec7f69f87eb9b9e5f72651d75df6f7c"
+  },
+  {
+   "path": "audio/cmp-l11.ogg",
+   "bytes": 889858,
+   "sha256": "759dda41f25298b001dd6060f9cb9449a4260463fee123a0c63f06064512f232"
+  },
+  {
+   "path": "audio/cmp-l12.ogg",
+   "bytes": 1044485,
+   "sha256": "c58adcbfcaac5cc00d517fc039d8de70e158dea6faad827564a284c21f922abb"
+  }
+ ]
+}
