@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 30,
+ "version": 31,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 136003,
-   "sha256": "55b194bb330f609e674bcd30b7d9b6d4abf1059d7c833f969badffdf13c6ba13"
+   "bytes": 143337,
+   "sha256": "fa4a8fdeb95c7e92cc35fe8f26ea6699e086ed6d876806a19197b26c6ebf5433"
   },
   {
    "path": "assets/audio-engine.js",
@@ -79,8 +79,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 9667,
-   "sha256": "e27de3e2a7f106a981d269aa5f810238f406b6238520dccd5329fa7330324308"
+   "bytes": 9705,
+   "sha256": "687b6461848c85679a363947a96ff95e7714b45a0dcabfd101338efdefffc987"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,11 +90,23 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "9dea40b7c3f616b4331a655b70b2fbff8730ef5638c7859c34f38dac697089fa"
+   "sha256": "826b9f5d925ece6de8fee37a6d67296d04a48ef756a01faeb3b09697aef750db"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 31,
+   "versionName": "bundle-31",
+   "date": "2026-12-25",
+   "title": "امتحن نفسك: نوع السؤال والمواد اللي عندك",
+   "items": [
+    "اختيار نوع السؤال في «امتحن نفسك» بقى مضبوط: اختيار من متعدد، صح/خطأ، ورقمي.",
+    "أي مادة عندك على الجهاز بقت تظهر في القايمة حتى لو نسخة قديمة، مش لازم تكون آخر نسخة.",
+    "كارت «النسخة والتحديث» بقى بيوري رقم نسخة المحتوى اللي شغالة مع رقم نسخة التطبيق.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 30,
    "versionName": "bundle-30",
