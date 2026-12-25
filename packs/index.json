@@ -1,0 +1,107 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "electronics",
+   "version": 3,
+   "bytes": 14615249,
+   "counts": {
+    "lectures": 12,
+    "sections": 146,
+    "questions": 187,
+    "audio": 12
+   },
+   "name": "الإلكترونيات والدوائر الكهربية",
+   "en": "Electronics & Electrical Circuits",
+   "short": "الإلكترونيات",
+   "color": "cyan",
+   "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
+   "manifest": "packs/electronics/manifest.json"
+  },
+  {
+   "id": "math",
+   "version": 1,
+   "bytes": 9529386,
+   "counts": {
+    "lectures": 9,
+    "sections": 111,
+    "questions": 168,
+    "audio": 9
+   },
+   "name": "الرياضيات",
+   "en": "Mathematics 1 (Discrete Mathematics)",
+   "short": "الرياضيات",
+   "color": "violet",
+   "desc": "رياضيات ١ (رياضيات متقطعة، BS101): المنطق، المجموعات، الدوال والمتتابعات والمصفوفات، العلاقات المتكررة والاستقراء، العلاقات، الجرافات، نظرية الأعداد.",
+   "manifest": "packs/math/manifest.json"
+  },
+  {
+   "id": "computing",
+   "version": 2,
+   "bytes": 10553178,
+   "counts": {
+    "lectures": 12,
+    "sections": 148,
+    "questions": 224,
+    "audio": 12
+   },
+   "name": "مقدمة الحاسبات",
+   "en": "Introduction to Computing",
+   "short": "مقدمة الحاسبات",
+   "color": "cyan",
+   "desc": "مقدمة الحاسبات والمعلوماتية: علوم الحاسب وحل المشكلات، البيانات والمعلومات والأنظمة و SDLC، قواعد البيانات، تحليل البيانات، لغات البرمجة، Scratch، بايثون، الشبكات، الأنظمة المدمجة، الأمن السيبراني.",
+   "manifest": "packs/computing/manifest.json"
+  },
+  {
+   "id": "comm",
+   "version": 2,
+   "bytes": 18376517,
+   "counts": {
+    "lectures": 13,
+    "sections": 154,
+    "questions": 322,
+    "audio": 154
+   },
+   "name": "مهارات الاتصال",
+   "en": "Communication Skills",
+   "short": "الاتصال",
+   "color": "cyan",
+   "desc": "مهارات الاتصال وحقوق الإنسان وأخلاقيات الحاسوب: الاتصال وأنواعه ودورته وعوائقه، الاجتماعات والأجندة، أخلاقيات الحاسوب وسياستها، الحاسوب والمجتمع، جرائم الحاسوب وتحليلها، التشفير، أخلاقيات الذكاء الاصطناعي، وأخلاقيات الطائرات بدون طيار.",
+   "manifest": "packs/comm/manifest.json"
+  },
+  {
+   "id": "programming",
+   "version": 1,
+   "bytes": 17225979,
+   "counts": {
+    "lectures": 12,
+    "sections": 137,
+    "questions": 300,
+    "audio": 137
+   },
+   "name": "البرمجة",
+   "en": "Programming (C#)",
+   "short": "البرمجة",
+   "color": "amber",
+   "desc": "البرمجة بـ C#: مقدمة، بناء الجملة، أنواع البيانات، المعاملات، التفريغ، الحلقات، المصفوفات، الدوال، تتبّع الكود، تمارين وبنك أسئلة.",
+   "manifest": "packs/programming/manifest.json"
+  },
+  {
+   "id": "english",
+   "version": 1,
+   "bytes": 25334306,
+   "counts": {
+    "lectures": 9,
+    "sections": 110,
+    "questions": 270,
+    "audio": 110
+   },
+   "name": "الإنجليزية",
+   "en": "English for Computer Science",
+   "short": "الإنجليزي",
+   "color": "violet",
+   "desc": "الإنجليزية لعلوم الحاسب: تاريخ الكمبيوتر، الأمن السيبراني، مهارات العرض، الكتابة الواضحة، الكتابة الأكاديمية، وأخلاقيات الذكاء الاصطناعي.",
+   "manifest": "packs/english/manifest.json"
+  }
+ ]
+}

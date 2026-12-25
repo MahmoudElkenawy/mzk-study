@@ -131,10 +131,10 @@
 .content .formula .fx{overflow-wrap:anywhere}
 .content .qbar span[data-count],.content .qbar span[data-score]{direction:ltr;unicode-bidi:isolate}
 .content .qbar span[data-score]{direction:rtl;unicode-bidi:isolate}
-.content .fig{position:relative}
+.content .fig{position:relative;padding-top:36px}
 .content .fig svg{cursor:zoom-in}
 .content .figscroll{overflow-x:auto}
-.content .figzoom{position:absolute;top:8px;inset-inline-start:8px;z-index:3;border:1px solid var(--line);
+.content .figzoom{position:absolute;top:6px;inset-inline-start:8px;z-index:3;border:1px solid var(--line);
   background:rgba(var(--fig-bg-rgb),.9);color:var(--ink2);border-radius:9px;padding:5px 10px;font-size:12px;line-height:1.4}
 .content .figzoom:hover{border-color:var(--cyan);color:var(--ink)}
 .content .fig.zoomed svg{width:1400px;max-width:none}

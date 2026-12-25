@@ -179,6 +179,7 @@
     note: '<path d="M5 4.5h9l5 5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M14 4.5V10h5"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.3 6.3L4.6 4.6M19.4 19.4l-1.7-1.7M17.7 6.3l1.7-1.7M4.6 19.4l1.7-1.7"/>',
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5"/>',
+    down: '<path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19.5h14"/>',
     sigma: '<path d="M17 4H7l6 8-6 8h10"/>',
     list2: '<path d="M7 5h13M7 12h13M7 19h13"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/>'
@@ -225,7 +226,8 @@
       var on = (r.s && r.s.id === s.id) ? " on" : "";
       h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
         (s.ready ? s.lectures.length : "·") + '</span><span>' + esc(s.short || s.name) +
-        (s.ready ? "" : ' <span style="font-size:10.5px;color:var(--ink3)">(قريبًا)</span>') + '</span></a></li>';
+        (s.ready ? "" : ' <span style="font-size:10.5px;color:var(--ink3)">' +
+          ((window.PACKS && window.PACKS.status(s.id).state !== "present") ? "(تنزيل)" : "(قريبًا)") + '</span>') + '</span></a></li>';
     });
     h += "</ul>";
 
@@ -294,25 +296,99 @@
     S.subjects.forEach(function (s) {
       var pct = s.ready ? subjPct(s) : 0;
       var best = bestOf(s.id);
+      var pk = window.PACKS ? window.PACKS.status(s.id) : null;
+      var absent = !!(pk && pk.state !== "present");
+      var pkMb = (pk && pk.bytes) ? (Math.round(pk.bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا" : "";
       var meta = s.ready
         ? '<span>' + cnt(s.lectures.length) + ' محاضرة</span><span>·</span><span>' +
           cnt(s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0)) + ' سؤال</span>' +
           (audioN(s) ? '<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(audioN(s)) + ' من ' + cnt(s.lectures.length) + '</span>' : '') +
           (best != null ? '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>' : '')
-        : '<span>مش متبنية في المرحلة دي</span>';
+        : (absent ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>' : '<span>مش متبنية في المرحلة دي</span>');
       h += '<a class="subcard" href="#/s/' + s.id + '">' +
         '<div class="ico">' + glyph(s.id) + '</div>' +
         '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
         '<div class="meta"><span class="pill ' + (s.ready ? "live" : "soon") + '">' +
-        (s.ready ? (pct ? "كمّلت " + arNum(pct) + "٪" : "جاهزة") : "المرحلة الجاية") + '</span>' + meta + '</div>' +
+        (s.ready ? (pct ? "كمّلت " + arNum(pct) + "٪" : "جاهزة") : (absent ? "تنزيل" : "المرحلة الجاية")) + '</span>' + meta + '</div>' +
         (s.ready ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
     });
     h += '</div><p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
     return h;
   }
 
+  /* ---------------- pack (needs download) ---------------- */
+  function vPack(s, pk) {
+    var p = s.pack || {};
+    var c = p.counts || {};
+    var bytes = pk.bytes || p.bytes || 0;
+    var mbTxt = bytes ? (Math.round(bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا" : "";
+    var going = pk.state === "downloading";
+    var preparing = pk.state === "preparing";
+    var pct = typeof pk.pct === "number" ? pk.pct : -1;
+    var lines = [];
+    if (c.lectures) lines.push(arNum(c.lectures) + " محاضرة");
+    if (c.sections) lines.push(arNum(c.sections) + " درس");
+    if (c.questions) lines.push(arNum(c.questions) + " سؤال");
+    if (c.audio) lines.push(arNum(c.audio) + " مقطع صوتي");
+
+    var h = '<section class="phead"><div class="kick">' + esc(s.en || "") + '</div><h1>' + esc(s.name) + '</h1>' +
+      (s.desc ? '<p>' + esc(s.desc) + '</p>' : '') + '</section>';
+    h += '<div class="empty"><h3>' + (going ? "بتنزّل دلوقتي" : (preparing ? "بنجهّز المادة" : "المادة دي محتاجة تنزيل")) + '</h3>' +
+      '<p>' + (going
+        ? "سيب الصفحة مفتوحة لحد ما التنزيل يخلص، وبعدها المادة بتفتح زي أي مادة تانية."
+        : (preparing
+          ? "الملفات موجودة على الجهاز، بنفتحها دلوقتي. لو الشاشة ما اتغيرتش بعد لحظتين، ارجع للرئيسية وافتح المادة تاني."
+          : "محتوى المادة مش على الجهاز لسه" + (mbTxt ? "، وحجمه " + mbTxt : "") +
+            ". بيتنزّل مرة واحدة وبيفضل على الجهاز بعد كده، والقراءة الصوتية بتشتغل أوفلاين زيه زي باقي المواد.")) + '</p>';
+    if (lines.length) h += '<p class="note-sm">' + lines.join(" · ") + '</p>';
+    if (going || preparing) {
+      h += '<div class="prog" style="max-width:420px;margin:16px auto 0"><div class="bar"><i style="width:' +
+        (pct >= 0 ? pct : 8) + '%"></i></div><span>' + (preparing ? "بنجهّز…" : (pct >= 0 ? arNum(pct) + "٪" : "بنستنى أول بايت…")) + '</span></div>';
+    } else {
+      h += '<div class="row" style="justify-content:center;margin-top:16px">' +
+        (pk.canDownload
+          ? '<button class="btn primary" id="pkGo">' + ico("down") + ' نزّل المادة' + (mbTxt ? ' · ' + mbTxt : '') + '</button>'
+          : '<span class="note-sm">' + (pk.reason === "web"
+              ? "النسخة دي بتفتح المادة من الموقع مباشرة، مش محتاجة تنزيل."
+              : "التنزيل بيتعمل من جوه التطبيق.") + '</span>') + '</div>';
+      h += '<p class="note-sm" id="pkMsg" style="margin-top:8px"></p>';
+    }
+    h += '<p style="margin-top:16px"><a class="btn ghost sm" href="#/">رجوع للرئيسية</a></p></div>';
+    return h;
+  }
+
+  function wirePack(s) {
+    var b = document.getElementById("pkGo");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var msg = document.getElementById("pkMsg");
+      var ok = !!(window.PACKS && window.PACKS.download(s.id));
+      if (!ok) {
+        if (msg) msg.textContent = "التنزيل مش متاح في النسخة دي.";
+        return;
+      }
+      b.disabled = true;
+      b.textContent = "بيبدأ التنزيل…";
+      setTimeout(function () {
+        if (!document.body.contains(b)) return;
+        var st = window.PACKS ? window.PACKS.status(s.id) : null;
+        if (st && st.state === "downloading") return;
+        b.disabled = false;
+        b.textContent = "إعادة المحاولة";
+        if (msg) msg.textContent = "مفيش رد من خدمة التنزيل. جرّب تاني بعد شوية.";
+      }, 8000);
+    });
+  }
+
   /* ---------------- subject ---------------- */
   function vSubject(s) {
+    var pk = window.PACKS ? window.PACKS.status(s.id) : null;
+    if (pk && pk.state === "present" && !(s.lectures && s.lectures.length)) {
+      /* الحاوية بتقول الملفات موجودة بس الصفحة لسه محقنتهم: بنجهّز ونعيد الرسم */
+      if (window.PACKS) window.PACKS.load(s.id).catch(function () {});
+      return vPack(s, { state: "preparing", bytes: pk.bytes || 0, done: 0, total: pk.bytes || 0, pct: -1, canDownload: false });
+    }
+    if (pk && pk.state !== "present") return vPack(s, pk);
     if (!s.ready) {
       return '<section class="phead"><div class="kick">' + esc(s.en) + '</div><h1>' + esc(s.name) + '</h1>' +
         '<p>المادة دي لسه مش متبنية في المنصة.</p></section>' +
@@ -1373,6 +1449,7 @@
       }
     } else if (r.v === "subject") {
       wireResistor();
+      wirePack(r.s);
     } else if (r.v === "exam") {
       wireExam(r.s);
     } else if (r.v === "glossary") {
@@ -1738,6 +1815,7 @@
   }
 
   /* ---------------- self test ---------------- */
+  window.MZKRender = render;
   window.__selftest = function () {
     var out = [], ok = 0, bad = 0;
     function t(name, cond, extra) {
@@ -1746,7 +1824,16 @@
     }
     var e = subj("electronics");
     t("subjects loaded", S.subjects.length >= 6, S.subjects.length + " subjects");
-    t("electronics ready", !!e && e.lectures.length === 12, e ? e.lectures.length + " lectures" : "missing");
+    var eHere = !!(e && e.lectures && e.lectures.length);
+    t("electronics ready", !eHere || e.lectures.length === 12,
+      eHere ? e.lectures.length + " lectures" : "pack not installed — skipped");
+    if (!eHere) {
+      /* شل رقيق: الإلكترونيات مش منزّلة، فاختباراتها مش بتتحسب فشل */
+      out.push("SKIP electronics-specific checks — pack not installed");
+      out.push("");
+      out.push("TOTAL pass=" + ok + " fail=" + bad);
+      return out.join("\n");
+    }
     var nsec = 0, nq = 0, thin = [];
     e.lectures.forEach(function (L) {
       nsec += L.sections.length;

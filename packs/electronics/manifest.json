@@ -1,0 +1,104 @@
+{
+ "id": "electronics",
+ "version": 3,
+ "name": "الإلكترونيات والدوائر الكهربية",
+ "en": "Electronics & Electrical Circuits",
+ "short": "الإلكترونيات",
+ "color": "cyan",
+ "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
+ "bytes": 14615249,
+ "counts": {
+  "lectures": 12,
+  "sections": 146,
+  "questions": 187,
+  "audio": 12
+ },
+ "entry": [
+  "data/electronics.js",
+  "data/electronics-en.js",
+  "data/electronics-quiz-en.js",
+  "data/electronics-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/electronics.js",
+   "bytes": 803329,
+   "sha256": "525a209b3175fb472006bd637a98ca87477790c8258be866e21e1c4eae348200"
+  },
+  {
+   "path": "data/electronics-en.js",
+   "bytes": 598676,
+   "sha256": "f2a0272c043d7c51bc276c3b5fdf44b00f31fa64eb30a27e6299cd39ecc231e2"
+  },
+  {
+   "path": "data/electronics-quiz-en.js",
+   "bytes": 52694,
+   "sha256": "18c4f167eb5c86984bc95d24f627d2ceef933a7b392e7f82b27a9c31dada4190"
+  },
+  {
+   "path": "data/electronics-audio.js",
+   "bytes": 10357,
+   "sha256": "5ab2ea3f712724b41e49991ff1483f77ce0a325931b0bca0cc76755a87aac169"
+  },
+  {
+   "path": "audio/el-l01.ogg",
+   "bytes": 1094296,
+   "sha256": "bb15da8400c77bc3422d49d1b34fe961a669d48fb8e5bc2342558448c94daa57"
+  },
+  {
+   "path": "audio/el-l02.ogg",
+   "bytes": 1139471,
+   "sha256": "3551235374ce5c6f5f36fda86f936907663366641e5c337f8ba2535af1368241"
+  },
+  {
+   "path": "audio/el-l03.ogg",
+   "bytes": 963529,
+   "sha256": "83b7ab53cfd10d2c6a7b7627234cbeec2ed22301b332c75d1a1de59faebb73c1"
+  },
+  {
+   "path": "audio/el-l04.ogg",
+   "bytes": 1054499,
+   "sha256": "0eb0e8e9b59d98e5b96712425c3aceac20f40bea49af3ce8e5d1aacc3443d1b3"
+  },
+  {
+   "path": "audio/el-l05.ogg",
+   "bytes": 1305862,
+   "sha256": "5eda9ebe1e140db24bc2c209bdbe073b4040609a05b42883422a8b322e63dda1"
+  },
+  {
+   "path": "audio/el-l06.ogg",
+   "bytes": 1142935,
+   "sha256": "a2067a2ad6d89372d7d9f53a16b2eb02fa6e8bb213686b2c288e1a16e9374e58"
+  },
+  {
+   "path": "audio/el-l07.ogg",
+   "bytes": 979423,
+   "sha256": "5888de737e6026752111d20973c52d1a2b6487b1d489fc7671878362c8470cbb"
+  },
+  {
+   "path": "audio/el-l08.ogg",
+   "bytes": 1486845,
+   "sha256": "a6de1959c16bce8c672626b5eb3d0534cdf3e9a69746fda8e908277756b0a3fd"
+  },
+  {
+   "path": "audio/el-l09.ogg",
+   "bytes": 1058025,
+   "sha256": "40677ea3989dabd9e7cf1c01a1116ef9b402cf68e4596012d6222c3354d79563"
+  },
+  {
+   "path": "audio/el-l10.ogg",
+   "bytes": 1073733,
+   "sha256": "938c9b9cf29660baeb33ffd4b79dd0de459446560a95fa61805d358b5d70637e"
+  },
+  {
+   "path": "audio/el-l11.ogg",
+   "bytes": 715692,
+   "sha256": "4dad773cb2fffa8be4ffc9ccf4b2f4a63d4db651edd2ffc7c6200206bd9d676a"
+  },
+  {
+   "path": "audio/el-l12.ogg",
+   "bytes": 1135883,
+   "sha256": "b55359daf99e82019e9fc1350c13a0c44d36800746aa46a032b4ee59f68c5e62"
+  }
+ ]
+}
