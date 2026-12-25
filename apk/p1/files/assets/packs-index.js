@@ -444,6 +444,80 @@ window.PACKS_INDEX = {
      ]
     }
    ]
+  },
+  {
+   "id": "math1",
+   "inst": "future",
+   "version": 11,
+   "bytes": 111804,
+   "counts": {
+    "lectures": 7,
+    "sections": 47,
+    "questions": 130,
+    "audio": 0
+   },
+   "name": "تفاضل وتكامل ١",
+   "en": "Calculus I",
+   "short": "تفاضل وتكامل",
+   "color": "green",
+   "desc": "تفاضل وتكامل ١: مجموعات الأعداد والمتباينات والقيمة المطلقة وقواعد القوى والجذور، والدوال والمجال والمدى والدوال الزوجية والفردية، والنهايات من اليسار واليمين وشروط وجودها وقوانين النهايات، والمشتقة من التعريف وقواعد الاشتقاق وتطبيقات القيم العظمى والصغرى — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+   "manifest": "packs/math1/manifest.json",
+   "versions": [
+    {
+     "version": 11,
+     "at": "2026-12-25",
+     "bytes": 111804,
+     "counts": {
+      "lectures": 7,
+      "sections": 47,
+      "questions": 130,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "data/math1.js",
+      "data/math1-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "math2",
+   "inst": "future",
+   "version": 10,
+   "bytes": 46309,
+   "counts": {
+    "lectures": 3,
+    "sections": 18,
+    "questions": 54,
+    "audio": 0
+   },
+   "name": "تفاضل وتكامل ٢",
+   "en": "Calculus II",
+   "short": "تفاضل وتكامل ٢",
+   "color": "green",
+   "desc": "تفاضل وتكامل ٢: التكامل غير المحدود كعملية عكسية للاشتقاق، قاعدة القوة، جدول التكاملات الأساسية، الثابت C، الحالة الخطية (ax+b)، طريقة الملاحظة، التبسيط قبل التكامل، خواص التكامل، والتطبيقات — شرح كامل وأسئلة بعد كل درس.",
+   "manifest": "packs/math2/manifest.json",
+   "versions": [
+    {
+     "version": 10,
+     "at": "2026-12-25",
+     "bytes": 46309,
+     "counts": {
+      "lectures": 3,
+      "sections": 18,
+      "questions": 54,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/math2/manifest.json",
+     "entry": [
+      "data/math2.js",
+      "data/math2-audio.js"
+     ]
+    }
+   ]
   }
  ],
  "institutions": [

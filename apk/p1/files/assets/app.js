@@ -537,6 +537,67 @@
     return n;
   }
 
+  /* ---------------- عزل اللاتيني والرياضي داخل نص عربي ----------------
+     في نص عربي، مقطع زي «−(1/2) sin 2x + C» بيتقلب: الإشارة والكسر يروحوا
+     الناحية التانية، وفي سؤال اختيار ده يخلي الصح يبان غلط. القاعدة هنا
+     مرة واحدة لكل باك: أي مقطع فيه حروف لاتينية أو أرقام جوه سؤال أو اختيار
+     أو تفسير أو إجابة بيتحط في <bdi dir="ltr">، فاتجاهه مايتأثرش باتجاه السطر. */
+  var BIDI_TARGETS = ".q,.opt,.exp,.answer,.qar,.num-in,.content .example .q,.content .card .q";
+  var BIDI_RUN = new RegExp("[A-Za-z0-9\\u0370-\\u03FF\\u0410-\\u044F" +
+    "\\u2212\\u00B1\\u00D7\\u00F7\\u2264\\u2265\\u2260\\u2248\\u221A\\u221E\\u222B\\u2211" +
+    "\\u2070-\\u209F\\u2080-\\u209C" +
+    "+\\-*/^=<>()\\[\\]{}.|,:\u00B7%\u00B0\u2032\u2033 ]+", "g");
+
+  function bidiRuns(el) {
+    if (!el || el.nodeType !== 1) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var par = n.parentNode;
+      if (!par) continue;
+      var tag = par.nodeName;
+      if (tag === "BDI" || tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") continue;
+      if (par.getAttribute && par.getAttribute("dir")) continue;
+      if (!n.nodeValue || !/[A-Za-z0-9]/.test(n.nodeValue)) continue;
+      nodes.push(n);
+    }
+    for (var k = 0; k < nodes.length; k++) {
+      var t = nodes[k], v = t.nodeValue, m, last = 0, any = false;
+      var frag = document.createDocumentFragment();
+      BIDI_RUN.lastIndex = 0;
+      while ((m = BIDI_RUN.exec(v))) {
+        var run = m[0];
+        /* لازم يكون فيه حرف أو رقم فعلاً، ومش مجرد مسافة أو قوس */
+        if (!/[A-Za-z0-9]/.test(run)) continue;
+        if (run.replace(/[^A-Za-z0-9]/g, "").length === 0) continue;
+        /* المسافات على الطرفين تفضل بره العزل، عشان الفصل بين الكلام يفضل طبيعي */
+        var lead = run.match(/^ +/), trail = run.match(/ +$/);
+        var pre = lead ? lead[0] : "", post = trail ? trail[0] : "";
+        var core = run.slice(pre.length, run.length - post.length);
+        if (!core) continue;
+        var at = m.index;
+        if (pre) { frag.appendChild(document.createTextNode(pre)); at += pre.length; }
+        if (at > last) frag.appendChild(document.createTextNode(v.slice(last, at)));
+        var b = document.createElement("bdi");
+        b.setAttribute("dir", "ltr");
+        b.textContent = core;
+        frag.appendChild(b);
+        if (post) frag.appendChild(document.createTextNode(post));
+        last = m.index + run.length;
+        any = true;
+      }
+      if (!any) continue;
+      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    }
+  }
+
+  function isolateRuns(root) {
+    if (!root || !root.querySelectorAll) return;
+    var els = root.querySelectorAll(BIDI_TARGETS);
+    for (var i = 0; i < els.length; i++) bidiRuns(els[i]);
+  }
+
   /* كارت المادة في الرئيسية */
   function subjCard(s) {
       var stt = subjectState(s);
@@ -1955,6 +2016,7 @@
     else if (r.v === "notes") view.innerHTML = vNotes();
     else if (r.v === "settings") view.innerHTML = vSettings();
 
+    isolateRuns(view);
     renderSide(r);
 
     if (r.v === "chapter") {
@@ -2366,6 +2428,21 @@
     });
     /* العنوان من نفس المصدر، فمستحيل يفضل مكتوب فيه رقم مواد قديم */
     try { document.title = APP_NAME; } catch (e) {}
+    /* محرك الاختبار بيعيد رسم الاختيارات والتفسير لوحده، فبنراقب ونعزل الجديد */
+    try {
+      if (window.MutationObserver && view) {
+        var bidiQueued = false;
+        var mo = new MutationObserver(function () {
+          if (bidiQueued) return;
+          bidiQueued = true;
+          (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+            bidiQueued = false;
+            isolateRuns(view);
+          });
+        });
+        mo.observe(view, { childList: true, subtree: true, characterData: true });
+      }
+    } catch (e) {}
     document.getElementById("btnFs").addEventListener("click", cycleFs);
     applyZoom(state.zoom || 1);
     document.getElementById("btnZoomIn").addEventListener("click", function () { zoomStep(1); });
