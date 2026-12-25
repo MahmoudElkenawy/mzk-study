@@ -1,92 +1,129 @@
 {
-  "format": 1,
-  "version": 16,
-  "files": [
-    {
-      "path": "assets/app.js",
-      "bytes": 120268,
-      "sha256": "7a6fc75eb3f1f22d65e1bfbefec34456bf34241e193a175ae053c607fe392a5e"
-    },
-    {
-      "path": "assets/audio-engine.js",
-      "bytes": 18926,
-      "sha256": "94d20d1dbe4be067a450deb9e164a73f017c50409f0fa78576302d31299d1bde"
-    },
-    {
-      "path": "assets/content.css",
-      "bytes": 16371,
-      "sha256": "cf2c599bea350d0c605d39b55f89f61973eb8b12657b065810b1bd3dd5118492"
-    },
-    {
-      "path": "assets/packs-index.js",
-      "bytes": 4153,
-      "sha256": "a8b06b5184f5bfdbfd26385f458c79e818cc6eaa6151b46dd3d56520394039d5"
-    },
-    {
-      "path": "assets/packs.js",
-      "bytes": 19987,
-      "sha256": "a37ddb69a5c783576a0a0952bf236b30c756024cc39b73da9edf8bf7a935250f"
-    },
-    {
-      "path": "assets/palettes.css",
-      "bytes": 14326,
-      "sha256": "f0876a209f176a80d3bfdcc0afe7450130c472fc270f3157ef2d2b05a1e0248a"
-    },
-    {
-      "path": "assets/quiz-engine.js",
-      "bytes": 12861,
-      "sha256": "9eef2378b584045e0ba425d856beebe68e738bb339d5b5afaf46b363d1aa3081"
-    },
-    {
-      "path": "assets/shell.css",
-      "bytes": 26027,
-      "sha256": "a5b219b3c149a8bfab46e3ec73e965a3a0abb30fcc9b21839bdf82de13d6d6d4"
-    },
-    {
-      "path": "assets/styles.css",
-      "bytes": 47151,
-      "sha256": "437d4db34088a874fedbb6d25f08909e7f3fa4dbd1c02ae8d341746795790570"
-    },
-    {
-      "path": "assets/update-ui.js",
-      "bytes": 11905,
-      "sha256": "6431cc9be2ff73a95efd9f9eb091d66ce7f1b8c2e12328403070591ceca48e42"
-    },
-    {
-      "path": "assets/update.css",
-      "bytes": 3806,
-      "sha256": "b2ebb98cde23219c7d2bdcd3b77194682ca9bde94af3803d7493826beaac1dda"
-    },
-    {
-      "path": "icons/icon-192.png",
-      "bytes": 12021,
-      "sha256": "3616f458da331e977b91dad9ce52964b6a0063280a1cb927020fef0b46e1a9a0"
-    },
-    {
-      "path": "icons/icon-512.png",
-      "bytes": 32407,
-      "sha256": "56d092012c6707f6b617a3b1cd49fe2de9b9018ae7c09952afeac52aa2a12b1d"
-    },
-    {
-      "path": "icons/icon-maskable-512.png",
-      "bytes": 30218,
-      "sha256": "2ddef9a912d5cb5a2d3b1d9384ab600c9eb0aa91e2060f2bb570b022454f4690"
-    },
-    {
-      "path": "index.html",
-      "bytes": 9452,
-      "sha256": "eaba2c68b0d895b933e13816566c3ddc5815ffb6a9a3ec54963200ddf3900c43"
-    },
-    {
-      "path": "manifest.webmanifest",
-      "bytes": 838,
-      "sha256": "41a8ef6343f8b45e47e03f8b301358231f28f9a108efafa2a66e96e7e6b33f54"
-    },
-    {
-      "path": "sw.js",
-      "bytes": 13353,
-      "sha256": "6d38a396798f37a106e16a61d10925fe9275f90415a40b4922eb28d0c73f4ae6"
-    }
-  ],
-  "removed": []
+ "format": 1,
+ "version": 17,
+ "files": [
+  {
+   "path": "assets/app.js",
+   "bytes": 120268,
+   "sha256": "7a6fc75eb3f1f22d65e1bfbefec34456bf34241e193a175ae053c607fe392a5e"
+  },
+  {
+   "path": "assets/audio-engine.js",
+   "bytes": 18926,
+   "sha256": "94d20d1dbe4be067a450deb9e164a73f017c50409f0fa78576302d31299d1bde"
+  },
+  {
+   "path": "assets/content.css",
+   "bytes": 16371,
+   "sha256": "cf2c599bea350d0c605d39b55f89f61973eb8b12657b065810b1bd3dd5118492"
+  },
+  {
+   "path": "assets/ota.js",
+   "bytes": 3842,
+   "sha256": "5f0c8c7296dc5341f9745a97af4a9307a09aa9abc1f26c748d91272e47caa921"
+  },
+  {
+   "path": "assets/packs-index.js",
+   "bytes": 4153,
+   "sha256": "a8b06b5184f5bfdbfd26385f458c79e818cc6eaa6151b46dd3d56520394039d5"
+  },
+  {
+   "path": "assets/packs.js",
+   "bytes": 19987,
+   "sha256": "a37ddb69a5c783576a0a0952bf236b30c756024cc39b73da9edf8bf7a935250f"
+  },
+  {
+   "path": "assets/palettes.css",
+   "bytes": 14326,
+   "sha256": "f0876a209f176a80d3bfdcc0afe7450130c472fc270f3157ef2d2b05a1e0248a"
+  },
+  {
+   "path": "assets/quiz-engine.js",
+   "bytes": 12861,
+   "sha256": "9eef2378b584045e0ba425d856beebe68e738bb339d5b5afaf46b363d1aa3081"
+  },
+  {
+   "path": "assets/shell.css",
+   "bytes": 26027,
+   "sha256": "a5b219b3c149a8bfab46e3ec73e965a3a0abb30fcc9b21839bdf82de13d6d6d4"
+  },
+  {
+   "path": "assets/styles.css",
+   "bytes": 47151,
+   "sha256": "437d4db34088a874fedbb6d25f08909e7f3fa4dbd1c02ae8d341746795790570"
+  },
+  {
+   "path": "assets/update-ui.js",
+   "bytes": 12396,
+   "sha256": "6b349a99d4ad78e93f0b3b26e4731693ebaf28f554d8a1cc7505305a4f9b5983"
+  },
+  {
+   "path": "assets/update.css",
+   "bytes": 3806,
+   "sha256": "b2ebb98cde23219c7d2bdcd3b77194682ca9bde94af3803d7493826beaac1dda"
+  },
+  {
+   "path": "icons/icon-192.png",
+   "bytes": 12021,
+   "sha256": "3616f458da331e977b91dad9ce52964b6a0063280a1cb927020fef0b46e1a9a0"
+  },
+  {
+   "path": "icons/icon-512.png",
+   "bytes": 32407,
+   "sha256": "56d092012c6707f6b617a3b1cd49fe2de9b9018ae7c09952afeac52aa2a12b1d"
+  },
+  {
+   "path": "icons/icon-maskable-512.png",
+   "bytes": 30218,
+   "sha256": "2ddef9a912d5cb5a2d3b1d9384ab600c9eb0aa91e2060f2bb570b022454f4690"
+  },
+  {
+   "path": "index.html",
+   "bytes": 9490,
+   "sha256": "fa6acf1d671708ad6b767f22247387e6a87b59f4def84b61e92e4211c923928a"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "bytes": 838,
+   "sha256": "41a8ef6343f8b45e47e03f8b301358231f28f9a108efafa2a66e96e7e6b33f54"
+  },
+  {
+   "path": "sw.js",
+   "bytes": 13353,
+   "sha256": "6d38a396798f37a106e16a61d10925fe9275f90415a40b4922eb28d0c73f4ae6"
+  }
+ ],
+ "removed": [],
+ "notes": [
+  {
+   "versionCode": 18,
+   "versionName": "bundle-18",
+   "date": "2026-12-25",
+   "title": "أول تحديث بيوصلك كملفات",
+   "items": [
+    "التحديث ده نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها.",
+    "من هنا ورايح، أي إصلاح هيوصلك بنفس الطريقة."
+   ]
+  },
+  {
+   "versionCode": 17,
+   "versionName": "bundle-17",
+   "date": "2026-12-25",
+   "title": "التحديث بقى يبان في كارت",
+   "items": [
+    "أي تحديث جاي هيظهر في كارت، وفيه مكتوب اللي اتغير.",
+    "زرار الكارت بينزّل الملفات الجديدة بس، من غير تثبيت."
+   ]
+  },
+  {
+   "versionCode": 16,
+   "versionName": "bundle-16",
+   "date": "2026-12-25",
+   "title": "الإطار والقايمة بقوا مقاس الشاشة مهما زوّمت",
+   "items": [
+    "لما تزوّم آوت، الإطار والقايمة بيفضلوا واخدين الشاشة كلها.",
+    "المحتوى هو اللي بيصغر جواهم، مش الصفحة كلها."
+   ]
+  }
+ ]
 }
