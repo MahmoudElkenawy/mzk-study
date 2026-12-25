@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FCIS Study — نزّل التطبيق</title>
+<meta name="theme-color" content="#070b10">
+<style>
+  :root{
+    --bg:#070b10; --card:#0e1620; --card2:#111c28; --line:#1d2b3a;
+    --ink:#e8f1f8; --ink2:#9db0c2; --ink3:#6d8296; --accent:#1fbfa6; --accent2:#0f8f7c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #0d2430 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color:var(--ink); min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px 18px;
+  }
+  main{width:100%; max-width:460px}
+  .brand{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+  .mk{
+    width:46px;height:46px;border-radius:14px;flex:0 0 auto;
+    background:linear-gradient(160deg,var(--accent),var(--accent2));
+    color:#04120f;font-weight:800;font-size:22px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .brand h1{font-size:19px;margin:0;line-height:1.3}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--ink3)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .ver{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+  .ver b{font-size:16px}
+  .chip{font-size:11.5px;color:var(--accent);border:1px solid #1c4a44;background:#0b2320;border-radius:999px;padding:3px 9px}
+  .meta{font-size:12.5px;color:var(--ink3);margin:0 0 16px;min-height:18px}
+  .dl{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;padding:16px 18px;border-radius:14px;text-decoration:none;
+    background:linear-gradient(160deg,var(--accent),var(--accent2));color:#04120f;
+    font-size:16.5px;font-weight:800;letter-spacing:.2px;
+  }
+  .dl:active{transform:translateY(1px)}
+  .dl svg{width:20px;height:20px;flex:0 0 auto}
+  .size{text-align:center;font-size:12.5px;color:var(--ink3);margin-top:9px}
+  .note{
+    margin-top:18px;background:var(--card2);border:1px solid var(--line);
+    border-radius:14px;padding:14px 15px;font-size:13px;color:var(--ink2);line-height:1.75;
+  }
+  .note b{color:var(--ink)}
+  .warn{color:#ffcf8a}
+  footer{margin-top:16px;text-align:center;font-size:11.5px;color:var(--ink3)}
+  a.plain{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <div class="mk">F</div>
+    <div>
+      <h1>FCIS Study</h1>
+      <p>منصة المواد الستة — شرح، أسئلة، وصوت بيقرأ</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ver">
+      <b id="verName">آخر إصدار</b>
+      <span class="chip" id="verDate" hidden></span>
+    </div>
+    <p class="meta" id="verMeta">أندرويد · التطبيق بيتحدّث من جواه بعد كده</p>
+
+    <a class="dl" id="dl" href="FCIS-Study.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg>
+      نزّل التطبيق
+    </a>
+    <div class="size" id="size"></div>
+
+    <div class="note">
+      <b>قبل التثبيت:</b> لما تفتح الملف، أندرويد ممكن يسألك تسمح بالتنزيل من المصدر ده —
+      اختار <b>السماح</b> أو <b>اسمح من هذا المصدر</b>، وبعدها كمّل التثبيت عادي.
+    </div>
+  </div>
+
+  <footer>
+    لو الزرار مش شغال، <a class="plain" href="FCIS-Study.apk" download>اضغط هنا لتحميل الملف مباشرة</a>.
+  </footer>
+</main>
+
+<script>
+(function () {
+  var verName = document.getElementById('verName');
+  var verDate = document.getElementById('verDate');
+  var verMeta = document.getElementById('verMeta');
+  var sizeEl  = document.getElementById('size');
+
+  function mb(n) {
+    if (!n || !isFinite(n)) return '';
+    return (Math.round(n / 1048576 * 10) / 10) + ' ميجا';
+  }
+  function arDate(iso) {
+    if (!iso) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    var months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return 'نُشر ' + (+m[3]) + ' ' + months[(+m[2]) - 1] + ' ' + m[1];
+  }
+  function fail() {
+    /* الفشل بهدوء: الزرار ثابت بيشاور على FCIS-Study.apk، فالصفحة بتفضل شغالة */
+    verName.textContent = 'آخر إصدار';
+    verMeta.textContent = 'أندرويد · مش قادرين نجيب رقم الإصدار دلوقتي، بس التحميل شغال';
+  }
+
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
+
+  fetch('latest.json', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    .then(function (j) {
+      clearTimeout(t);
+      if (!j || !j.versionName) throw new Error('bad json');
+      verName.textContent = 'الإصدار ' + j.versionName;
+      if (j.size) sizeEl.textContent = 'حجم ملف التثبيت ' + mb(j.size);
+      /* الزرار بيفضل على FCIS-Study.apk (نسخة ثابتة بتتحدث مع كل إصدار)،
+         مش على الملف المرقّم اللي بيتشال مع الإصدار اللي بعده */
+      if (j.notesUrl) return fetch(j.notesUrl, { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (n) {
+          var list = (n && n.notes) || [];
+          for (var i = 0; i < list.length; i++) {
+            if (+list[i].versionCode === +j.versionCode) {
+              if (list[i].date) { verDate.textContent = arDate(list[i].date); verDate.hidden = false; }
+              if (list[i].title) verMeta.textContent = list[i].title;
+              break;
+            }
+          }
+        })
+        .catch(function () {});
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>
