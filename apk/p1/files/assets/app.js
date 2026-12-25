@@ -1974,15 +1974,20 @@
   function applyZoom(z) {
     if (ZOOM_STEPS.indexOf(z) === -1) z = 1;
     state.zoom = z;
-    /* تكبير حقيقي للـ layout: الصفحة كلها بتصغر وتكبر مع بعض، والهيدر والمشغّل
-       والقائمة بيكبروا معاها، والتصميم بيعيد ترتيب نفسه على العرض الجديد. */
-    if (ZOOM_NATIVE) {
-      document.documentElement.style.zoom = z === 1 ? "" : String(z);
-      document.documentElement.style.removeProperty("--fs");
-      document.documentElement.style.setProperty("--fs", (state.fs || 16) + "px");
+    var htmlEl = document.documentElement;
+    var host = view || document.querySelector(".main");
+    /* التكبير بيخص المحتوى بس. قبل كده كان zoom على <html> كله، فلما تصغّر
+       الصفحة بتبقى أقصر من الشاشة: القايمة والإطار بيقفوا في نص الشاشة ويفضل
+       فراغ تحت. دلوقتي الإطار (الهيدر، القايمة، المشغّل) بيفضل مقاس الشاشة
+       على أي نسبة، والمحتوى هو اللي بيكبر ويصغر جواه ويعيد ترتيب نفسه. */
+    if (htmlEl.style.zoom) htmlEl.style.zoom = "";
+    if (ZOOM_NATIVE && host) {
+      host.style.zoom = z === 1 ? "" : String(z);
+      htmlEl.style.removeProperty("--fs");
+      htmlEl.style.setProperty("--fs", (state.fs || 16) + "px");
     } else {
       /* متصفح قديم من غير zoom: بنكبر حجم الخط كحل بديل */
-      document.documentElement.style.setProperty("--fs", Math.round((state.fs || 16) * z) + "px");
+      htmlEl.style.setProperty("--fs", Math.round((state.fs || 16) * z) + "px");
     }
     var v = document.getElementById("zoomVal");
     if (v) v.textContent = Math.round(z * 100) + "%";
