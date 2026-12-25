@@ -448,7 +448,7 @@ window.PACKS_INDEX = {
   {
    "id": "math1",
    "inst": "future",
-   "version": 13,
+   "version": 14,
    "bytes": 7132218,
    "counts": {
     "lectures": 10,
@@ -464,6 +464,40 @@ window.PACKS_INDEX = {
    "manifest": "packs/math1/manifest.json",
    "versions": [
     {
+     "version": 11,
+     "at": "2026-12-25",
+     "bytes": 111804,
+     "counts": {
+      "lectures": 7,
+      "sections": 47,
+      "questions": 130,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "data/math1.js",
+      "data/math1-audio.js"
+     ]
+    },
+    {
+     "version": 12,
+     "at": "2026-12-26",
+     "bytes": 7086787,
+     "counts": {
+      "lectures": 7,
+      "sections": 47,
+      "questions": 130,
+      "audio": 7
+     },
+     "notes": "إضافة التعليق الصوتي للمحاضرات السبع",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "packs/math1/v12/data/math1.js",
+      "packs/math1/v12/data/math1-audio.js"
+     ]
+    },
+    {
      "version": 13,
      "at": "2026-12-26",
      "bytes": 7132218,
@@ -478,6 +512,23 @@ window.PACKS_INDEX = {
      "entry": [
       "packs/math1/v13/data/math1.js",
       "packs/math1/v13/data/math1-audio.js"
+     ]
+    },
+    {
+     "version": 14,
+     "at": "2026-12-26",
+     "bytes": 7132218,
+     "counts": {
+      "lectures": 10,
+      "sections": 65,
+      "questions": 184,
+      "audio": 7
+     },
+     "notes": "تصحيح المصطلح: الأعداد والدوال النسبية بدل الناطقة",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "packs/math1/v14/data/math1.js",
+      "packs/math1/v14/data/math1-audio.js"
      ]
     }
    ]

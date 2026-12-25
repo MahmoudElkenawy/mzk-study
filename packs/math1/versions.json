@@ -52,6 +52,23 @@
     "packs/math1/v13/data/math1.js",
     "packs/math1/v13/data/math1-audio.js"
    ]
+  },
+  {
+   "version": 14,
+   "at": "2026-12-26",
+   "bytes": 7132218,
+   "counts": {
+    "lectures": 10,
+    "sections": 65,
+    "questions": 184,
+    "audio": 7
+   },
+   "notes": "تصحيح المصطلح: الأعداد والدوال النسبية بدل الناطقة",
+   "manifest": "packs/math1/manifest.json",
+   "entry": [
+    "packs/math1/v14/data/math1.js",
+    "packs/math1/v14/data/math1-audio.js"
+   ]
   }
  ]
 }

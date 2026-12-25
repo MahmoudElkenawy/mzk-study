@@ -350,7 +350,9 @@
     programming: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     english: '<text x="12" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="Georgia,serif">Aa</text>'
   };
-  function glyph(id) { return '<svg viewBox="0 0 24 24">' + (GLYPH[id] || "") + "</svg>"; }
+  /* أي مادة جديدة من غير أيقونة بتاخد أيقونة كتاب، مش مربع فاضي */
+  var GLYPH_FALLBACK = '<path d="M6 4.5h8.5L19 9v10.5H6z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M14 4.5V9h4.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M9 13h6M9 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+  function glyph(id) { return '<svg viewBox="0 0 24 24">' + (GLYPH[id] || GLYPH_FALLBACK) + "</svg>"; }
 
   /* ---------------- router ---------------- */
   function parse() {
@@ -404,7 +406,7 @@
     save(true);
     /* في الرئيسية بنعيد رسم الصفحة (المجموعات جزء منها)، وفي أي مكان تاني
        القايمة بس. render مش بتنقّل، فالسكرول مكانه ما بيتحركش. */
-    if (parse().v === "home") render();
+    if (parse().v === "home" || parse().v === "exam") render();
     else renderSide(parse());
   }
 
@@ -1244,15 +1246,54 @@
   /* ---------------- exam builder ---------------- */
   var examItems = [], examStore = { data: {} };
 
+  /* المادة المختارة في بنك الأسئلة (بتفضل مع الرسم) */
+  var examPick = null;
+  /* اللي ينفع نمتحن فيه: اللي محتواه محقون، أو اللي على الجهاز وهنحقنه، أو اللي على الموقع */
+  function examUsable(s) {
+    var st = subjectState(s);
+    return st === "ready" || st === "present" || st === "web";
+  }
+
   function vExam(s) {
-    var ready = readySubjects();
-    if (!ready.length) return '<div class="empty">مفيش محتوى جاهز بعد.</div>';
+    if (!readySubjects().length && !subjectGroups().some(function (g) {
+      return g.list.some(function (x) { return subjectState(x) === "present" || subjectState(x) === "web"; });
+    })) return '<div class="empty">مفيش محتوى جاهز بعد.</div>';
+    if (!examPick || !subj(examPick)) {
+      var firstUsable = null;
+      subjectGroups().forEach(function (g) {
+        if (firstUsable) return;
+        for (var i = 0; i < g.list.length; i++) if (examUsable(g.list[i])) { firstUsable = g.list[i].id; break; }
+      });
+      examPick = (s && s.id) || (readySubjects()[0] && readySubjects()[0].id) || firstUsable || null;
+    }
     var h = '<section class="phead"><div class="kick">Quiz Builder</div><h1>بنك الأسئلة والامتحان</h1>' +
       '<p>اختار المادة والمحاضرات ونوع الأسئلة وعددها، وبعدين ذاكر بوضع التدريب أو امتحن نفسك بمؤقت.</p></section>';
     h += '<div class="qwrap"><h2>' + ico("quiz") + ' إعداد الاختبار</h2><div style="display:grid;gap:12px">';
-    h += '<label style="font-size:12.5px;color:var(--ink3)">المادة<select id="xs" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
-      ready.map(function (x) { return '<option value="' + x.id + '"' + (s && s.id === x.id ? " selected" : "") + '>' + esc(x.name) + "</option>"; }).join("") +
-      "</select></label>";
+    /* المادة: نفس مجموعات الرئيسية والقايمة، من نفس الدالة */
+    h += '<div><div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">المادة</div><div id="xs">';
+    subjectGroups().forEach(function (g) {
+      var x = g.inst, open = instOpen(x);
+      var list = g.list.filter(examUsable);
+      h += instHead(x, list.length);
+      if (!open) return;
+      if (!list.length) {
+        h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
+        return;
+      }
+      h += '<div class="qpicker">';
+      list.forEach(function (sub) {
+        var on = (examPick === sub.id) ? " on" : "";
+        var stt = subjectState(sub);
+        h += '<button type="button" class="qsub' + on + '" data-subj="' + esc(sub.id) + '"' +
+          (stt === "ready" ? "" : ' data-need="1"') + '>' +
+          '<span class="qi">' + glyph(sub.id) + '</span>' +
+          '<span class="qn2">' + esc(sub.short || sub.name) + '</span>' +
+          (stt === "web" ? '<span class="qw">من السيرفر</span>' : '') +
+          '</button>';
+      });
+      h += '</div>';
+    });
+    h += '</div></div>';
     h += '<div><div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">المحاضرات</div><div id="xchaps" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>';
     h += '<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">' +
       '<label style="font-size:12.5px;color:var(--ink3)">نوع الأسئلة<select id="xtype" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
@@ -1270,21 +1311,35 @@
   }
 
   function wireExam(s) {
-    var sel = document.getElementById("xs");
-    if (!sel) return;
+    var pick = document.getElementById("xs");
+    if (!pick) return;
+    pick.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-subj]") : null;
+      if (!b) return;
+      e.preventDefault();
+      var id = b.getAttribute("data-subj");
+      examPick = id;
+      var x = subj(id);
+      if (x && x.lectures && x.lectures.length) { render(); return; }
+      /* مش محقونة: نفتحها من الجهاز أو السيرفر وبعدها نرسم تاني */
+      if (window.PACKS && window.PACKS.open) {
+        window.PACKS.open(id, dv(id)).then(function () { dvCache = null; render(); })
+          .catch(function () { alert("المادة دي مش جاهزة على الجهاز."); });
+      }
+    });
     function chapList() {
-      var x = subj(sel.value);
+      var x = subj(examPick) || { lectures: [] };
       var box = document.getElementById("xchaps");
       box.innerHTML = (x.lectures || []).map(function (L) {
         return '<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer">' +
           '<input type="checkbox" value="' + L.n + '" checked>' + arNum(L.n) + '. ' + esc(L.title) + "</label>";
       }).join("");
     }
-    sel.addEventListener("change", chapList);
     chapList();
 
     document.getElementById("xgo").addEventListener("click", function () {
-      var x = subj(sel.value);
+      var x = subj(examPick);
+      if (!x) { alert("اختار مادة الأول."); return; }
       var chaps = [].map.call(document.querySelectorAll("#xchaps input:checked"), function (i) { return +i.value; });
       if (!chaps.length) { alert("اختار محاضرة واحدة على الأقل."); return; }
       var type = document.getElementById("xtype").value;
