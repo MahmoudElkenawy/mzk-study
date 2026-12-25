@@ -480,6 +480,43 @@
      ]
     }
    ]
+  },
+  {
+   "id": "math2",
+   "inst": "future",
+   "version": 10,
+   "bytes": 46309,
+   "counts": {
+    "lectures": 3,
+    "sections": 18,
+    "questions": 54,
+    "audio": 0
+   },
+   "name": "تفاضل وتكامل ٢",
+   "en": "Calculus II",
+   "short": "تفاضل وتكامل ٢",
+   "color": "green",
+   "desc": "تفاضل وتكامل ٢: التكامل غير المحدود كعملية عكسية للاشتقاق، قاعدة القوة، جدول التكاملات الأساسية، الثابت C، الحالة الخطية (ax+b)، طريقة الملاحظة، التبسيط قبل التكامل، خواص التكامل، والتطبيقات — شرح كامل وأسئلة بعد كل درس.",
+   "manifest": "packs/math2/manifest.json",
+   "versions": [
+    {
+     "version": 10,
+     "at": "2026-12-25",
+     "bytes": 46309,
+     "counts": {
+      "lectures": 3,
+      "sections": 18,
+      "questions": 54,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/math2/manifest.json",
+     "entry": [
+      "data/math2.js",
+      "data/math2-audio.js"
+     ]
+    }
+   ]
   }
  ],
  "institutions": [
