@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 29,
+ "version": 30,
  "files": [
   {
    "path": "assets/app.js",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "80d686d812e72a5afb4dda67096d841bf2bacfda4fe92177763842b40248ef92"
+   "sha256": "9dea40b7c3f616b4331a655b70b2fbff8730ef5638c7859c34f38dac697089fa"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 30,
+   "versionName": "bundle-30",
+   "date": "2026-12-25",
+   "title": "تصليح المواد اللي مش بتفتح",
+   "items": [
+    "مسارات مواد المعهد اتصلحت عشان تفتح من «امتحن نفسك» ومن القايمة.",
+    "تفاضل وتكامل بقى ١٠ محاضرات في مادة واحدة.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 29,
    "versionName": "bundle-29",
