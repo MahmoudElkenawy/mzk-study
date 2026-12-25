@@ -447,13 +447,13 @@
   {
    "id": "math1",
    "inst": "future",
-   "version": 11,
-   "bytes": 111804,
+   "version": 12,
+   "bytes": 7086787,
    "counts": {
     "lectures": 7,
     "sections": 47,
     "questions": 130,
-    "audio": 0
+    "audio": 7
    },
    "name": "تفاضل وتكامل ١",
    "en": "Calculus I",
@@ -477,6 +477,23 @@
      "entry": [
       "data/math1.js",
       "data/math1-audio.js"
+     ]
+    },
+    {
+     "version": 12,
+     "at": "2026-12-26",
+     "bytes": 7086787,
+     "counts": {
+      "lectures": 7,
+      "sections": 47,
+      "questions": 130,
+      "audio": 7
+     },
+     "notes": "إضافة التعليق الصوتي للمحاضرات السبع",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "packs/math1/v12/data/math1.js",
+      "packs/math1/v12/data/math1-audio.js"
      ]
     }
    ]
