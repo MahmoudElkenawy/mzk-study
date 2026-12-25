@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 18,
+ "version": 19,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 4153,
-   "sha256": "a8b06b5184f5bfdbfd26385f458c79e818cc6eaa6151b46dd3d56520394039d5"
+   "bytes": 7417,
+   "sha256": "1d9c0883001ac95b6a86493ed655f5fcb6c5f6f6a53f99b54c2f39b5fb1bcb0e"
   },
   {
    "path": "assets/packs.js",
@@ -79,8 +79,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 9490,
-   "sha256": "fa6acf1d671708ad6b767f22247387e6a87b59f4def84b61e92e4211c923928a"
+   "bytes": 9574,
+   "sha256": "2a580fc7b468f4427240841782499de93968ae70df7a22b586dee2fbaf3cd517"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,6 +95,17 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 19,
+   "versionName": "bundle-19",
+   "date": "2026-12-25",
+   "title": "مادة جديدة: القضايا المجتمعية",
+   "items": [
+    "القضايا المجتمعية بقت جوه التطبيق: ست فصول بشرح كامل، أسئلة صح/خطأ بمفتاح الإجابة الرسمي، وصوت لكل محاضرة.",
+    "المادة بقت سابعة في القايمة، والمحتوى بينزل لما تفتحها زي باقي المواد.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 18,
    "versionName": "bundle-18",
