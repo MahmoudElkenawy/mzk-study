@@ -4,7 +4,6 @@ window.PACKS_INDEX = {
  "packs": [
   {
    "id": "electronics",
-   "inst": "mansoura",
    "version": 3,
    "bytes": 14615249,
    "counts": {
@@ -43,7 +42,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "math",
-   "inst": "mansoura",
    "version": 1,
    "bytes": 9529386,
    "counts": {
@@ -80,7 +78,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "computing",
-   "inst": "mansoura",
    "version": 2,
    "bytes": 10553178,
    "counts": {
@@ -117,7 +114,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "comm",
-   "inst": "mansoura",
    "version": 2,
    "bytes": 18376517,
    "counts": {
@@ -154,7 +150,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "programming",
-   "inst": "mansoura",
    "version": 1,
    "bytes": 17225979,
    "counts": {
@@ -191,7 +186,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "english",
-   "inst": "mansoura",
    "version": 1,
    "bytes": 25334306,
    "counts": {
@@ -228,7 +222,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "qadaya",
-   "inst": "mansoura",
    "version": 12,
    "bytes": 35543270,
    "counts": {
@@ -265,7 +258,6 @@ window.PACKS_INDEX = {
   },
   {
    "id": "math0",
-   "inst": "mansoura",
    "version": 4,
    "bytes": 135283,
    "counts": {
@@ -299,19 +291,6 @@ window.PACKS_INDEX = {
      ]
     }
    ]
-  }
- ],
- "institutions": [
-  {
-   "id": "mansoura",
-   "name": "جامعة المنصورة",
-   "open": true
-  },
-  {
-   "id": "future",
-   "name": "المعهد العالي (المستقبل)",
-   "open": false,
-   "empty": "مواد المعهد هتنزل هنا"
   }
  ]
 };

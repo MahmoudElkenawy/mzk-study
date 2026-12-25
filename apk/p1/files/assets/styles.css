@@ -97,15 +97,6 @@ body.drawer .side .snav a .n{color:var(--ink2)}
 .side .sub a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;color:var(--ink2);font-size:13px}
 .side .sub a:hover{background:var(--s2);color:var(--ink)}
 .side .sub a svg{width:15px;height:15px;flex:none}
-/* رؤوس المؤسسات: صف واحد بيتفتح ويتقفل، والعدد جواه */
-.side .inst{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 6px;padding:8px 9px;border-radius:10px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:start}
-.side .inst:hover{background:var(--s3)}
-.side .inst .iname{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
-.side .inst .icount{flex:none;font-size:11px;font-weight:600;color:var(--ink3);background:var(--s3);border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
-.side .inst svg{flex:none;width:14px;height:14px;color:var(--ink3);transition:transform .18s ease}
-.side .inst.open svg{transform:rotate(180deg)}
-.side .inst + .snav{margin-bottom:12px}
-.side .inst-empty{margin:0 0 12px;padding:10px 9px;border:1px dashed var(--line);border-radius:10px;color:var(--ink3);font-size:12.5px;text-align:center}
 .main{min-width:0;min-height:calc(100vh - var(--bar-h));padding:18px 14px calc(64px + var(--player-h,0px))}
 @media(min-width:760px){.main{padding:26px 24px calc(70px + var(--player-h,0px))}}
 .main .inner{max-width:900px;margin:0 auto}
