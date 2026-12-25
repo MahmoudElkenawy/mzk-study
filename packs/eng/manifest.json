@@ -1,0 +1,33 @@
+{
+ "id": "eng",
+ "version": 4,
+ "name": "مهارات الإنجليزية للحاسبات",
+ "en": "Study Skills in English for IT",
+ "short": "إنجليزي الحاسبات",
+ "color": "teal",
+ "desc": "مهارات اللغة الإنجليزية العملية لطالب الحاسبات: العروض التقديمية من الستة P إلى لغة العرض والأسئلة، ومقابلات العمل وأسلوب STAR، والتفاوض ومراحله ولغته، والاجتماعات وأدوارها ومحاضرها، والكتابة التقنية من إيميلات العمل لتقرير المختبر، ومصطلحات الحاسبات الأساسية — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+ "bytes": 81951,
+ "counts": {
+  "lectures": 7,
+  "sections": 42,
+  "questions": 91,
+  "audio": 0
+ },
+ "entry": [
+  "data/eng.js",
+  "data/eng-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/eng.js",
+   "bytes": 81752,
+   "sha256": "39208dc1e630ca2cd13dbf9c1a33b30312287005c69ed4a1d56b99664ecee150"
+  },
+  {
+   "path": "data/eng-audio.js",
+   "bytes": 199,
+   "sha256": "bba5f2915a69afb7be3fbd7685bad343cc645b1cf404211d1c9b2d5233da83ca"
+  }
+ ],
+ "inst": "future"
+}

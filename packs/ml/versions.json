@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "ml",
+ "versions": [
+  {
+   "version": 2,
+   "at": "2026-12-25",
+   "bytes": 58381,
+   "counts": {
+    "lectures": 7,
+    "sections": 35,
+    "questions": 70,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/ml/manifest.json",
+   "entry": [
+    "data/ml.js",
+    "data/ml-audio.js"
+   ]
+  }
+ ]
+}

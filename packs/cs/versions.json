@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "cs",
+ "versions": [
+  {
+   "version": 10,
+   "at": "2026-12-25",
+   "bytes": 112088,
+   "counts": {
+    "lectures": 7,
+    "sections": 48,
+    "questions": 144,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/cs/manifest.json",
+   "entry": [
+    "data/cs.js",
+    "data/cs-audio.js"
+   ]
+  }
+ ]
+}

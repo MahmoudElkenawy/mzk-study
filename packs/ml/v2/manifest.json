@@ -1,0 +1,33 @@
+{
+ "id": "ml",
+ "version": 2,
+ "name": "تعلم الآلة",
+ "en": "Machine Learning",
+ "short": "تعلم الآلة",
+ "color": "violet",
+ "desc": "تعلم الآلة بشكل مبسط: الفرق بين البرمجة التقليدية والتعلم من البيانات، والطرق التلاتة (بإشراف، وبدون إشراف، وتعزيزي)، والتصنيف مقابل الانحدار، والخطوات العشر لبناء موديل supervised من تحميل الداتا لتقسيم train و test للتدريب والتنبؤ وحساب الدقة، وتقييم الموديل وأخطاؤه، ومشروع عملي كامل — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+ "bytes": 58381,
+ "counts": {
+  "lectures": 7,
+  "sections": 35,
+  "questions": 70,
+  "audio": 0
+ },
+ "entry": [
+  "packs/ml/v2/data/ml.js",
+  "packs/ml/v2/data/ml-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/ml.js",
+   "bytes": 58215,
+   "sha256": "482d7e95517921b0616a9f8e383d6227703d795c5b88b21507b2840afec5effd"
+  },
+  {
+   "path": "data/ml-audio.js",
+   "bytes": 166,
+   "sha256": "a79ad27dda99937f984d79d65212179ea1d77e5ddde11075008f659f69fc5bc2"
+  }
+ ],
+ "inst": "future"
+}

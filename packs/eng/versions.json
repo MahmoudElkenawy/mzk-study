@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "eng",
+ "versions": [
+  {
+   "version": 4,
+   "at": "2026-12-25",
+   "bytes": 81951,
+   "counts": {
+    "lectures": 7,
+    "sections": 42,
+    "questions": 91,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/eng/manifest.json",
+   "entry": [
+    "data/eng.js",
+    "data/eng-audio.js"
+   ]
+  }
+ ]
+}
