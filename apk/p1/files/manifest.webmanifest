@@ -1,7 +1,7 @@
 {
-  "name": "FCIS Study — منصة المواد الستة",
+  "name": "FCIS Study — منصة مواد الفرقة الأولى",
   "short_name": "FCIS Study",
-  "description": "منصة المواد الستة: شرح كامل، أسئلة بأسبابها، وصوت يقرأ مع تظليل.",
+  "description": "منصة مواد الفرقة الأولى: شرح كامل، أسئلة بأسبابها، وصوت يقرأ مع تظليل.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
