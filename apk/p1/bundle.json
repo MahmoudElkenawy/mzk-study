@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 22,
+ "version": 21,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 126381,
-   "sha256": "bcc9c28a7020fab9a070c589ce3f45afdddbfc81b456d4d4d30d5d970da45793"
+   "bytes": 123671,
+   "sha256": "c8f341c5ae5b873986667d12d2fc44243dd06b88fd37f3d4b57f50fe1a4a26a0"
   },
   {
    "path": "assets/audio-engine.js",
@@ -24,13 +24,13 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 8863,
-   "sha256": "8e7e3a3e25f36333483c23f78cefd19fdcd4454cc347acfa3407c3dc0777f9b1"
+   "bytes": 8410,
+   "sha256": "d54d3c8ec6a46262564f60a3cfbbf1e0e15e5be1a8dffee052085347bc11af20"
   },
   {
    "path": "assets/packs.js",
-   "bytes": 21299,
-   "sha256": "83debbadb932192ba1219bd54092a12afaaf80619e50a1e4ede42399bddf57eb"
+   "bytes": 19997,
+   "sha256": "1e29851819dca9ff78a718127c70c741bec7e388cccda50827446966b87e277d"
   },
   {
    "path": "assets/palettes.css",
@@ -49,8 +49,8 @@
   },
   {
    "path": "assets/styles.css",
-   "bytes": 48879,
-   "sha256": "af4d80bedfe5f9f3e33bfce26f7a71a7d162123f2c2a0f70f6c826c14f30ba1a"
+   "bytes": 47896,
+   "sha256": "c0bd81b313eadcb8ba2c2bd32911cbcfaa13561897d9ee85acc07fc75c29e9df"
   },
   {
    "path": "assets/update-ui.js",
@@ -95,17 +95,6 @@
  ],
  "removed": [],
  "notes": [
-  {
-   "versionCode": 22,
-   "versionName": "bundle-22",
-   "date": "2026-12-25",
-   "title": "المواد بقت في مجموعتين",
-   "items": [
-    "المواد بقت متجمّعة: «جامعة المنصورة» فيها الثمانية، و«المعهد العالي (المستقبل)» فاضية لحد ما مواده تنزل.",
-    "تقدر تقفل وتفتح كل مجموعة، والتطبيق بيفضل فاكر اللي اخترته.",
-    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
-   ]
-  },
   {
    "versionCode": 21,
    "versionName": "bundle-21",
