@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 20,
+ "version": 21,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 7417,
-   "sha256": "1d9c0883001ac95b6a86493ed655f5fcb6c5f6f6a53f99b54c2f39b5fb1bcb0e"
+   "bytes": 8410,
+   "sha256": "d54d3c8ec6a46262564f60a3cfbbf1e0e15e5be1a8dffee052085347bc11af20"
   },
   {
    "path": "assets/packs.js",
@@ -49,8 +49,8 @@
   },
   {
    "path": "assets/styles.css",
-   "bytes": 47460,
-   "sha256": "ff100540e18d0d97a66126691a219038648e2a8960056fcd35065ead2c17d37a"
+   "bytes": 47896,
+   "sha256": "c0bd81b313eadcb8ba2c2bd32911cbcfaa13561897d9ee85acc07fc75c29e9df"
   },
   {
    "path": "assets/update-ui.js",
@@ -79,8 +79,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 9574,
-   "sha256": "2a580fc7b468f4427240841782499de93968ae70df7a22b586dee2fbaf3cd517"
+   "bytes": 9667,
+   "sha256": "e27de3e2a7f106a981d269aa5f810238f406b6238520dccd5329fa7330324308"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,6 +95,18 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 21,
+   "versionName": "bundle-21",
+   "date": "2026-12-25",
+   "title": "مادة تامنة: رياضة صفر",
+   "items": [
+    "رياضة صفر بقت جوه التطبيق: سبع محاضرات، ٥١ درس، و٢٢٥ سؤال، من غير صوت لسه.",
+    "المادة بقت تامنة في القايمة، والمحتوى بينزل لما تفتحها.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها.",
+    "كمان الخطوات العادية بقت بتظهر في الشرح، مش مخفية ورا زرار."
+   ]
+  },
   {
    "versionCode": 20,
    "versionName": "bundle-20",
