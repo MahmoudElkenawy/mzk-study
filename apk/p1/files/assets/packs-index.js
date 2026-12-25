@@ -17,7 +17,28 @@ window.PACKS_INDEX = {
    "short": "الإلكترونيات",
    "color": "cyan",
    "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
-   "manifest": "packs/electronics/manifest.json"
+   "manifest": "packs/electronics/manifest.json",
+   "versions": [
+    {
+     "version": 3,
+     "at": "2026-12-25",
+     "bytes": 14615249,
+     "counts": {
+      "lectures": 12,
+      "sections": 146,
+      "questions": 187,
+      "audio": 12
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/electronics/manifest.json",
+     "entry": [
+      "data/electronics.js",
+      "data/electronics-en.js",
+      "data/electronics-quiz-en.js",
+      "data/electronics-audio.js"
+     ]
+    }
+   ]
   },
   {
    "id": "math",
@@ -34,7 +55,26 @@ window.PACKS_INDEX = {
    "short": "الرياضيات",
    "color": "violet",
    "desc": "رياضيات ١ (رياضيات متقطعة، BS101): المنطق، المجموعات، الدوال والمتتابعات والمصفوفات، العلاقات المتكررة والاستقراء، العلاقات، الجرافات، نظرية الأعداد.",
-   "manifest": "packs/math/manifest.json"
+   "manifest": "packs/math/manifest.json",
+   "versions": [
+    {
+     "version": 1,
+     "at": "2026-12-25",
+     "bytes": 9529386,
+     "counts": {
+      "lectures": 9,
+      "sections": 111,
+      "questions": 168,
+      "audio": 9
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/math/manifest.json",
+     "entry": [
+      "data/math.js",
+      "data/math-audio.js"
+     ]
+    }
+   ]
   },
   {
    "id": "computing",
@@ -51,7 +91,26 @@ window.PACKS_INDEX = {
    "short": "مقدمة الحاسبات",
    "color": "cyan",
    "desc": "مقدمة الحاسبات والمعلوماتية: علوم الحاسب وحل المشكلات، البيانات والمعلومات والأنظمة و SDLC، قواعد البيانات، تحليل البيانات، لغات البرمجة، Scratch، بايثون، الشبكات، الأنظمة المدمجة، الأمن السيبراني.",
-   "manifest": "packs/computing/manifest.json"
+   "manifest": "packs/computing/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-25",
+     "bytes": 10553178,
+     "counts": {
+      "lectures": 12,
+      "sections": 148,
+      "questions": 224,
+      "audio": 12
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/computing/manifest.json",
+     "entry": [
+      "data/computing.js",
+      "data/computing-audio.js"
+     ]
+    }
+   ]
   },
   {
    "id": "comm",
@@ -68,7 +127,26 @@ window.PACKS_INDEX = {
    "short": "الاتصال",
    "color": "cyan",
    "desc": "مهارات الاتصال وحقوق الإنسان وأخلاقيات الحاسوب: الاتصال وأنواعه ودورته وعوائقه، الاجتماعات والأجندة، أخلاقيات الحاسوب وسياستها، الحاسوب والمجتمع، جرائم الحاسوب وتحليلها، التشفير، أخلاقيات الذكاء الاصطناعي، وأخلاقيات الطائرات بدون طيار.",
-   "manifest": "packs/comm/manifest.json"
+   "manifest": "packs/comm/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-25",
+     "bytes": 18376517,
+     "counts": {
+      "lectures": 13,
+      "sections": 154,
+      "questions": 322,
+      "audio": 154
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/comm/manifest.json",
+     "entry": [
+      "data/comm.js",
+      "data/comm-audio.js"
+     ]
+    }
+   ]
   },
   {
    "id": "programming",
@@ -85,7 +163,26 @@ window.PACKS_INDEX = {
    "short": "البرمجة",
    "color": "amber",
    "desc": "البرمجة بـ C#: مقدمة، بناء الجملة، أنواع البيانات، المعاملات، التفريغ، الحلقات، المصفوفات، الدوال، تتبّع الكود، تمارين وبنك أسئلة.",
-   "manifest": "packs/programming/manifest.json"
+   "manifest": "packs/programming/manifest.json",
+   "versions": [
+    {
+     "version": 1,
+     "at": "2026-12-25",
+     "bytes": 17225979,
+     "counts": {
+      "lectures": 12,
+      "sections": 137,
+      "questions": 300,
+      "audio": 137
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/programming/manifest.json",
+     "entry": [
+      "data/programming.js",
+      "data/programming-audio.js"
+     ]
+    }
+   ]
   },
   {
    "id": "english",
@@ -102,7 +199,62 @@ window.PACKS_INDEX = {
    "short": "الإنجليزي",
    "color": "violet",
    "desc": "الإنجليزية لعلوم الحاسب: تاريخ الكمبيوتر، الأمن السيبراني، مهارات العرض، الكتابة الواضحة، الكتابة الأكاديمية، وأخلاقيات الذكاء الاصطناعي.",
-   "manifest": "packs/english/manifest.json"
+   "manifest": "packs/english/manifest.json",
+   "versions": [
+    {
+     "version": 1,
+     "at": "2026-12-25",
+     "bytes": 25334306,
+     "counts": {
+      "lectures": 9,
+      "sections": 110,
+      "questions": 270,
+      "audio": 110
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/english/manifest.json",
+     "entry": [
+      "data/english.js",
+      "data/english-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qadaya",
+   "version": 12,
+   "bytes": 35543270,
+   "counts": {
+    "lectures": 7,
+    "sections": 94,
+    "questions": 247,
+    "audio": 7
+   },
+   "name": "القضايا المجتمعية",
+   "en": "Community Issues",
+   "short": "قضايا",
+   "color": "violet",
+   "desc": "مقرر المتطلب الجامعي: ستة فصول إجبارية بشرح كامل، أسئلة صح/خطأ بمفتاح الإجابة الرسمي، وصوت.",
+   "manifest": "packs/qadaya/manifest.json",
+   "versions": [
+    {
+     "version": 12,
+     "at": "2026-12-25",
+     "bytes": 35543270,
+     "counts": {
+      "lectures": 7,
+      "sections": 94,
+      "questions": 247,
+      "audio": 7
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/qadaya/manifest.json",
+     "entry": [
+      "data/qadaya.js",
+      "data/qadaya-audio.js"
+     ]
+    }
+   ]
   }
  ]
 };
