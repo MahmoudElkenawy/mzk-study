@@ -24,6 +24,17 @@
 .upd-msg{margin-top:6px;font-size:12.5px;opacity:.85;min-height:0}
 .upd-msg:empty{display:none}
 .upd.err .upd-msg{color:#fca5a5;opacity:1}
+/* اللي اتغير: بيتقرأ على موبايل، فمحدود الطول وبيسكرول لو طال */
+.upd-notes{margin-top:9px;max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-top:1px solid var(--line);padding-top:8px}
+.upd-notes[hidden]{display:none!important}
+.upd-note{margin:0 0 10px}
+.upd-note:last-child{margin-bottom:0}
+.upd-note-h{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.upd-note-t{font-weight:700;font-size:13.5px}
+.upd-note-d{font-size:11.5px;opacity:.65;font-variant-numeric:tabular-nums;white-space:nowrap}
+.upd-note ul{margin:4px 0 0;padding-inline-start:16px}
+.upd-note li{font-size:12.5px;line-height:1.65;opacity:.92;margin:2px 0}
 .upd-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .upd-btn{
   flex:0 0 auto;border:1px solid var(--line);background:var(--s3);color:var(--ink);

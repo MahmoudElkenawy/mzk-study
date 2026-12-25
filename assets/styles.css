@@ -75,7 +75,7 @@ p{margin:0 0 10px}
 .readbar{position:fixed;top:0;inset-inline-start:0;height:3px;width:0;z-index:80;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--violet));transition:width .1s linear}
 
 /* ===== shell ===== */
-.shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);align-items:start}
+.shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);align-items:start;min-height:calc(100vh - var(--bar-h))}
 body.drawer{overflow:hidden!important}
 body.drawer .side{touch-action:pan-y}
 body.drawer .side,body.drawer .side .snav a,body.drawer .side .sub a,body.drawer .side h4{background-image:none}
@@ -97,7 +97,7 @@ body.drawer .side .snav a .n{color:var(--ink2)}
 .side .sub a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;color:var(--ink2);font-size:13px}
 .side .sub a:hover{background:var(--s2);color:var(--ink)}
 .side .sub a svg{width:15px;height:15px;flex:none}
-.main{min-width:0;padding:18px 14px calc(64px + var(--player-h,0px))}
+.main{min-width:0;min-height:calc(100vh - var(--bar-h));padding:18px 14px calc(64px + var(--player-h,0px))}
 @media(min-width:760px){.main{padding:26px 24px calc(70px + var(--player-h,0px))}}
 .main .inner{max-width:900px;margin:0 auto}
 body.focus .side{display:none}
@@ -106,7 +106,9 @@ body.focus .main .inner{max-width:1000px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:88;display:none}
 @media(max-width:979px){
   .shell{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(84vw,320px);height:100vh;z-index:92;transform:translateX(102%);transition:transform .22s ease;border-inline-end:1px solid var(--line);padding-top:18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  /* العرض بيتصغّر مع الزوم زي أي حاجة تانية، والطول بيفضل طول الشاشة
+     (height = 100vh / الزوم) عشان ما يبقاش فيه فراغ تحتها. */
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(50vw,216px);height:calc(100vh / var(--z,1));z-index:92;transform:translateX(102%);transition:transform .22s ease;border-inline-end:1px solid var(--line);padding-top:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   body.drawer .side{transform:none}
   body.drawer #scrim{display:block}
   body.drawer .player{display:none}

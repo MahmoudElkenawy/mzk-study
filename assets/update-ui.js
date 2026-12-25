@@ -6,7 +6,7 @@
   'use strict';
 
   var MB = 1024 * 1024;
-  var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '' };
+  var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '', notes: null };
 
   function $(id) { return document.getElementById(id); }
   function num(n) { return (Math.round(n * 10) / 10).toFixed(1); }
@@ -30,6 +30,7 @@
       '<div class="upd-bar"><i id="updFill"></i></div>' +
       '<div class="upd-meta"><span id="updSize">0 ميجا</span><span id="updPct">0%</span></div>' +
       '<div class="upd-msg" id="updMsg"></div>' +
+      '<div class="upd-notes" id="updNotes" hidden></div>' +
       '<div class="upd-actions">' +
       '<button type="button" class="upd-btn primary" id="updGo" hidden>تحديث الآن</button>' +
       '<button type="button" class="upd-btn primary" id="updRetry" hidden>إعادة المحاولة</button>' +
@@ -85,7 +86,12 @@
     build();
     var card = $('updCard'), chip = $('updChip');
     var p = S.phase;
-    if (p === 'idle' || p === 'none') { card.hidden = true; chip.hidden = true; return; }
+    if (p === 'idle' || p === 'none') {
+      card.hidden = true; chip.hidden = true;
+      var nb = $('updNotes');
+      if (nb) { nb.hidden = true; nb.innerHTML = ''; }   /* مفيش تحديث يعني مفيش كلام قديم */
+      return;
+    }
 
     var pct = pctOf();
     var indet = (p === 'start' || p === 'progress') && pct < 0;
@@ -132,7 +138,7 @@
     card.classList.toggle('indet', indet);
 
     $('updTitle').textContent = title;
-    $('updVer').textContent = S.ver ? 'النسخة ' + S.ver : '';
+    $('updVer').innerHTML = S.ver ? rtlText('النسخة ' + S.ver) : '';
     var fill = $('updFill');
     fill.style.width = (pct >= 0 ? pct : 35) + '%';
     if (finished) fill.style.width = '100%';
@@ -144,7 +150,8 @@
     if (p === 'available' && S.total > 0) size = num(S.total / MB) + ' ميجا';
     $('updSize').textContent = size;
     $('updPct').textContent = finished ? '100%' : (p === 'available' ? '—' : (pct >= 0 ? pct + '%' : '—'));
-    $('updMsg').textContent = msg;
+    $('updMsg').innerHTML = rtlText(msg);
+    renderNotes();
 
     $('updGo').hidden = !showGo;
     $('updRetry').hidden = !showRetry;
@@ -156,6 +163,62 @@
     var left = S.total > 0 ? ' · فاضل ' + num(Math.max(0, S.total - S.done) / MB) + ' ميجا' : '';
     var tag = p === 'done' ? ' · خلص' : (finished ? '' : (pct >= 0 ? ' · ' + pct + '%' : ''));
     chip.innerHTML = '<span class="dot"></span><span>التحديث' + tag + left + '</span>';
+  }
+
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* النسخة جوه الجملة العربي بتتقلب: "6.2-p1" تطلع "p1-6.2".
+     كل رقم أو رقم نسخة بيتحط في مقطع لوحده اتجاهه شمال-يمين. */
+  function rtlText(s) {
+    s = String(s == null ? '' : s);
+    var out = '', last = 0, m;
+    var re = /\d+(?:\.\d+)*(?:-p\d+)?/g;
+    while ((m = re.exec(s))) {
+      out += esc(s.slice(last, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + '</bdi>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(s.slice(last));
+  }
+
+  function niceDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return '';
+    var mo = MONTHS[parseInt(m[2], 10) - 1];
+    return mo ? (parseInt(m[3], 10) + ' ' + mo) : '';
+  }
+
+  /* اللي اتغير من النسخة اللي عنده: نسخة نسخة، الأحدث فوق.
+     جاي من المانيفست، ومفيش نسخة أحدث يعني الخانة مابتظهرش. */
+  function renderNotes() {
+    var box = $('updNotes');
+    if (!box) return;
+    var list = S.notes || [];
+    if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i] || {};
+      var meta = [n.versionName || '', niceDate(n.date)];
+      meta = meta.filter(function (x) { return !!x; }).join(' · ');
+      html += '<div class="upd-note">' +
+        '<div class="upd-note-h"><span class="upd-note-t">' + esc(n.title || '') + '</span>' +
+        (meta ? '<span class="upd-note-d">' + rtlText(meta) + '</span>' : '') + '</div>';
+      var items = n.items || [];
+      if (items.length) {
+        html += '<ul>';
+        for (var j = 0; j < items.length; j++) html += '<li>' + esc(items[j]) + '</li>';
+        html += '</ul>';
+      }
+      html += '</div>';
+    }
+    box.innerHTML = html;
+    box.hidden = false;
   }
 
   // العقد مع الحاوية
@@ -171,7 +234,8 @@
     if (d.version) S.ver = String(d.version);
     if (d.available || d.avail) S.avail = String(d.available || d.avail);
     if (d.message) S.msg = String(d.message);
-    if (ph === 'none' || ph === 'idle') { S.done = 0; S.total = 0; S.pct = -1; S.msg = ''; }
+    if (d.notes && d.notes.length) S.notes = d.notes;
+    if (ph === 'none' || ph === 'idle') { S.done = 0; S.total = 0; S.pct = -1; S.msg = ''; S.notes = null; }
     if (ph === 'start') { S.done = 0; S.msg = ''; }
     if (ph === 'done') { if (S.total > 0) S.done = S.total; S.pct = 100; }
     if (ph !== 'error' && ph !== 'need_permission') { if (d.message == null) S.msg = ''; }

@@ -1,5 +1,5 @@
 /* FCIS Study — service worker: cache-first، كل المسارات نسبية */
-var V = 'mzk-v21';
+var V = 'mzk-v22';
 var SHELL = [
   './', './index.html',
   './assets/styles.css', './assets/palettes.css', './assets/shell.css', './assets/content.css',

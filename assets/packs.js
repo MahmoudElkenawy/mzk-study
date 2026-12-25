@@ -250,11 +250,10 @@
     }).then(function (m) { manifests[k] = m; return m; });
   }
 
-  /* قبل حقن نسخة: بنشيل المادة القديمة وخرائطها من الذاكرة،
-     عشان محتوى النسختين ما يتلخبطش في نفس الكائنات */
-  function resetSubject(id) {
-    var arr = subs();
-    for (var i = arr.length - 1; i >= 0; i--) if (arr[i].id === id) arr.splice(i, 1);
+  /* قبل حقن نسخة: بنفضّي خرائط الإنجليزي والأسئلة بتاعة المادة بس.
+     المادة نفسها بتفضل مكانها في المصفوفة لحد ما الجديدة تتحقن، عشان
+     القايمة ما تتقلبش والمحتوى ما يختفيش في نص الحقن. */
+  function resetMaps(id) {
     var numeric = (id === 'electronics');
     [window.STUDY_EN, window.STUDY_EN_QUIZ, window.STUDY_EN_TITLES].forEach(function (m) {
       if (!m) return;
@@ -276,18 +275,41 @@
   }
 
   function injectAll(id, v, m) {
-    resetSubject(id);
+    var arr = subs();
+    var oldIdx = -1, oldObj = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { oldIdx = i; oldObj = arr[i]; break; }
+    resetMaps(id);
     var entry = (m && m.entry) || [];
     return entry.reduce(function (p, src) {
       return p.then(function () { return injectScript(src); });
     }, Promise.resolve()).then(function () {
-      try { if (typeof window.MZKMergeQuizEn === 'function') window.MZKMergeQuizEn(); } catch (e) {}
-      var s = findSubj(id);
-      if (s) {
-        s.installed = true;
-        s.pack = s.pack || {};
-        s.pack.version = v;
+      /* السكربتات بتحط المادة الجديدة في آخر المصفوفة: بنرجّعها لمكانها
+         ونشيل القديمة، بدل ما القايمة تتقلب وتحت الأرقام تنقص وتزيد. */
+      var arr2 = subs(), nu = -1;
+      for (var j = arr2.length - 1; j >= 0; j--) {
+        if (arr2[j].id === id && arr2[j] !== oldObj) { nu = j; break; }
       }
+      var fresh = null;
+      if (nu >= 0) {
+        fresh = arr2.splice(nu, 1)[0];
+        var at = (oldIdx >= 0 && oldIdx <= arr2.length) ? oldIdx : arr2.length;
+        arr2.splice(at, 0, fresh);
+        var k = arr2.indexOf(oldObj);
+        if (k >= 0) arr2.splice(k, 1);
+      } else {
+        fresh = findSubj(id);
+      }
+      if (fresh) {
+        fresh.installed = true;
+        fresh.pack = fresh.pack || {};
+        fresh.pack.version = v;
+        /* الحجم والكميات من الكائن القديم لو الجديد مش حاططها */
+        if (oldObj && oldObj.pack) {
+          if (!fresh.pack.bytes && oldObj.pack.bytes) fresh.pack.bytes = oldObj.pack.bytes;
+          if (!fresh.pack.counts && oldObj.pack.counts) fresh.pack.counts = oldObj.pack.counts;
+        }
+      }
+      try { if (typeof window.MZKMergeQuizEn === 'function') window.MZKMergeQuizEn(); } catch (e) {}
       return true;
     });
   }
@@ -349,16 +371,31 @@
     var v = +d.version || latestOf(id);
     var k = key(id, v);
     var ph = String(d.phase || d.state || '').toLowerCase();
+    /* الحاوية بتقول «موجودة» بأكتر من اسم؛ كلهم معناهم واحد: خلصت */
+    if (ph === 'present' || ph === 'installed' || ph === 'ready') ph = 'done';
     var rec = dl[k] || (dl[k] = { done: 0, total: 0 });
-    if (ph) rec.phase = ph;
-    if (typeof d.done === 'number' && isFinite(d.done)) rec.done = Math.max(0, d.done);
-    if (typeof d.total === 'number' && isFinite(d.total)) rec.total = Math.max(0, d.total);
-    if (typeof d.pct === 'number' && isFinite(d.pct)) rec.pct = d.pct;
-    if (ph === 'error') rec.message = d.message || d.msg || '';
-    if (ph === 'done' || ph === 'installed' || ph === 'ready') {
-      rec.phase = 'done';
-      load(id, v).catch(function () {});
+    var changed = false;
+    if (ph && rec.phase !== ph) { rec.phase = ph; changed = true; }
+    if (typeof d.done === 'number' && isFinite(d.done) && rec.done !== d.done) { rec.done = Math.max(0, d.done); changed = true; }
+    if (typeof d.total === 'number' && isFinite(d.total) && rec.total !== d.total) { rec.total = Math.max(0, d.total); changed = true; }
+    if (typeof d.pct === 'number' && isFinite(d.pct) && rec.pct !== d.pct) { rec.pct = d.pct; changed = true; }
+    if (ph === 'error') {
+      var m = d.message || d.msg || '';
+      if (rec.message !== m) { rec.message = m; changed = true; }
     }
+    if (ph === 'done' || ph === 'installed' || ph === 'ready') rec.phase = 'done';
+    /* مهم: مفيش حقن من هنا. الحاوية بتبلّغ إن التنزيل خلص، والصفحة بس هي اللي بتحقن،
+       ولما تفتح النسخة (open). قبل كده كان كل إعلان «خلص» بيحقن نسخة، والحاوية لما
+       تعيد الإعلان كل شوية الصفحة كانت بتفضل تحقن وتشيل المادة وتعيد رسم كل حاجة. */
+    if (!changed) return;
+    notifyPack(id);
+  }
+
+  /* بنعيد الرسم بس لو الشاشة اللي قدامه بتعرض المادة دي فعلاً */
+  function notifyPack(id) {
+    var showing = false;
+    try { showing = !!(window.MZKPackView && window.MZKPackView(id)); } catch (e) { showing = false; }
+    if (!showing) return;
     try { if (typeof window.MZKRender === 'function') window.MZKRender(); } catch (e) {}
   }
 
