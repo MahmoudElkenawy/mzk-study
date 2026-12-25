@@ -266,13 +266,13 @@ window.PACKS_INDEX = {
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 7,
-   "bytes": 180266,
+   "version": 8,
+   "bytes": 17017598,
    "counts": {
     "lectures": 7,
     "sections": 51,
     "questions": 225,
-    "audio": 0
+    "audio": 7
    },
    "name": "رياضة صفر",
    "en": "Math 0 (Preparatory Mathematics)",
@@ -281,6 +281,23 @@ window.PACKS_INDEX = {
    "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة.",
    "manifest": "packs/math0/manifest.json",
    "versions": [
+    {
+     "version": 8,
+     "at": "2026-12-25",
+     "bytes": 17017598,
+     "counts": {
+      "lectures": 7,
+      "sections": 51,
+      "questions": 225,
+      "audio": 7
+     },
+     "notes": "إصلاح الاتجاه + التعليق الصوتي للمحاضرات السبع (مربوط بخريطة الأصوات الحقيقية)",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v8/data/math0.js",
+      "packs/math0/v8/data/math0-audio.js"
+     ]
+    },
     {
      "version": 7,
      "at": "2026-12-25",
@@ -291,11 +308,11 @@ window.PACKS_INDEX = {
       "questions": 225,
       "audio": 0
      },
-     "notes": "إصلاح اتجاه المعادلات",
+     "notes": "إصلاح اتجاه المعادلات والسطور المختلطة عربي/إنجليزي",
      "manifest": "packs/math0/manifest.json",
      "entry": [
-      "data/math0.js",
-      "data/math0-audio.js"
+      "packs/math0/v7/data/math0.js",
+      "packs/math0/v7/data/math0-audio.js"
      ]
     },
     {
@@ -311,8 +328,8 @@ window.PACKS_INDEX = {
      "notes": "الشرح الكامل — سبع محاضرات، من غير صوت لسه",
      "manifest": "packs/math0/manifest.json",
      "entry": [
-      "data/math0.js",
-      "data/math0-audio.js"
+      "packs/math0/v4/data/math0.js",
+      "packs/math0/v4/data/math0-audio.js"
      ]
     }
    ]
