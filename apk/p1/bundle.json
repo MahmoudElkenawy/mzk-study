@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 19,
+ "version": 20,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 123295,
-   "sha256": "493424138bea4ba26574003a0508bcc98a33413e44a98a05757fad9fb5714c49"
+   "bytes": 123671,
+   "sha256": "c8f341c5ae5b873986667d12d2fc44243dd06b88fd37f3d4b57f50fe1a4a26a0"
   },
   {
    "path": "assets/audio-engine.js",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 19987,
-   "sha256": "a37ddb69a5c783576a0a0952bf236b30c756024cc39b73da9edf8bf7a935250f"
+   "bytes": 19997,
+   "sha256": "1e29851819dca9ff78a718127c70c741bec7e388cccda50827446966b87e277d"
   },
   {
    "path": "assets/palettes.css",
@@ -84,8 +84,8 @@
   },
   {
    "path": "manifest.webmanifest",
-   "bytes": 838,
-   "sha256": "41a8ef6343f8b45e47e03f8b301358231f28f9a108efafa2a66e96e7e6b33f54"
+   "bytes": 861,
+   "sha256": "28f40f75cef8ce6f580c828962ca74150fb5299315d08cc5b8e588b1078a32a7"
   },
   {
    "path": "sw.js",
@@ -95,6 +95,17 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 20,
+   "versionName": "bundle-20",
+   "date": "2026-12-25",
+   "title": "الصفحة مابقتش بتقول ست مواد",
+   "items": [
+    "الصفحة والتطبيق بقوا يقولوا «منصة مواد الفرقة الأولى» بدل «المواد الستة».",
+    "عدد المواد بقى بيتقري من اللي عندك، مش مكتوب برقم ثابت.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 19,
    "versionName": "bundle-19",
