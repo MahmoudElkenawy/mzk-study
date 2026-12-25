@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 24,
+ "version": 25,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 126868,
-   "sha256": "0c98afe353e5c7dc5c3635afe98b260253e4768514c7f7c9730c0d8bf3ee4bb9"
+   "bytes": 129186,
+   "sha256": "503d3b233733f29450a03fda5939bbae0037ea6709341f905a83b5b25efbf40c"
   },
   {
    "path": "assets/audio-engine.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 10191,
-   "sha256": "cce90fd9f734ba8d90750cf4764ec509145e1440c49f92dfdcf0701830a8e4e0"
+   "bytes": 13531,
+   "sha256": "1cd10195001a01074638736a45cad70b1ea7f0658b74796bfc48f8b79a6aeec6"
   },
   {
    "path": "assets/packs.js",
@@ -49,8 +49,8 @@
   },
   {
    "path": "assets/styles.css",
-   "bytes": 48879,
-   "sha256": "af4d80bedfe5f9f3e33bfce26f7a71a7d162123f2c2a0f70f6c826c14f30ba1a"
+   "bytes": 49379,
+   "sha256": "a85b46be1233cb3fdf1e63fd6ef50d8d11689211ced9fed1734968e5a726b3c8"
   },
   {
    "path": "assets/update-ui.js",
@@ -90,11 +90,23 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "cbd67d28ea4cefff6b3ee6058d18631b3fdee6e5f0df9e5ebf22d32ce209b7b0"
+   "sha256": "a668b8842732a123ee158750c533e5117575dca562e9e8144363ffbb32401b02"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 25,
+   "versionName": "bundle-25",
+   "date": "2026-12-25",
+   "title": "ثلاث مواد جديدة، ومجموعات في الرئيسية",
+   "items": [
+    "المواد بقت متجمّعة في الرئيسية زي القايمة: جامعة المنصورة، والمعهد العالي (المستقبل).",
+    "نظم المعلومات والبرمجة C++ ومقدمة في علم البيئة بقوا في التطبيق، كل واحد بيتنزّل لما تفتحه.",
+    "رياضة صفر بقى فيها الصوت، والمعادلات اتصلّحت directionها.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 24,
    "versionName": "bundle-24",
