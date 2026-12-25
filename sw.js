@@ -1,5 +1,5 @@
 /* FCIS Study — service worker: cache-first، كل المسارات نسبية */
-var V = 'mzk-v29';
+var V = 'mzk-v30';
 var SHELL = [
   './', './index.html',
   './assets/styles.css', './assets/palettes.css', './assets/shell.css', './assets/content.css',
@@ -448,6 +448,21 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+
+  /* المستندات (فتح الصفحة): الشبكة الأول دايمًا، والكاش بس لو النت قطع.
+     كده أي نشر جديد بيوصل على طول، ومستحيل الصفحة القديمة تحبس حد. */
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.status === 200 && res.type !== 'opaque') {
+        var copy = res.clone();
+        caches.open(V).then(function (c) { c.put('./index.html', copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match('./index.html').then(function (hit) { return hit || caches.match('./'); });
+    }));
+    return;
+  }
 
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
