@@ -434,8 +434,12 @@ mark.hit{background:rgba(var(--amber-rgb),.3);color:inherit;border-radius:3px;pa
 .content .example .ex-body{padding:14px 16px}
 .content .example .q{color:var(--t1);font-size:14.5px;background:var(--s0);border:1px dashed var(--line3);border-radius:10px;padding:10px 13px;margin-bottom:12px}
 .content .steps{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
-.content .step{display:none;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:var(--s1);border:1px solid var(--line2);font-size:14.3px;color:var(--t1);animation:fade .28s ease}
-.content .step.on{display:flex}
+/* الخطوة العادية جزء من الشرح، فبتظهر زي أي محتوى تاني. اللي جوه تمرين بس
+   هي المستخبية، وبتتفتح خطوة خطوة بالزرار (.on). قبل كده القاعدة كانت بتخفي
+   كل .step، فأي باك مالوش [data-ex] كانت خطواته مش بتترسم خالص. */
+.content .step{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:var(--s1);border:1px solid var(--line2);font-size:14.3px;color:var(--t1);animation:fade .28s ease}
+.content [data-ex] .step{display:none}
+.content [data-ex] .step.on,.content .step.on{display:flex}
 .content .step .k{flex:none;width:24px;height:24px;border-radius:8px;background:var(--s3);color:var(--cyan);font-size:12px;display:grid;place-items:center;font-weight:700}
 .content .step .why{display:block;color:var(--ink3);font-size:12.8px;margin-top:3px}
 @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
