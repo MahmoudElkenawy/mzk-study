@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 28,
+ "version": 29,
  "files": [
   {
    "path": "assets/app.js",
@@ -90,11 +90,21 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "00f5b809920b628fdbb62c75fef6cc258fd0efa39ff96ea2bd78661aeb301dbe"
+   "sha256": "80d686d812e72a5afb4dda67096d841bf2bacfda4fe92177763842b40248ef92"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 29,
+   "versionName": "bundle-29",
+   "date": "2026-12-25",
+   "title": "تنضيف صغير في قايمة المواد",
+   "items": [
+    "مادة قديمة كانت لسه ظاهرة في «امتحن نفسك» اتشالت، والقايمة رجعت زي ما هي.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 28,
    "versionName": "bundle-28",
