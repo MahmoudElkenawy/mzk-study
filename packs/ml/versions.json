@@ -15,8 +15,8 @@
    "notes": "الشرح الكامل",
    "manifest": "packs/ml/manifest.json",
    "entry": [
-    "data/ml.js",
-    "data/ml-audio.js"
+    "packs/ml/v2/data/ml.js",
+    "packs/ml/v2/data/ml-audio.js"
    ]
   }
  ]

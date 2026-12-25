@@ -15,8 +15,8 @@
    "notes": "الشرح الكامل",
    "manifest": "packs/eng/manifest.json",
    "entry": [
-    "data/eng.js",
-    "data/eng-audio.js"
+    "packs/eng/v4/data/eng.js",
+    "packs/eng/v4/data/eng-audio.js"
    ]
   }
  ]

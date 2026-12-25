@@ -14,8 +14,8 @@
   "audio": 0
  },
  "entry": [
-  "data/eng.js",
-  "data/eng-audio.js"
+  "packs/eng/v4/data/eng.js",
+  "packs/eng/v4/data/eng-audio.js"
  ],
  "files": [
   {

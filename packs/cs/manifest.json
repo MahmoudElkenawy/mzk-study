@@ -14,8 +14,8 @@
   "audio": 0
  },
  "entry": [
-  "data/cs.js",
-  "data/cs-audio.js"
+  "packs/cs/v10/data/cs.js",
+  "packs/cs/v10/data/cs-audio.js"
  ],
  "files": [
   {
