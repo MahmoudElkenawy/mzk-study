@@ -218,6 +218,42 @@
      ]
     }
    ]
+  },
+  {
+   "id": "qadaya",
+   "version": 12,
+   "bytes": 35543270,
+   "counts": {
+    "lectures": 7,
+    "sections": 94,
+    "questions": 247,
+    "audio": 7
+   },
+   "name": "القضايا المجتمعية",
+   "en": "Community Issues",
+   "short": "قضايا",
+   "color": "violet",
+   "desc": "مقرر المتطلب الجامعي: ستة فصول إجبارية بشرح كامل، أسئلة صح/خطأ بمفتاح الإجابة الرسمي، وصوت.",
+   "manifest": "packs/qadaya/manifest.json",
+   "versions": [
+    {
+     "version": 12,
+     "at": "2026-12-25",
+     "bytes": 35543270,
+     "counts": {
+      "lectures": 7,
+      "sections": 94,
+      "questions": 247,
+      "audio": 7
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/qadaya/manifest.json",
+     "entry": [
+      "data/qadaya.js",
+      "data/qadaya-audio.js"
+     ]
+    }
+   ]
   }
  ]
 }
