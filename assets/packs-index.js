@@ -299,6 +299,43 @@ window.PACKS_INDEX = {
      ]
     }
    ]
+  },
+  {
+   "id": "infosys",
+   "inst": "future",
+   "version": 2,
+   "bytes": 116248,
+   "counts": {
+    "lectures": 4,
+    "sections": 32,
+    "questions": 121,
+    "audio": 0
+   },
+   "name": "نظم المعلومات",
+   "en": "Introduction to Information Systems",
+   "short": "نظم المعلومات",
+   "color": "blue",
+   "desc": "مقدمة في نظم المعلومات: البيانات والمعلومات والمعرفة وقيمة المعلومة، مكونات النظام وأنواعه، التجارة الإلكترونية، ERP و TPS، نظم المعلومات الإدارية ودعم القرار، إدارة المعرفة والذكاء الاصطناعي والأنظمة الخبيرة والواقع الافتراضي، وتطوير الأنظمة (الجدوى والنماذج الأولية وأدوات CASE) — شرح كامل وأسئلة محلولة.",
+   "manifest": "packs/infosys/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-25",
+     "bytes": 116248,
+     "counts": {
+      "lectures": 4,
+      "sections": 32,
+      "questions": 121,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/infosys/manifest.json",
+     "entry": [
+      "data/infosys.js",
+      "data/infosys-audio.js"
+     ]
+    }
+   ]
   }
  ],
  "institutions": [

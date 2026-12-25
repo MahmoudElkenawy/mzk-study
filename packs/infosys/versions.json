@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "infosys",
+ "versions": [
+  {
+   "version": 2,
+   "at": "2026-12-25",
+   "bytes": 116248,
+   "counts": {
+    "lectures": 4,
+    "sections": 32,
+    "questions": 121,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/infosys/manifest.json",
+   "entry": [
+    "data/infosys.js",
+    "data/infosys-audio.js"
+   ]
+  }
+ ]
+}
