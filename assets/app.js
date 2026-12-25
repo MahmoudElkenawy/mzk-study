@@ -5,6 +5,9 @@
   "use strict";
 
   var S = window.STUDY || { subjects: [] };
+  /* اسم المنصة في مكان واحد: عدد المواد بيتغيّر، فالوصف مابيذكرش رقم. */
+  var APP_TAG = "منصة مواد الفرقة الأولى";
+  var APP_NAME = "FCIS Study · " + APP_TAG;
   /* خرائط الإنجليزي بتتقرأ وقت الاستخدام مش وقت التحميل: في التطبيق الرقيق
      المادة بتتحقن بعد ما الملف ده يشتغل، فالكائن اللي بنمسكه هنا بيبقى فاضي. */
   function enMap() { return window.STUDY_EN || {}; }
@@ -466,7 +469,7 @@
     });
     var last = lastPlace();
     var h = '<section class="hero"><h1>أهلاً بيك</h1>' +
-      '<p>FCIS Study · منصة المواد الستة: شرح كامل لكل محاضرة، أسئلة بتصحيح وتفسير، ' +
+      '<p>' + APP_NAME + ': شرح كامل لكل محاضرة، أسئلة بتصحيح وتفسير، ' +
       'وقراءة صوتية بتظليل الفقرة اللي بتتقال. كل حاجة بتتحفظ على جهازك وبتشتغل أوفلاين.</p>' +
       '<div class="row">' +
       (last ? '<a class="btn primary" href="#/s/' + last.s.id + '/l/' + last.L.n + '" data-resume="1">' + ico("play") +
@@ -2243,6 +2246,8 @@
     document.getElementById("btnTheme").addEventListener("click", function () {
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
+    /* العنوان من نفس المصدر، فمستحيل يفضل مكتوب فيه رقم مواد قديم */
+    try { document.title = APP_NAME; } catch (e) {}
     document.getElementById("btnFs").addEventListener("click", cycleFs);
     applyZoom(state.zoom || 1);
     document.getElementById("btnZoomIn").addEventListener("click", function () { zoomStep(1); });
