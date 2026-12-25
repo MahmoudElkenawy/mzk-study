@@ -870,6 +870,10 @@
       '<label class="btn sm" style="cursor:pointer">استورد التقدم<input type="file" id="stImport" accept="application/json" style="display:none"></label>' +
       '<button class="btn sm ghost" id="stReset">مسح كل التقدم</button></div>' +
       '<p class="note-sm">التصدير بينقل: آخر مكان، الأقسام اللي قريتها، إجابات الأسئلة، أفضل نتيجة، العلامات والملاحظات.</p></div>';
+    h += '<div class="qwrap"><h2>' + ico("gear") + ' النسخة والتحديث</h2>' +
+      '<p class="note-sm" id="stVer">الإصدار المثبت: بيتقرأ…</p>' +
+      '<div class="row"><button class="btn sm" id="stUpd">تحقق من التحديثات</button></div>' +
+      '<p class="note-sm" id="stUpdMsg"></p></div>';
     return h;
   }
   function wireSettings() {
@@ -879,6 +883,45 @@
     document.getElementById("stFs").addEventListener("click", cycleFs);
     document.getElementById("stFocus").addEventListener("click", function () {
       document.body.classList.toggle("focus"); save();
+    });
+    var verEl = document.getElementById("stVer");
+    if (verEl) {
+      var setVer = function (v) {
+        verEl.textContent = v ? "الإصدار المثبت: " + v
+          : "الإصدار المثبت: مش متاح في نسخة الويب، بيبان جوه التطبيق.";
+      };
+      try {
+        var info = window.MzkUpdateInfo;
+        if (info && typeof info.get === "function") {
+          var got = info.get();
+          if (got && typeof got.then === "function") got.then(setVer).catch(function () { setVer(""); });
+          else setVer(got);
+        } else setVer("");
+      } catch (e) { setVer(""); }
+    }
+    var updBtn = document.getElementById("stUpd");
+    if (updBtn) updBtn.addEventListener("click", function () {
+      var msg = document.getElementById("stUpdMsg");
+      var api = window.MzkUpdate;
+      if (!api || typeof api.check !== "function") {
+        if (msg) msg.textContent = "التحقق من التحديثات بيشتغل جوه تطبيق الأندرويد. إنت دلوقتي على نسخة الويب.";
+        return;
+      }
+      var old = updBtn.textContent;
+      updBtn.disabled = true; updBtn.textContent = "بيتحقق…";
+      if (msg) msg.textContent = "";
+      var done = false;
+      var finish = function (t) {
+        if (done) return; done = true;
+        updBtn.disabled = false; updBtn.textContent = old;
+        if (msg && t) msg.textContent = t;
+      };
+      try {
+        var r = api.check();
+        if (r && typeof r.then === "function") r.then(function () { finish(""); }).catch(function () { finish("التحقق فشل. جرّب تاني."); });
+        else setTimeout(function () { finish(""); }, 800);
+      } catch (e) { finish("التحقق فشل. جرّب تاني."); return; }
+      setTimeout(function () { if (!done) finish("مفيش رد من خدمة التحديث. جرّب تاني بعد شوية."); }, 8000);
     });
     document.getElementById("stExport").addEventListener("click", exportProgress);
     document.getElementById("stImport").addEventListener("change", importProgress);
