@@ -86,6 +86,15 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function arNum(v) { return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  /* عدّ الكميات (محاضرات/دروس/أسئلة): أرقام لاتينية بفاصل آلاف، لأن الصفر العربي ٠ بيتقرأ كنقطة عشرية */
+  function cnt(v) {
+    var s = String(v == null ? 0 : v);
+    if (!/^-?[0-9]+$/.test(s)) return s;
+    var neg = s.charAt(0) === "-";
+    if (neg) s = s.slice(1);
+    s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + s;
+  }
   function toEn(s) { return String(s).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }); }
   function subj(id) {
     for (var i = 0; i < S.subjects.length; i++) if (S.subjects[i].id === id) return S.subjects[i];
@@ -258,9 +267,10 @@
   /* ---------------- dashboard ---------------- */
   function vHome() {
     var ready = readySubjects();
-    var nLec = 0, nQ = 0, nSec = 0;
+    var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
     ready.forEach(function (s) {
       nLec += s.lectures.length;
+      nAudio += audioN(s);
       s.lectures.forEach(function (L) { nQ += L.quiz.length; nSec += L.sections.length; });
     });
     var last = lastPlace();
@@ -273,20 +283,21 @@
       '<a class="btn' + (last ? ' ghost' : ' primary') + '" href="#/s/electronics">افتح الإلكترونيات</a>' +
       '<a class="btn ghost" href="#/exam">' + ico("quiz") + ' امتحن نفسك</a>' +
       '</div><div class="stats">' +
-      '<span class="stat"><b>' + arNum(nLec) + '</b> محاضرة جاهزة</span>' +
-      '<span class="stat"><b>' + arNum(nSec) + '</b> درس</span>' +
-      '<span class="stat"><b>' + arNum(nQ) + '</b> سؤال بتفسير</span>' +
+      '<span class="stat"><b>' + cnt(nLec) + '</b> محاضرة جاهزة</span>' +
+      '<span class="stat"><b>' + cnt(nSec) + '</b> درس</span>' +
+      '<span class="stat"><b>' + cnt(nQ) + '</b> سؤال بتفسير</span>' +
+      (nAudio ? '<span class="stat"><b>' + cnt(nAudio) + '</b> صوت</span>' : '') +
       '<span class="stat">التقدم محفوظ على الجهاز</span>' +
       '</div></section>';
 
-    h += '<h2 class="h2">المواد <small>' + arNum(S.subjects.length) + ' مواد</small></h2><div class="subs">';
+    h += '<h2 class="h2">المواد <small>' + cnt(S.subjects.length) + ' مواد</small></h2><div class="subs">';
     S.subjects.forEach(function (s) {
       var pct = s.ready ? subjPct(s) : 0;
       var best = bestOf(s.id);
       var meta = s.ready
-        ? '<span>' + arNum(s.lectures.length) + ' محاضرة</span><span>·</span><span>' +
-          arNum(s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0)) + ' سؤال</span>' +
-          (audioN(s) ? '<span>·</span><span style="color:var(--teal-t)">صوت ' + arNum(audioN(s)) + ' من ' + arNum(s.lectures.length) + '</span>' : '') +
+        ? '<span>' + cnt(s.lectures.length) + ' محاضرة</span><span>·</span><span>' +
+          cnt(s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0)) + ' سؤال</span>' +
+          (audioN(s) ? '<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(audioN(s)) + ' من ' + cnt(s.lectures.length) + '</span>' : '') +
           (best != null ? '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>' : '')
         : '<span>مش متبنية في المرحلة دي</span>';
       h += '<a class="subcard" href="#/s/' + s.id + '">' +
@@ -329,10 +340,10 @@
       '<a class="btn ghost" href="#/glossary/' + s.id + '">' + ico("book") + ' المصطلحات</a>' +
       '</div><div class="prog"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' +
       (pct ? arNum(pct) + '٪ مكتمل' : 'لسه ما بدأتش') + '</span></div>' +
-      '<div class="stats"><span class="stat"><b>' + arNum(s.lectures.length) + '</b> محاضرة</span>' +
-      '<span class="stat"><b>' + arNum(secTotal) + '</b> درس</span>' +
-      '<span class="stat"><b>' + arNum(qTotal) + '</b> سؤال</span>' +
-      (audioN(s) ? '<span class="stat"><b>' + arNum(audioN(s)) + '</b> محاضرة بصوت مسجّل</span>' : '') +
+      '<div class="stats"><span class="stat"><b>' + cnt(s.lectures.length) + '</b> محاضرة</span>' +
+      '<span class="stat"><b>' + cnt(secTotal) + '</b> درس</span>' +
+      '<span class="stat"><b>' + cnt(qTotal) + '</b> سؤال</span>' +
+      (audioN(s) ? '<span class="stat"><b>' + cnt(audioN(s)) + '</b> محاضرة بصوت مسجّل</span>' : '') +
       (best != null ? '<span class="stat">أفضل نتيجة <b>' + arNum(best) + '٪</b></span>' : '') +
       (s.meta && s.meta.staff ? '<span class="stat">' + esc(s.meta.staff) + '</span>' : '') +
       '</div></section>';
@@ -345,8 +356,8 @@
       h += '<a class="leccard' + (lp >= 100 ? " done" : "") + '" href="#/s/' + s.id + '/l/' + L.n + '">' +
         '<span class="n">' + (lp >= 100 ? ico("check") : arNum(L.n)) + '</span>' +
         '<span class="body"><h3>' + esc(L.title) + '</h3>' +
-        '<span class="sub"><span>' + esc(L.en || "") + '</span><span>·</span><span>' + arNum(L.sections.length) + ' درس</span>' +
-        '<span>·</span><span>' + arNum(L.quiz.length) + ' سؤال</span>' +
+        '<span class="sub"><span>' + esc(L.en || "") + '</span><span>·</span><span>' + cnt(L.sections.length) + ' درس</span>' +
+        '<span>·</span><span>' + cnt(L.quiz.length) + ' سؤال</span>' +
         (L.audio && L.audio.src ? '<span>·</span><span style="color:var(--teal-t)">🎧 مسجّلة</span>' : '') +
         (lp ? '<span>·</span><span>' + arNum(lp) + '٪</span>' : '') + '</span>' +
         '<div class="bar"><i style="width:' + lp + '%"></i></div></span>' +
@@ -436,8 +447,8 @@
       '<span class="kicker">' + (L.kicker || ("محاضرة " + arNum(n))) + '</span>' +
       '<h1>' + (L.h1 || esc(L.title)) + '</h1>' +
       (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') +
-      '<div class="meta"><span class="chip"><b>' + arNum(L.sections.length) + '</b> درس</span>' +
-      '<span class="chip"><b>' + arNum(L.quiz.length) + '</b> سؤال</span>' +
+      '<div class="meta"><span class="chip"><b>' + cnt(L.sections.length) + '</b> درس</span>' +
+      '<span class="chip"><b>' + cnt(L.quiz.length) + '</b> سؤال</span>' +
       '<span class="chip">' + arNum(lecPct(L, p)) + '٪ مكتمل</span></div>' +
       '</div></section>';
 
@@ -449,7 +460,7 @@
       '</div>';
 
     h += '<details class="toc" id="toc"><summary>' + ico("list") + ' فهرس المحاضرة <span class="cnt">' +
-      arNum(L.sections.length) + ' درس · ' + arNum(L.quiz.length) + ' سؤال</span></summary><ol>';
+      cnt(L.sections.length) + ' درس · ' + cnt(L.quiz.length) + ' سؤال</span></summary><ol>';
     L.sections.forEach(function (sec, i) {
       h += '<li><a data-sec="' + sec.id + '" href="#/s/' + s.id + '/l/' + n + '/' + sec.id + '"><span class="i">' +
         arNum(i + 1) + '</span><span>' + esc(sec.title) + '</span></a></li>';
@@ -536,7 +547,7 @@
   }
   function renderSearch(q) {
     var hits = runSearch(q);
-    sres.innerHTML = '<p class="hint" style="padding:0 4px 10px">' + arNum(hits.length) + ' نتيجة</p>';
+    sres.innerHTML = '<p class="hint" style="padding:0 4px 10px">' + cnt(hits.length) + ' نتيجة</p>';
     if (!hits.length) {
       sres.innerHTML = '<p class="hint">مفيش نتائج لـ «' + esc(q) + '». جرّب كلمة تانية أو المصطلح الإنجليزي.</p>';
       return;
@@ -669,7 +680,7 @@
         mode: mode,
         minutes: mode === "exam" ? mins : 0,
         title: mode === "exam" ? "امتحان تجريبي" : "تدريب",
-        note: arNum(examItems.length) + " سؤال من " + arNum(chaps.length) + " محاضرة · " +
+        note: cnt(examItems.length) + " سؤال من " + cnt(chaps.length) + " محاضرة · " +
           (mode === "exam" ? "الإجابات مخفية لحد التسليم، والوقت " + arNum(mins) + " دقيقة." : "تصحيح فوري مع تفسير كل إجابة.") +
           " الأسئلة تدريبية مش امتحانات رسمية.",
         store: {
@@ -812,7 +823,7 @@
       return h + '<div class="empty"><h3>لسه فاضي</h3><p>من أي محاضرة اضغط «علامة» أو «ملاحظة» وهتلاقيها هنا.</p></div>';
     }
     if (state.bm.length) {
-      h += '<h2 class="h2">العلامات <small>' + arNum(state.bm.length) + '</small></h2><div class="list">' +
+      h += '<h2 class="h2">العلامات <small>' + cnt(state.bm.length) + '</small></h2><div class="list">' +
         state.bm.map(function (b) {
           return '<a class="item" href="#/s/' + b.s + '/l/' + b.n + '/' + (b.sec || "") + '">' +
             '<span class="k">' + arNum(b.n) + '</span><span class="t">' + esc(b.title || "") +
@@ -820,7 +831,7 @@
         }).join("") + "</div>";
     }
     if (state.notes.length) {
-      h += '<h2 class="h2">الملاحظات <small>' + arNum(state.notes.length) + '</small></h2><div class="list">' +
+      h += '<h2 class="h2">الملاحظات <small>' + cnt(state.notes.length) + '</small></h2><div class="list">' +
         state.notes.map(function (n) {
           return '<a class="item" href="#/s/' + n.s + '/l/' + n.n + '/' + (n.sec || "") + '">' +
             '<span class="k">' + arNum(n.n) + '</span><span class="t">' + esc(n.text) +
@@ -838,7 +849,7 @@
       if (!total) return;
       var done = (subj.lectures || []).filter(function (L) { return L.audio && L.audio.src; }).length;
       if (done === 0 && total > 0 && subj.ready === false) return;
-      out.push(subj.short + ': ' + arNum(done) + ' من ' + arNum(total));
+      out.push(subj.short + ': ' + cnt(done) + ' من ' + cnt(total));
     });
     return 'الصوت المسجّل — ' + (out.length ? out.join(' · ') : 'لسه بيتبني');
   }
@@ -1038,7 +1049,7 @@
     window.QuizEngine.render(wrap, items, {
       mode: "practice",
       title: "اختبر نفسك على المحاضرة",
-      note: window.QuizEngine.arNum(L.quiz.length) + " سؤال تدريبي على المحتوى · تصحيح فوري وكل إجابة ليها تفسير. " +
+      note: cnt(L.quiz.length) + " سؤال تدريبي على المحتوى · تصحيح فوري وكل إجابة ليها تفسير. " +
         "دي أسئلة تدريب مش أسئلة امتحان رسمي.",
       canClear: true,
       clearText: "هيمسح كل إجاباتك في مادة " + (s.name || s.id) + " كلها، في كل المحاضرات، ومش هينفع ترجّعها.",

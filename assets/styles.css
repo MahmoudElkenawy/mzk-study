@@ -547,4 +547,5 @@ mark.hit{background:rgba(var(--amber-rgb),.3);color:inherit;border-radius:3px;pa
 
 .content .ttwrap{overflow-x:auto;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
 .content .ttwrap table.tt{display:table;width:100%;min-width:0;margin:6px 0}
+.content .ttwrap table.tt th,.content .ttwrap table.tt td{overflow-wrap:anywhere;word-break:normal;hyphens:none}
 .player select[hidden],.player [hidden]{display:none!important}
