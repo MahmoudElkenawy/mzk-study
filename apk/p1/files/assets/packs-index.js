@@ -266,13 +266,13 @@ window.PACKS_INDEX = {
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 4,
-   "bytes": 135283,
+   "version": 8,
+   "bytes": 17017598,
    "counts": {
     "lectures": 7,
     "sections": 51,
     "questions": 225,
-    "audio": 0
+    "audio": 7
    },
    "name": "رياضة صفر",
    "en": "Math 0 (Preparatory Mathematics)",
@@ -281,6 +281,40 @@ window.PACKS_INDEX = {
    "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة.",
    "manifest": "packs/math0/manifest.json",
    "versions": [
+    {
+     "version": 8,
+     "at": "2026-12-25",
+     "bytes": 17017598,
+     "counts": {
+      "lectures": 7,
+      "sections": 51,
+      "questions": 225,
+      "audio": 7
+     },
+     "notes": "إصلاح الاتجاه + التعليق الصوتي للمحاضرات السبع (مربوط بخريطة الأصوات الحقيقية)",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v8/data/math0.js",
+      "packs/math0/v8/data/math0-audio.js"
+     ]
+    },
+    {
+     "version": 7,
+     "at": "2026-12-25",
+     "bytes": 180266,
+     "counts": {
+      "lectures": 7,
+      "sections": 51,
+      "questions": 225,
+      "audio": 0
+     },
+     "notes": "إصلاح اتجاه المعادلات والسطور المختلطة عربي/إنجليزي",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v7/data/math0.js",
+      "packs/math0/v7/data/math0-audio.js"
+     ]
+    },
     {
      "version": 4,
      "at": "2026-12-25",
@@ -294,8 +328,8 @@ window.PACKS_INDEX = {
      "notes": "الشرح الكامل — سبع محاضرات، من غير صوت لسه",
      "manifest": "packs/math0/manifest.json",
      "entry": [
-      "data/math0.js",
-      "data/math0-audio.js"
+      "packs/math0/v4/data/math0.js",
+      "packs/math0/v4/data/math0-audio.js"
      ]
     }
    ]
@@ -303,13 +337,13 @@ window.PACKS_INDEX = {
   {
    "id": "infosys",
    "inst": "future",
-   "version": 2,
-   "bytes": 116248,
+   "version": 3,
+   "bytes": 6277764,
    "counts": {
     "lectures": 4,
     "sections": 32,
     "questions": 121,
-    "audio": 0
+    "audio": 4
    },
    "name": "نظم المعلومات",
    "en": "Introduction to Information Systems",
@@ -319,20 +353,94 @@ window.PACKS_INDEX = {
    "manifest": "packs/infosys/manifest.json",
    "versions": [
     {
-     "version": 2,
+     "version": 3,
      "at": "2026-12-25",
-     "bytes": 116248,
+     "bytes": 6277764,
      "counts": {
       "lectures": 4,
       "sections": 32,
       "questions": 121,
-      "audio": 0
+      "audio": 4
      },
-     "notes": "الشرح الكامل",
+     "notes": "الشرح الكامل + التعليق الصوتي",
      "manifest": "packs/infosys/manifest.json",
      "entry": [
       "data/infosys.js",
       "data/infosys-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prog",
+   "name": "البرمجة (C++)",
+   "en": "Programming Fundamentals (C++)",
+   "short": "برمجة C++",
+   "inst": "future",
+   "color": "violet",
+   "version": 2,
+   "bytes": 101762,
+   "counts": {
+    "lectures": 6,
+    "sections": 39,
+    "questions": 109,
+    "audio": 0
+   },
+   "desc": "البرمجة بلغة C++ من أول أساسيات الكمبيوتر وتمثيل البيانات، مرورًا بالمصفوفات والشروط والحلقات والدوال والمؤشرات والكائنات، وصولًا إلى بنك أسئلة كامل — مبني على ملاحظات محمود بخط إيده، وكل غلطة فيها مصححة ومشروحة.",
+   "manifest": "packs/prog/manifest.json",
+   "versions": [
+    {
+     "version": 2,
+     "at": "2026-12-25",
+     "bytes": 101762,
+     "counts": {
+      "lectures": 6,
+      "sections": 39,
+      "questions": 109,
+      "audio": 0
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/prog/manifest.json",
+     "entry": [
+      "data/prog.js",
+      "data/prog-audio.js"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eco",
+   "name": "مقدمة في علم البيئة",
+   "en": "Introduction to Ecology",
+   "short": "البيئة",
+   "inst": "future",
+   "color": "green",
+   "version": 3,
+   "bytes": 8047967,
+   "counts": {
+    "lectures": 7,
+    "sections": 43,
+    "questions": 141,
+    "audio": 7
+   },
+   "desc": "مقدمة في علم البيئة: البيئة وعلم البيئة وأشكالها والنظام البيئي والتوازن والعوامل البيئية، وأنواع التلوث الستة — الهوائي والمائي والأرضي والضوضائي والضوئي والإشعاعي — بأسبابه وآثاره وطرق الحد منه، مع مراجعة مبنية على ملخص الميدتيرم.",
+   "manifest": "packs/eco/manifest.json",
+   "versions": [
+    {
+     "version": 3,
+     "at": "2026-12-25",
+     "bytes": 8047967,
+     "counts": {
+      "lectures": 7,
+      "sections": 43,
+      "questions": 141,
+      "audio": 7
+     },
+     "notes": "الشرح الكامل + التعليق الصوتي",
+     "manifest": "packs/eco/manifest.json",
+     "entry": [
+      "data/eco.js",
+      "data/eco-audio.js"
      ]
     }
    ]

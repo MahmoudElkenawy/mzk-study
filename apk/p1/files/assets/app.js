@@ -402,10 +402,14 @@
     state.inst = state.inst || {};
     state.inst[id] = !instOpen(cur);
     save(true);
-    renderSide(parse());     /* القايمة بس، من غير رسم الصفحة ولا حركة تمرير */
+    /* في الرئيسية بنعيد رسم الصفحة (المجموعات جزء منها)، وفي أي مكان تاني
+       القايمة بس. render مش بتنقّل، فالسكرول مكانه ما بيتحركش. */
+    if (parse().v === "home") render();
+    else renderSide(parse());
   }
 
-  function renderSide(r) {
+  /* مصدر واحد للمجموعات: القايمة والرئيسية بيقروا من هنا، فمستحيل يتفرقوا. */
+  function subjectGroups() {
     var insts = instList();
     var groups = {}, order = [];
     insts.forEach(function (x) { groups[x.id] = []; order.push(x); });
@@ -414,17 +418,26 @@
       if (!groups[k]) { groups[k] = []; order.push({ id: k, name: k, open: false, empty: "" }); }
       groups[k].push(s);
     });
+    return order.map(function (x) { return { inst: x, list: groups[x.id] || [] }; });
+  }
 
+  /* رأس المجموعة: نفس الشكل في القايمة وفي الرئيسية */
+  function instHead(x, n) {
+    var open = instOpen(x);
+    return '<button type="button" class="inst' + (open ? " open" : "") + '" data-inst="' + esc(x.id) + '"' +
+      ' aria-expanded="' + (open ? "true" : "false") + '">' +
+      '<span class="iname">' + esc(x.name) + '</span>' +
+      '<span class="icount">' + cnt(n) + '</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>';
+  }
+
+  function renderSide(r) {
     var h = '<h4>المواد</h4>';
-    order.forEach(function (x) {
+    subjectGroups().forEach(function (g) {
+      var x = g.inst, list = g.list;
       var open = instOpen(x);
-      var list = groups[x.id] || [];
-      h += '<button type="button" class="inst' + (open ? " open" : "") + '" data-inst="' + esc(x.id) + '"' +
-        ' aria-expanded="' + (open ? "true" : "false") + '">' +
-        '<span class="iname">' + esc(x.name) + '</span>' +
-        '<span class="icount">' + cnt(list.length) + '</span>' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
-        '</button>';
+      h += instHead(x, list.length);
       if (!open) return;
       if (!list.length) {
         h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
@@ -524,6 +537,42 @@
     return n;
   }
 
+  /* كارت المادة في الرئيسية */
+  function subjCard(s) {
+      var stt = subjectState(s);
+      var best = bestOf(s.id);
+      var pk = null;
+      try { pk = window.PACKS ? window.PACKS.status(s.id, dv(s.id)) : null; } catch (e) { pk = null; }
+      var pct = verPct(s.id, dv(s.id));
+      if (pct == null) pct = 0;
+      var c = (stt === "ready")
+        ? { lectures: s.lectures.length, questions: s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0), audio: audioN(s) }
+        : catalogCounts(s);
+      var pkMb = (pk && pk.bytes) ? mbOf(pk.bytes) : "";
+      var pill, pillCls, meta;
+      if (stt === "ready" || stt === "present" || stt === "web") {
+        pillCls = "live";
+        pill = (stt === "ready" && pct) ? "كمّلت " + arNum(pct) + "٪" : "جاهزة";
+        meta = countsLine(c);
+        if (best != null) meta += '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>';
+      } else if (stt === "downloading") {
+        pillCls = "soon"; pill = "بتنزّل";
+        meta = '<span>بتنزّل دلوقتي' + (pkMb ? ' · ' + pkMb : '') + '</span>';
+      } else {
+        pillCls = "soon";
+        var canGet = !!(pk && (pk.canDownload || pk.canLoad));
+        pill = canGet ? "تنزيل" : "مش متاحة";
+        meta = canGet
+          ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>'
+          : '<span>مش على الجهاز ومش متاحة للتنزيل دلوقتي</span>';
+      }
+      return '<a class="subcard" href="#/s/' + s.id + '">' +
+        '<div class="ico">' + glyph(s.id) + '</div>' +
+        '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
+        '<div class="meta"><span class="pill ' + pillCls + '">' + pill + '</span>' + meta + '</div>' +
+        ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
+  }
+
   function vHome() {
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
     S.subjects.forEach(function (s) {
@@ -555,42 +604,21 @@
       '<span class="stat">التقدم محفوظ على الجهاز</span>' +
       '</div></section>';
 
-    h += '<h2 class="h2">المواد <small>' + cnt(catalogTotal()) + ' مواد</small></h2><div class="subs">';
-    S.subjects.forEach(function (s) {
-      var stt = subjectState(s);
-      var best = bestOf(s.id);
-      var pk = null;
-      try { pk = window.PACKS ? window.PACKS.status(s.id, dv(s.id)) : null; } catch (e) { pk = null; }
-      var pct = verPct(s.id, dv(s.id));
-      if (pct == null) pct = 0;
-      var c = (stt === "ready")
-        ? { lectures: s.lectures.length, questions: s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0), audio: audioN(s) }
-        : catalogCounts(s);
-      var pkMb = (pk && pk.bytes) ? mbOf(pk.bytes) : "";
-      var pill, pillCls, meta;
-      if (stt === "ready" || stt === "present" || stt === "web") {
-        pillCls = "live";
-        pill = (stt === "ready" && pct) ? "كمّلت " + arNum(pct) + "٪" : "جاهزة";
-        meta = countsLine(c);
-        if (best != null) meta += '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>';
-      } else if (stt === "downloading") {
-        pillCls = "soon"; pill = "بتنزّل";
-        meta = '<span>بتنزّل دلوقتي' + (pkMb ? ' · ' + pkMb : '') + '</span>';
-      } else {
-        pillCls = "soon";
-        var canGet = !!(pk && (pk.canDownload || pk.canLoad));
-        pill = canGet ? "تنزيل" : "مش متاحة";
-        meta = canGet
-          ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>'
-          : '<span>مش على الجهاز ومش متاحة للتنزيل دلوقتي</span>';
+    h += '<h2 class="h2">المواد <small>' + cnt(catalogTotal()) + ' مواد</small></h2>';
+    /* نفس مجموعات القايمة بالظبط، من نفس الدالة */
+    subjectGroups().forEach(function (g) {
+      var x = g.inst, list = g.list, open = instOpen(x);
+      h += '<section class="instgroup">' + instHead(x, list.length);
+      if (open) {
+        if (!list.length) {
+          h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
+        } else {
+          h += '<div class="subs">' + list.map(subjCard).join("") + '</div>';
+        }
       }
-      h += '<a class="subcard" href="#/s/' + s.id + '">' +
-        '<div class="ico">' + glyph(s.id) + '</div>' +
-        '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
-        '<div class="meta"><span class="pill ' + pillCls + '">' + pill + '</span>' + meta + '</div>' +
-        ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
+      h += '</section>';
     });
-    h += '</div><p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
+    h += '<p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
     return h;
   }
 
@@ -1860,7 +1888,26 @@
   function routeKey(r) {
     return r.v + "|" + (r.s ? r.s.id : "") + "|" + (r.n == null ? "" : r.n) + "|" + (r.sec || "");
   }
+  /* أي استثناء في الرسم مايقفلش الصفحة: بنطلع رسالة واضحة بدل شاشة فاضية،
+     وبنكتب الخطأ في الكونسول عشان يبقى معروف. */
+  function renderBroken(err) {
+    try { if (window.console && console.error) console.error("mzk render:", (err && err.stack) || err); } catch (e) {}
+    try {
+      view.innerHTML = '<section class="hero"><h1>أهلاً بيك</h1>' +
+        '<p>حصلت مشكلة في تحميل الصفحة.</p><div class="row">' +
+        '<a class="btn primary" href="#/" id="btnReload">حاول تاني</a></div></section>';
+      var b = document.getElementById("btnReload");
+      if (b) b.addEventListener("click", function (e) { e.preventDefault(); location.reload(); });
+    } catch (e) {}
+    try { renderSide(parse()); } catch (e) {}
+  }
+
   function render() {
+    try { renderInner(); }
+    catch (err) { renderBroken(err); }
+  }
+
+  function renderInner() {
     var r = parse();
     untrack();
     dvCache = null;
@@ -2332,7 +2379,8 @@
       document.body.classList.toggle("focus");
       save();
     });
-    sideEl.addEventListener("click", function (e) {
+    /* رؤوس المؤسسات في القايمة وفي الرئيسية: مستمع واحد على المستند */
+    document.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-inst]") : null;
       if (!b) return;
       e.preventDefault();
@@ -2559,5 +2607,6 @@
     });
   }
 
-  boot();
+  try { boot(); }
+  catch (err) { renderBroken(err); }
 })();
