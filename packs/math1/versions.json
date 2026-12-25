@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "math1",
+ "versions": [
+  {
+   "version": 11,
+   "at": "2026-12-25",
+   "bytes": 111804,
+   "counts": {
+    "lectures": 7,
+    "sections": 47,
+    "questions": 130,
+    "audio": 0
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/math1/manifest.json",
+   "entry": [
+    "data/math1.js",
+    "data/math1-audio.js"
+   ]
+  }
+ ]
+}

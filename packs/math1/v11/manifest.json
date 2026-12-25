@@ -1,0 +1,33 @@
+{
+ "id": "math1",
+ "version": 11,
+ "name": "تفاضل وتكامل ١",
+ "en": "Calculus I",
+ "short": "تفاضل وتكامل",
+ "color": "green",
+ "desc": "تفاضل وتكامل ١: الدوال والمجال والمدى وقواعد إيجاد المجال والدوال الزوجية والفردية، والنهايات من اليسار واليمين وشروط وجودها والتحليل والاختصار والدوال المتعددة التعريف والنهايات من الرسم — شرح كامل وأسئلة بعد كل درس.",
+ "bytes": 111804,
+ "counts": {
+  "lectures": 7,
+  "sections": 47,
+  "questions": 130,
+  "audio": 0
+ },
+ "entry": [
+  "packs/math1/v11/data/math1.js",
+  "packs/math1/v11/data/math1-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/math1.js",
+   "bytes": 111625,
+   "sha256": "59e85be001cb1503bb3d83dc00fa8cbd099b3bd486709884a34311e96374146c"
+  },
+  {
+   "path": "data/math1-audio.js",
+   "bytes": 179,
+   "sha256": "6558812bc6cd409c1287f32fe469fd077e9a586a1cc48e30b264d89f92919e66"
+  }
+ ],
+ "inst": "future"
+}
