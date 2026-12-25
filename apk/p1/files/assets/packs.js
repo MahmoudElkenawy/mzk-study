@@ -1,0 +1,432 @@
+/* assets/packs.js — باكات المواد + نسخ كل مادة.
+   الموقع فيه الست مواد كاملة، فالباكس كلها موجودة والملف ده مالوش أي تأثير.
+   في التطبيق الرقيق: أي مادة ملفاتها مش على الجهاز بتظهر بحالة «محتاجة تنزيل»
+   بدل صفحة مكسورة، واللودر بيحقن سكربتات الباك بترتيب المانيفست.
+   الصفحة مش بتنزّل بنفسها: الحاوية (native) هي اللي بتنزّل، والصفحة بتسأل وبتستقبل التقدم.
+
+   النسخ: كل مادة ليها فهرس نسخ (versions.json). النسخة الأخيرة بتتحمّل عادي،
+   والقديمة بتتحمّل لما تفتحها بس. الصفحة بتحفظ تقدم كل نسخة لوحدها.
+
+   العقد مع الحاوية (كله اختياري، وكل نداء ملفوف):
+     window.MzkPacks.versions(id)          -> [{version, at, bytes, counts, entry, files, manifest, notes}] أو JSON string
+     window.MzkPacks.status(id, version)   -> {state:"present"|"absent"|"downloading"|"preparing", version, bytes, done, total, pct, message}
+     window.MzkPacks.download(id, version) -> true/false
+     window.MzkPacks.remove(id, version)   -> true/false
+     window.MzkPacks.manifest(id, version) -> مانيفست النسخة (JSON أو object) — اختياري
+     window.MzkPackProgress(jsonString)    -> (phase: start|progress|done|error, id, version, done, total, pct)
+   الرد من status لازم يحتوي version، وإلا الصفحة بتعتبر الحاوية مش عارفة النسخ
+   وبتقول للمستخدم إن النسخ القديمة محتاجة تحديث التطبيق.
+*/
+(function () {
+  'use strict';
+
+  var IDX = window.PACKS_INDEX || { packs: [] };
+  /* لازم الكائنات دي تكون موجودة قبل app.js، عشان app.js يقرا نفس الكائنات */
+  window.STUDY = window.STUDY || { subjects: [] };
+  if (!window.STUDY.subjects) window.STUDY.subjects = [];
+  window.STUDY_EN = window.STUDY_EN || {};
+  window.STUDY_EN_QUIZ = window.STUDY_EN_QUIZ || {};
+  window.STUDY_EN_TITLES = window.STUDY_EN_TITLES || {};
+
+  var byId = {};
+  (IDX.packs || []).forEach(function (p) { byId[p.id] = p; });
+
+  var catalogs = {};    /* id -> [rec] مرتبة من الأحدث */
+  var catFetched = {};  /* id -> 1 لو حاولنا نجيب versions.json */
+  var manifests = {};   /* id@v -> manifest */
+  var dl = {};          /* id@v -> {phase, done, total, pct} */
+  var loading = {};     /* id@v -> Promise */
+  var loaded = {};      /* id -> النسخة المحقونة دلوقتي */
+  var gone = {};        /* id@v اللي اتشالت من الجهاز في الجلسة دي */
+
+  function subs() { return window.STUDY.subjects; }
+  function findSubj(id) {
+    var a = subs();
+    for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i];
+    return null;
+  }
+  function info(id) { return byId[id] || null; }
+  function bridge() { return window.MzkPacks || null; }
+  function key(id, v) { return id + '@' + v; }
+  function latestOf(id) {
+    var p = info(id);
+    return (p && +p.version) || 1;
+  }
+  function pctOf(done, total, pct) {
+    if (total > 0) return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
+    if (typeof pct === 'number' && isFinite(pct)) return Math.max(0, Math.min(100, Math.round(pct)));
+    return -1;
+  }
+  function callBridge(fn, args) {
+    var b = bridge();
+    if (!b || typeof b[fn] !== 'function') return null;
+    try {
+      var r = b[fn].apply(b, args);
+      if (typeof r === 'string') { try { r = JSON.parse(r); } catch (e) { /* سيبها string */ } }
+      return r;
+    } catch (e) { return null; }
+  }
+
+  /* مادة معروفة من الفهرس لكن ملفاتها مش موجودة: بنحط كائن ناقص بدل ما تختفي */
+  function packOf(p) { return { version: p.version, bytes: p.bytes || 0, counts: p.counts || {} }; }
+  function ensurePlaceholder(p) {
+    var s = findSubj(p.id);
+    if (s) { if (!s.pack) s.pack = packOf(p); return; }
+    subs().push({
+      id: p.id, name: p.name || p.id, en: p.en || '', short: p.short || '', color: p.color || '',
+      desc: p.desc || '', ready: false, installed: false, lectures: [], pack: packOf(p)
+    });
+  }
+  (IDX.packs || []).forEach(function (p) { try { ensurePlaceholder(p); } catch (e) {} });
+
+  /* ---------------- فهرس النسخ ---------------- */
+  function recFromIndex(p) {
+    return {
+      version: +p.version || 1, at: p.at || '', bytes: +p.bytes || 0, counts: p.counts || {},
+      notes: p.notes || '', entry: p.entry || null, files: p.files || null,
+      manifest: p.manifest || ('packs/' + p.id + '/manifest.json')
+    };
+  }
+  function normalizeRec(id, r) {
+    var v = +r.version;
+    return {
+      version: v, at: r.at || r.date || '', bytes: +r.bytes || 0, counts: r.counts || {},
+      notes: r.notes || r.note || '', entry: r.entry || null, files: r.files || null,
+      manifest: r.manifest || ('packs/' + id + (v === latestOf(id) ? '' : '/v' + v) + '/manifest.json')
+    };
+  }
+  function sortRecs(list) {
+    return list.sort(function (a, b) { return b.version - a.version; });
+  }
+  function catalog(id) {
+    if (catalogs[id]) return catalogs[id];
+    /* 1) الحاوية: اللي على الجهاز فعلاً */
+    var raw = callBridge('versions', [id]);
+    var list = raw && (raw.versions || raw);
+    if (list && list.length) {
+      catalogs[id] = sortRecs(list.map(function (r) { return normalizeRec(id, r); }));
+      return catalogs[id];
+    }
+    /* 2) الفهرس المنشور مع الإصدار: النسخ كلها زي ما الناشر كتبها */
+    var p = info(id);
+    if (p && p.versions && p.versions.length) {
+      catalogs[id] = sortRecs(p.versions.map(function (r) {
+        var rec = normalizeRec(id, r);
+        if (!r.manifest && r.version == p.version && p.manifest) rec.manifest = p.manifest;
+        return rec;
+      }));
+      return catalogs[id];
+    }
+    /* 3) نسخة واحدة من الفهرس، وبنحاول نجيب versions.json في الخلفية */
+    catalogs[id] = p ? [recFromIndex(p)] : [];
+    fetchCatalog(id);
+    return catalogs[id];
+  }
+  /* الموقع: لو فيه versions.json منشور، بنقراه ونحدّث الفهرس */
+  function fetchCatalog(id) {
+    if (catFetched[id]) return;
+    catFetched[id] = 1;
+    var url = 'packs/' + id + '/versions.json';
+    var pr;
+    try { pr = fetch(url, { cache: 'no-store' }); } catch (e) { return; }
+    if (!pr || typeof pr.then !== 'function') return;
+    pr.then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
+      var list = j && (j.versions || j);
+      if (!list || !list.length) return;
+      catalogs[id] = sortRecs(list.map(function (r) { return normalizeRec(id, r); }));
+      try { window.dispatchEvent(new CustomEvent('mzk-catalog', { detail: { id: id } })); } catch (e) {}
+    }).catch(function () {});
+  }
+  function recOf(id, v) {
+    var c = catalog(id);
+    for (var i = 0; i < c.length; i++) if (+c[i].version === +v) return c[i];
+    return null;
+  }
+
+  /* ---------------- الحالة ---------------- */
+  function loadedVer(id) {
+    if (loaded[id]) {
+      if (gone[key(id, loaded[id])]) { loaded[id] = 0; return 0; }
+      return +loaded[id];
+    }
+    /* الويب: الصفحة بتحمّل النسخة الأخيرة بنفسها من غير حقن */
+    var s = findSubj(id);
+    if (s && s.lectures && s.lectures.length) { loaded[id] = latestOf(id); return loaded[id]; }
+    return 0;
+  }
+  function present(id) { return !!loadedVer(id); }
+
+  function status(id, v) {
+    var latest = latestOf(id);
+    v = +v || latest;
+    var rec = recOf(id, v) || {};
+    var bytes = +rec.bytes || 0;
+    var b = bridge();
+    var canRemove = !!(b && typeof b.remove === 'function');
+
+    if (loadedVer(id) === v) {
+      return { state: 'present', version: v, bytes: bytes, done: 0, total: 0, pct: -1,
+        canDownload: false, canDelete: v !== latest && canRemove, canLoad: false, message: '' };
+    }
+
+    var r = callBridge('status', [id, v]);
+    if (r && r.state) {
+      var echo = (r.version == null) ? null : +r.version;
+      if (echo == null && v !== latest) {
+        /* حاوية قديمة مبتعرفش النسخ: منقولش إن القديمة موجودة */
+        return { state: 'absent', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
+          canDownload: false, canDelete: false, canLoad: false, reason: 'container', message: '' };
+      }
+      var st = String(r.state).toLowerCase();
+      var done = +r.done || 0, total = +r.total || bytes;
+      var local = dl[key(id, v)] || {};
+      if (st === 'absent' && local.phase === 'error') {
+        return { state: 'error', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
+          canDownload: typeof b.download === 'function', canDelete: false, canLoad: false,
+          msg: local.message || '', message: local.message || '' };
+      }
+      if (st === 'absent' && (local.phase === 'start' || local.phase === 'progress')) {
+        var lt = +local.total || bytes;
+        return { state: 'downloading', version: v, bytes: bytes, done: +local.done || 0, total: lt,
+          pct: pctOf(+local.done || 0, lt, local.pct), canDownload: typeof b.download === 'function',
+          canDelete: false, canLoad: false, message: '' };
+      }
+      return {
+        state: st, version: v, bytes: +r.bytes || bytes, done: done, total: total,
+        pct: pctOf(done, total, r.pct),
+        canDownload: typeof b.download === 'function',
+        canDelete: v !== latest && canRemove && st === 'present',
+        canLoad: false, message: r.message || ''
+      };
+    }
+
+    /* مفيش حاوية: إحنا على الموقع، وملفات النسخة متاحة على السيرفر */
+    return { state: 'absent', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
+      canDownload: false, canDelete: false, canLoad: true, reason: 'web', message: '' };
+  }
+
+  /* ---------------- التنزيل ---------------- */
+  function download(id, v) {
+    var b = bridge();
+    if (!b || typeof b.download !== 'function') return false;
+    var latest = latestOf(id);
+    v = +v || latest;
+    var ok = false;
+    try { ok = !!b.download(id, v); } catch (e) { ok = false; }
+    if (ok) {
+      var rec = recOf(id, v) || {};
+      dl[key(id, v)] = { phase: 'start', done: 0, total: +rec.bytes || 0 };
+    }
+    return ok;
+  }
+
+  function remove(id, v) {
+    var b = bridge();
+    if (!b || typeof b.remove !== 'function') return false;
+    v = +v || latestOf(id);
+    var ok = false;
+    try { ok = !!b.remove(id, v); } catch (e) { ok = false; }
+    if (ok) {
+      gone[key(id, v)] = 1;
+      if (loaded[id] === +v) loaded[id] = 0;   /* الملفات اتشالت: الحالة بقت «مش على الجهاز» */
+    }
+    return ok;
+  }
+
+  /* ---------------- الحقن ---------------- */
+  function getManifest(id, v) {
+    var k = key(id, v);
+    if (manifests[k]) return Promise.resolve(manifests[k]);
+    var r = callBridge('manifest', [id, v]);
+    /* حاوية قديمة بترجّع مانيفست الأخيرة مهما طلبت: منستخدمهاش لنسخة تانية */
+    if (r && r.entry && (!r.version || +r.version === +v)) { manifests[k] = r; return Promise.resolve(r); }
+    var rec = recOf(id, v) || {};
+    var url = rec.manifest || ('packs/' + id + '/manifest.json');
+    var pr;
+    try { pr = fetch(url, { cache: 'no-store' }); } catch (e) { return Promise.reject(new Error('manifest')); }
+    return pr.then(function (res) {
+      if (!res || !res.ok) throw new Error('manifest ' + (res && res.status));
+      return res.json();
+    }).then(function (m) { manifests[k] = m; return m; });
+  }
+
+  /* قبل حقن نسخة: بنفضّي خرائط الإنجليزي والأسئلة بتاعة المادة بس.
+     المادة نفسها بتفضل مكانها في المصفوفة لحد ما الجديدة تتحقن، عشان
+     القايمة ما تتقلبش والمحتوى ما يختفيش في نص الحقن. */
+  function resetMaps(id) {
+    var numeric = (id === 'electronics');
+    [window.STUDY_EN, window.STUDY_EN_QUIZ, window.STUDY_EN_TITLES].forEach(function (m) {
+      if (!m) return;
+      delete m[id];
+      if (!numeric) return;
+      for (var k in m) if (/^\d+$/.test(k)) delete m[k];
+    });
+  }
+
+  function injectScript(src) {
+    return new Promise(function (res, rej) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.async = false;
+      el.onload = function () { res(true); };
+      el.onerror = function () { rej(new Error('تعذّر تحميل ' + src)); };
+      document.head.appendChild(el);
+    });
+  }
+
+  function injectAll(id, v, m) {
+    var arr = subs();
+    var oldIdx = -1, oldObj = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { oldIdx = i; oldObj = arr[i]; break; }
+    resetMaps(id);
+    var entry = (m && m.entry) || [];
+    return entry.reduce(function (p, src) {
+      return p.then(function () { return injectScript(src); });
+    }, Promise.resolve()).then(function () {
+      /* السكربتات بتحط المادة الجديدة في آخر المصفوفة: بنرجّعها لمكانها
+         ونشيل القديمة، بدل ما القايمة تتقلب وتحت الأرقام تنقص وتزيد. */
+      var arr2 = subs(), nu = -1;
+      for (var j = arr2.length - 1; j >= 0; j--) {
+        if (arr2[j].id === id && arr2[j] !== oldObj) { nu = j; break; }
+      }
+      var fresh = null;
+      if (nu >= 0) {
+        fresh = arr2.splice(nu, 1)[0];
+        var at = (oldIdx >= 0 && oldIdx <= arr2.length) ? oldIdx : arr2.length;
+        arr2.splice(at, 0, fresh);
+        var k = arr2.indexOf(oldObj);
+        if (k >= 0) arr2.splice(k, 1);
+      } else {
+        fresh = findSubj(id);
+      }
+      if (fresh) {
+        fresh.installed = true;
+        fresh.pack = fresh.pack || {};
+        fresh.pack.version = v;
+        /* الحجم والكميات من الكائن القديم لو الجديد مش حاططها */
+        if (oldObj && oldObj.pack) {
+          if (!fresh.pack.bytes && oldObj.pack.bytes) fresh.pack.bytes = oldObj.pack.bytes;
+          if (!fresh.pack.counts && oldObj.pack.counts) fresh.pack.counts = oldObj.pack.counts;
+        }
+      }
+      try { if (typeof window.MZKMergeQuizEn === 'function') window.MZKMergeQuizEn(); } catch (e) {}
+      return true;
+    });
+  }
+
+  function load(id, v) {
+    var latest = latestOf(id);
+    v = +v || latest;
+    if (loadedVer(id) === v) return Promise.resolve(true);
+    var k = key(id, v);
+    if (loading[k]) return loading[k];
+    loading[k] = getManifest(id, v)
+      .then(function (m) { return injectAll(id, v, m); })
+      .then(function (ok) { loading[k] = null; loaded[id] = v; announce(id, v); return ok; },
+            function (err) { loading[k] = null; throw err; });
+    return loading[k];
+  }
+
+  /* نقطة واحدة للفتح: موجودة → احقنها، ناقصة → نزّلها واستنى، على الموقع → احقنها من السيرفر */
+  function open(id, v) {
+    var latest = latestOf(id);
+    v = +v || latest;
+    var st = status(id, v);
+    if (st.state === 'present') return load(id, v);
+    if (st.canDownload && download(id, v)) return waitFor(id, v);
+    if (st.canLoad) return load(id, v);
+    return Promise.reject(new Error('unavailable'));
+  }
+
+  function waitFor(id, v) {
+    return new Promise(function (res, rej) {
+      var t0 = Date.now();
+      (function tick() {
+        var st = status(id, v);
+        if (st.state === 'present') {
+          load(id, v).then(function () { res(true); }, rej);
+          return;
+        }
+        /* الحاوية بعتت error: بلاش نستنى ١٥ دقيقة على حاجة فشلت */
+        if (st.state === 'error') { rej(new Error('download')); return; }
+        if (st.state === 'absent' && Date.now() - t0 > 2500) { rej(new Error('download')); return; }
+        if (Date.now() - t0 > 900000) { rej(new Error('timeout')); return; }
+        setTimeout(tick, 600);
+      })();
+    });
+  }
+
+  function announce(id, v) {
+    try { window.dispatchEvent(new CustomEvent('mzk-pack', { detail: { id: id, version: v } })); } catch (e) {}
+    try { if (typeof window.MZKRender === 'function') window.MZKRender(); } catch (e) {}
+  }
+
+  /* ---------------- التقدم الجاي من الحاوية ---------------- */
+  function progress(payload) {
+    var d = payload;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+    if (!d || typeof d !== 'object') return;
+    var id = d.id || d.subject || d.pack;
+    if (!id) return;
+    var v = +d.version || latestOf(id);
+    var k = key(id, v);
+    var ph = String(d.phase || d.state || '').toLowerCase();
+    /* الحاوية بتقول «موجودة» بأكتر من اسم؛ كلهم معناهم واحد: خلصت */
+    if (ph === 'present' || ph === 'installed' || ph === 'ready') ph = 'done';
+    var rec = dl[k] || (dl[k] = { done: 0, total: 0 });
+    var changed = false;
+    if (ph && rec.phase !== ph) { rec.phase = ph; changed = true; }
+    if (typeof d.done === 'number' && isFinite(d.done) && rec.done !== d.done) { rec.done = Math.max(0, d.done); changed = true; }
+    if (typeof d.total === 'number' && isFinite(d.total) && rec.total !== d.total) { rec.total = Math.max(0, d.total); changed = true; }
+    if (typeof d.pct === 'number' && isFinite(d.pct) && rec.pct !== d.pct) { rec.pct = d.pct; changed = true; }
+    if (ph === 'error') {
+      var m = d.message || d.msg || '';
+      if (rec.message !== m) { rec.message = m; changed = true; }
+    }
+    if (ph === 'done' || ph === 'installed' || ph === 'ready') rec.phase = 'done';
+    /* مهم: مفيش حقن من هنا. الحاوية بتبلّغ إن التنزيل خلص، والصفحة بس هي اللي بتحقن،
+       ولما تفتح النسخة (open). قبل كده كان كل إعلان «خلص» بيحقن نسخة، والحاوية لما
+       تعيد الإعلان كل شوية الصفحة كانت بتفضل تحقن وتشيل المادة وتعيد رسم كل حاجة. */
+    if (!changed) return;
+    notifyPack(id);
+  }
+
+  /* بنعيد الرسم بس لو الشاشة اللي قدامه بتعرض المادة دي فعلاً */
+  function notifyPack(id) {
+    var showing = false;
+    try { showing = !!(window.MZKPackView && window.MZKPackView(id)); } catch (e) { showing = false; }
+    if (!showing) return;
+    try { if (typeof window.MZKRender === 'function') window.MZKRender(); } catch (e) {}
+  }
+
+  /* نفس تحصين شاشة التحديث: الحدث ممكن يوصل قبل ما الملف ده يتحمّل، ومايرميش في وش native */
+  window.MzkPackProgress = function (payload) {
+    try { progress(payload); } catch (e) {}
+  };
+
+  window.PACKS = {
+    index: IDX,
+    list: function () { return (IDX.packs || []).slice(); },
+    info: info,
+    latest: latestOf,
+    versions: function (id) { return catalog(id).slice(); },
+    versionInfo: recOf,
+    loadedVersion: loadedVer,
+    present: present,
+    status: status,
+    download: download,
+    remove: remove,
+    open: open,
+    load: load,
+    progress: progress,
+    refresh: function (id) { delete catalogs[id]; delete catFetched[id]; return catalog(id); },
+    manifest: function (id, v) { return manifests[key(id, v || latestOf(id))] || null; }
+  };
+
+  /* أي حدث اتخزن قبل تحميل الملف ده (لو حد حطّ طابور) بيتفرّغ بالترتيب */
+  try {
+    var q = window.__mzkPackQ || [];
+    window.__mzkPackQ = [];
+    for (var qi = 0; qi < q.length; qi++) progress(q[qi]);
+  } catch (e) {}
+})();
