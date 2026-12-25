@@ -22,7 +22,7 @@ window.AudioEngine = (function () {
   var meta = { subject: "", chapter: "", n: 0 };
   var tStart = null, tEnd = null, started = false;
   var hooks = { onState: function () {}, onBlock: function () {} };
-  var file = { on: false, el: null, blocks: [], idx: -1, dur: 0, info: {} };
+  var file = { on: false, el: null, blocks: [], idx: -1, dur: 0, info: {}, clips: null };
 
   /* ---------- text preparation ---------- */
   var SYM = [
@@ -355,18 +355,27 @@ window.AudioEngine = (function () {
   function fileSync() {
     if (!file.on || !file.el) return;
     var t = file.el.currentTime || 0, i = -1;
-    for (var k = 0; k < file.blocks.length; k++) {
-      if (file.blocks[k].t <= t + 0.15) i = k; else break;
+    if (file.clips) {
+      i = file.idx;
+    } else {
+      for (var k = 0; k < file.blocks.length; k++) {
+        if (file.blocks[k].t <= t + 0.15) i = k; else break;
+      }
     }
     if (i !== file.idx) { file.idx = i; if (i >= 0) fileHighlight(i); }
     /* بنبلّغ عن المكان كل ثانيتين، عشان لو قفل التطبيق نص المحاضرة نعرف نرجّعه */
     var now = Date.now();
-    if (hooks.onPos && now - lastPosAt > 2000) { lastPosAt = now; hooks.onPos(t); }
+    if (hooks.onPos && now - lastPosAt > 2000) {
+      lastPosAt = now;
+      var pos = t;
+      if (file.clips && file.blocks[file.idx]) pos = (file.blocks[file.idx].t0 || 0) + t;
+      hooks.onPos(pos);
+    }
     hooks.onState({});
   }
   function mountFile(cfg) {
     stop();
-    if (!cfg || !cfg.src) {
+    if (!cfg || (!cfg.src && !(cfg.clips && cfg.clips.length))) {
       file.on = false;
       file.blocks = [];
       file.idx = -1;
@@ -377,7 +386,10 @@ window.AudioEngine = (function () {
       return 0;
     }
     file.on = true;
-    file.blocks = cfg.blocks || [];
+    file.clips = (cfg.clips && cfg.clips.length) ? cfg.clips : null;
+    file.blocks = file.clips
+      ? file.clips.map(function (c, i) { return { i: i, id: c.id, t: 0, t0: c.t0 || 0, src: c.src, dur: c.dur || 0 }; })
+      : (cfg.blocks || []);
     file.idx = -1;
     file.info = cfg;
     var a = document.getElementById("lec-audio");
@@ -387,7 +399,8 @@ window.AudioEngine = (function () {
       a.preload = "metadata";
       document.body.appendChild(a);
     }
-    a.src = (window.AUDIO_DATA && window.AUDIO_DATA[cfg.src]) || cfg.src;
+    if (file.clips) a.src = (window.AUDIO_DATA && window.AUDIO_DATA[file.clips[0].src]) || file.clips[0].src;
+    else a.src = (window.AUDIO_DATA && window.AUDIO_DATA[cfg.src]) || cfg.src;
     a.playbackRate = rate;
     a.onloadedmetadata = function () {
       file.dur = a.duration || 0;
@@ -399,17 +412,36 @@ window.AudioEngine = (function () {
       hooks.onState({});
     };
     a.ontimeupdate = fileSync;
-    a.onended = function () { stop(); };
+    a.onended = function () {
+      if (file.clips && file.idx >= 0 && file.idx + 1 < file.blocks.length) {
+        fileSeek(file.idx + 1, 0);
+      } else {
+        stop();
+      }
+    };
     a.onplay = function () { st = "playing"; hooks.onState({}); };
     a.onpause = function () { if (st === "playing") { st = "paused"; hooks.onState({}); } };
     file.el = a;
+    if (file.clips && cfg.startIndex > 0) fileSeek(cfg.startIndex, cfg.startAt || 0);
     hooks.onState({});
     return file.blocks.length;
   }
-  function fileSeek(i) {
+  function fileSeek(i, at) {
     if (!file.el) return;
     var b = file.blocks[Math.max(0, Math.min(i, file.blocks.length - 1))];
     if (!b) return;
+    if (file.clips) {
+      file.el.src = (window.AUDIO_DATA && window.AUDIO_DATA[b.src]) || b.src;
+      file.el.playbackRate = rate;
+      try { file.el.currentTime = at || 0; } catch (e) {}
+      file.idx = Math.max(0, Math.min(i, file.blocks.length - 1));
+      fileHighlight(file.idx);
+      var prc = file.el.play();
+      if (prc && prc.catch) prc.catch(function () {});
+      st = "playing";
+      hooks.onState({});
+      return;
+    }
     file.el.currentTime = b.t;
     file.el.playbackRate = rate;
     file.idx = -1;

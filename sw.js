@@ -1,5 +1,5 @@
 /* مذاكرة — service worker: cache-first، كل المسارات نسبية */
-var V = 'mzk-v12';
+var V = 'mzk-v14';
 var SHELL = [
   './', './index.html',
   './assets/styles.css', './assets/palettes.css', './assets/shell.css', './assets/content.css',

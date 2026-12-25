@@ -144,7 +144,7 @@
   }
   function audioN(s) {
     if (!s || !s.lectures) return 0;
-    return s.lectures.filter(function (L) { return L.audio && L.audio.src; }).length;
+    return s.lectures.filter(function (L) { return L.audio && (L.audio.src || (L.audio.clips && L.audio.clips.length)); }).length;
   }
   function clock(sec) {
     sec = Math.max(0, Math.round(sec || 0));
@@ -358,7 +358,7 @@
         '<span class="body"><h3>' + esc(L.title) + '</h3>' +
         '<span class="sub"><span>' + esc(L.en || "") + '</span><span>·</span><span>' + cnt(L.sections.length) + ' درس</span>' +
         '<span>·</span><span>' + cnt(L.quiz.length) + ' سؤال</span>' +
-        (L.audio && L.audio.src ? '<span>·</span><span style="color:var(--teal-t)">🎧 مسجّلة</span>' : '') +
+        (L.audio && (L.audio.src || (L.audio.clips && L.audio.clips.length)) ? '<span>·</span><span style="color:var(--teal-t)">🎧 مسجّلة</span>' : '') +
         (lp ? '<span>·</span><span>' + arNum(lp) + '٪</span>' : '') + '</span>' +
         '<div class="bar"><i style="width:' + lp + '%"></i></div></span>' +
         '<span class="chev">' + ico("next") + '</span></a>';
@@ -847,7 +847,7 @@
     (S.subjects || []).forEach(function (subj) {
       var total = (subj.lectures || []).length;
       if (!total) return;
-      var done = (subj.lectures || []).filter(function (L) { return L.audio && L.audio.src; }).length;
+      var done = (subj.lectures || []).filter(function (L) { return L.audio && (L.audio.src || (L.audio.clips && L.audio.clips.length)); }).length;
       if (done === 0 && total > 0 && subj.ready === false) return;
       out.push(subj.short + ': ' + cnt(done) + ' من ' + cnt(total));
     });
@@ -1301,7 +1301,17 @@
         curLec = L;
         var lp = pget(r.s.id, L.n);
         resumeAt = 0;
-        if (L.audio && L.audio.src) {
+        if (L.audio && L.audio.clips && L.audio.clips.length) {
+          var ci = 0, cat = 0;
+          if (lp.apos > 10 && L.audio.dur && lp.apos < L.audio.dur - 5) {
+            for (var k = 0; k < L.audio.clips.length; k++) {
+              var c = L.audio.clips[k];
+              if (lp.apos >= (c.t0 || 0)) { ci = k; cat = Math.max(0, lp.apos - (c.t0 || 0)); }
+            }
+          }
+          resumeAt = (ci > 0 || cat > 0) ? lp.apos : 0;
+          window.AudioEngine.mountFile({ clips: L.audio.clips, dur: L.audio.dur, startIndex: ci, startAt: cat });
+        } else if (L.audio && L.audio.src) {
           /* نرجّعه لنفس الثانية اللي وقف عندها، لو محسوبة ومسجّلة */
           var start = (lp.apos > 10 && L.audio.dur && lp.apos < L.audio.dur - 10) ? lp.apos : 0;
           resumeAt = start;

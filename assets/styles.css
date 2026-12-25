@@ -52,8 +52,9 @@ p{margin:0 0 10px}
 .zval{min-width:44px;height:30px;border:0;border-inline:1px solid var(--line);background:transparent;color:var(--ink3);font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
 @media(max-width:430px){.zval{min-width:38px;font-size:11px}.zbtn{width:23px}}
 .top{position:sticky;top:0;z-index:70;height:var(--bar-h);display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
-.top .tools{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.top .tools{min-width:0;flex:1 1 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .top .tools::-webkit-scrollbar{display:none}
+.top .menu-far{margin-inline-start:auto;flex:none;position:relative;z-index:71;box-shadow:inset 0 0 0 1px var(--line2)}
 .top .zoomctl{order:-1}
 .top{background:rgba(var(--bg-rgb),.88)}
 
@@ -100,9 +101,11 @@ body.focus .main .inner{max-width:1000px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:88;display:none}
 @media(max-width:979px){
   .shell{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(84vw,320px);height:100vh;z-index:90;transform:translateX(102%);transition:transform .22s ease;border-inline-end:1px solid var(--line);padding-top:18px}
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(84vw,320px);height:100vh;z-index:92;transform:translateX(102%);transition:transform .22s ease;border-inline-end:1px solid var(--line);padding-top:18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   body.drawer .side{transform:none}
-  body.drawer .scrim{display:block}
+  body.drawer #scrim{display:block}
+  body.drawer .player{display:none}
+  body.drawer .side{background:var(--s1);box-shadow:-18px 0 40px rgba(0,0,0,.5)}
 }
 
 /* ===== buttons ===== */
@@ -549,3 +552,21 @@ mark.hit{background:rgba(var(--amber-rgb),.3);color:inherit;border-radius:3px;pa
 .content .ttwrap table.tt{display:table;width:100%;min-width:0;margin:6px 0}
 .content .ttwrap table.tt th,.content .ttwrap table.tt td{overflow-wrap:anywhere;word-break:normal;hyphens:none}
 .player select[hidden],.player [hidden]{display:none!important}
+
+/* شريط الأدوات على الموبايل: كل الزراير تدخل في العرض من غير قص */
+@media(max-width:430px){
+  .top{gap:6px;padding:0 8px}
+  .top .tools{gap:4px;overflow:visible}
+  .top .tools .iconbtn{width:32px;height:32px;border-radius:9px}
+  .top .tools .iconbtn svg{width:15px;height:15px}
+  .top .menu-far{width:36px;height:36px;border-radius:10px}
+  .zoomctl .zbtn{width:23px}
+  .zoomctl .zval{min-width:40px}
+}
+
+@media(max-width:379px){
+  .top .tools{gap:2px;overflow:hidden}
+  .top .tools .iconbtn{width:30px;height:30px}
+  .zoomctl .zbtn{width:21px}
+  .zoomctl .zval{min-width:37px;font-size:11px}
+}
