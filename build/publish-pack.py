@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # publish-pack.py — publishes one pack version in one run: the pack dir, the site root data file, the catalog,
 # both packs-index.js copies, the mzk-bundle meta, the sw cache name and bundle.json. MZK_REPO overrides where it works.
+# It does not commit or push: push the payloads, check the served sw sha, then commit apk/p1/bundle.json.
 """Publish a pack version in one shot: pack dir + root data file + catalog +
 both packs-index.js copies + meta mzk-bundle + sw cache name + bundle.json.
 
@@ -40,6 +41,10 @@ def main():
     pid, V = a.id, a.version
     pack = os.path.join(REPO, 'packs', pid)
     vdir = os.path.join(pack, 'v%d' % V)
+
+    # guard: refuse before creating anything if MZK_REPO is not a full checkout
+    if not os.path.isfile(os.path.join(REPO, 'packs/index.json')) or not os.path.isdir(os.path.join(pack, 'data')):
+        sys.exit('MZK_REPO must point at a full checkout: %s has no packs/index.json or no packs/%s/data' % (REPO, pid))
 
     mroot = read_json(a.manifest_root)
     mv = read_json(a.manifest_v)
