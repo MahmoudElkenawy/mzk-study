@@ -15,8 +15,8 @@
    "notes": "الشرح الكامل",
    "manifest": "packs/math1/manifest.json",
    "entry": [
-    "packs/math1/v11/data/math1.js",
-    "packs/math1/v11/data/math1-audio.js"
+    "data/math1.js",
+    "data/math1-audio.js"
    ]
   },
   {
@@ -68,6 +68,23 @@
    "entry": [
     "packs/math1/v14/data/math1.js",
     "packs/math1/v14/data/math1-audio.js"
+   ]
+  },
+  {
+   "version": 15,
+   "at": "2026-12-26",
+   "bytes": 7247910,
+   "counts": {
+    "lectures": 10,
+    "sections": 65,
+    "questions": 184,
+    "audio": 7
+   },
+   "notes": "تصحيح المصطلح: الدوال الكسرية بدل الدوال النسبية، وإعادة تسجيل محاضرتي ١ و٤",
+   "manifest": "packs/math1/manifest.json",
+   "entry": [
+    "packs/math1/v15/data/math1.js",
+    "packs/math1/v15/data/math1-audio.js"
    ]
   }
  ]
