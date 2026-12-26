@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 35,
+ "version": 36,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 21354,
-   "sha256": "6f318a95978593a7a9b6748fe958a6b24b1d685d50cabacc5820ba396de6fa63"
+   "bytes": 21833,
+   "sha256": "109ab461bd4e19ae3de5fae10f57b342aac33ff0a9097e5e1e2d01717c819a4f"
   },
   {
    "path": "assets/packs.js",
@@ -80,7 +80,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "e43532f5a4c39fbd5ee71a7f4fe13c923549e7bd6360daa65f6275bb8c31527c"
+   "sha256": "0b2cf5d9eb9e06197190a995ba36aa20c0491cb70001a18d5ed09145d34f9f51"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "7021257fe92e7892793348970a230897fe7ac12240fd3bd5b60574e9ab88c2e6"
+   "sha256": "09d8d7ed358504a80df149fc9ecc8d4a9e5b04a39c5ca08696c921209a8f0e05"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 36,
+   "versionName": "bundle-36",
+   "date": "2026-12-26",
+   "title": "رياضة ٠: تصليح سؤال ٦٣",
+   "items": [
+    "سؤال ٦٣ في بنك رياضة ٠ كان نصه مقلوب — المصفوفة العكسية معطاة والمطلوب المصفوفة نفسها، واتصلح على صورة الورقة.",
+    "الإجابات زي ما هي، والبنك لسه ١١٠ سؤال في المحاضرة الثامنة.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 35,
    "versionName": "bundle-35",
