@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 36,
+ "version": 37,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 21833,
-   "sha256": "109ab461bd4e19ae3de5fae10f57b342aac33ff0a9097e5e1e2d01717c819a4f"
+   "bytes": 22332,
+   "sha256": "6fd43547bbd76395854ecaabc62fd1c00abdf2947cae7c910e57461f8851f5d1"
   },
   {
    "path": "assets/packs.js",
@@ -80,7 +80,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "0b2cf5d9eb9e06197190a995ba36aa20c0491cb70001a18d5ed09145d34f9f51"
+   "sha256": "574980373c16209cab264c84d77448ab31a9d2599f255397711cfd74631b9a8a"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "09d8d7ed358504a80df149fc9ecc8d4a9e5b04a39c5ca08696c921209a8f0e05"
+   "sha256": "b397d40810f3a2a98b46c4371fb639084402ed8ed345a104463910a2a9b1b351"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 37,
+   "versionName": "bundle-37",
+   "date": "2026-12-26",
+   "title": "تفاضل وتكامل: مصطلح «الدوال الكسرية» وصوت جديد",
+   "items": [
+    "مصطلح «الدوال النسبية» اتغيّر لـ«الدوال الكسرية» في كل مكان في المادة.",
+    "المحاضرة الأولى والرابعة اتعاد تسجيلهم بصوت أوضح.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 36,
    "versionName": "bundle-36",
