@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# publish-pack.py — publishes one pack version in one run: packs/<id>/v<N>/, the site root data file, the catalog,
-# both packs-index.js copies, the mzk-bundle meta, the sw cache name and bundle.json. Then push in two phases.
+# publish-pack.py — publishes one pack version in one run: the pack dir, the site root data file, the catalog,
+# both packs-index.js copies, the mzk-bundle meta, the sw cache name and bundle.json. MZK_REPO overrides where it works.
 """Publish a pack version in one shot: pack dir + root data file + catalog +
 both packs-index.js copies + meta mzk-bundle + sw cache name + bundle.json.
 
@@ -14,7 +14,7 @@ Does NOT commit or push; it prints what changed and the two commits to make.
 """
 import argparse, hashlib, json, os, re, shutil, sys
 
-REPO = '/workspace/mzk-deploy'
+REPO = os.environ.get('MZK_REPO', '/workspace/mzk-deploy')
 BUNDLE_FILES = os.path.join(REPO, 'apk/p1/files')
 IDX_HEADER = '/* data/packs-index.js — مولّد من build/make_packs.js. متعدلش بالإيد. */\n'
 
