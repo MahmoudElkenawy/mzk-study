@@ -52,6 +52,23 @@
     "packs/math0/v8/data/math0.js",
     "packs/math0/v8/data/math0-audio.js"
    ]
+  },
+  {
+   "version": 9,
+   "at": "2026-12-26",
+   "bytes": 17046672,
+   "counts": {
+    "lectures": 8,
+    "sections": 56,
+    "questions": 335,
+    "audio": 7
+   },
+   "notes": "إضافة بنك الأسئلة: ١١٠ سؤال اختيار من متعدد بإجابات المفتاح الرسمي",
+   "manifest": "packs/math0/manifest.json",
+   "entry": [
+    "packs/math0/v9/data/math0.js",
+    "packs/math0/v9/data/math0-audio.js"
+   ]
   }
  ]
 }

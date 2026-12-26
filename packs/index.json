@@ -265,36 +265,36 @@
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 8,
-   "bytes": 17017598,
+   "version": 9,
+   "bytes": 17046672,
    "counts": {
-    "lectures": 7,
-    "sections": 51,
-    "questions": 225,
+    "lectures": 8,
+    "sections": 56,
+    "questions": 335,
     "audio": 7
    },
    "name": "رياضة صفر",
    "en": "Math 0 (Preparatory Mathematics)",
    "short": "رياضة ٠",
    "color": "teal",
-   "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة.",
+   "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة. وبنك أسئلة من ١١٠ سؤال اختيار من متعدد على فصول المادة الخمسة بإجابات المفتاح الرسمي.",
    "manifest": "packs/math0/manifest.json",
    "versions": [
     {
-     "version": 8,
+     "version": 4,
      "at": "2026-12-25",
-     "bytes": 17017598,
+     "bytes": 135283,
      "counts": {
       "lectures": 7,
       "sections": 51,
       "questions": 225,
-      "audio": 7
+      "audio": 0
      },
-     "notes": "إصلاح الاتجاه + التعليق الصوتي للمحاضرات السبع (مربوط بخريطة الأصوات الحقيقية)",
+     "notes": "الشرح الكامل — سبع محاضرات، من غير صوت لسه",
      "manifest": "packs/math0/manifest.json",
      "entry": [
-      "packs/math0/v8/data/math0.js",
-      "packs/math0/v8/data/math0-audio.js"
+      "packs/math0/v4/data/math0.js",
+      "packs/math0/v4/data/math0-audio.js"
      ]
     },
     {
@@ -315,20 +315,37 @@
      ]
     },
     {
-     "version": 4,
+     "version": 8,
      "at": "2026-12-25",
-     "bytes": 135283,
+     "bytes": 17017598,
      "counts": {
       "lectures": 7,
       "sections": 51,
       "questions": 225,
-      "audio": 0
+      "audio": 7
      },
-     "notes": "الشرح الكامل — سبع محاضرات، من غير صوت لسه",
+     "notes": "إصلاح الاتجاه + التعليق الصوتي للمحاضرات السبع (مربوط بخريطة الأصوات الحقيقية)",
      "manifest": "packs/math0/manifest.json",
      "entry": [
-      "packs/math0/v4/data/math0.js",
-      "packs/math0/v4/data/math0-audio.js"
+      "packs/math0/v8/data/math0.js",
+      "packs/math0/v8/data/math0-audio.js"
+     ]
+    },
+    {
+     "version": 9,
+     "at": "2026-12-26",
+     "bytes": 17046672,
+     "counts": {
+      "lectures": 8,
+      "sections": 56,
+      "questions": 335,
+      "audio": 7
+     },
+     "notes": "إضافة بنك الأسئلة: ١١٠ سؤال اختيار من متعدد بإجابات المفتاح الرسمي",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v9/data/math0.js",
+      "packs/math0/v9/data/math0-audio.js"
      ]
     }
    ]
