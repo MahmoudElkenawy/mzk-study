@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 34,
+ "version": 35,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 20779,
-   "sha256": "93c0a73d4af8f7a589c096b6470a332a6b43ef0cea6281aa228c62e3d6cab6e7"
+   "bytes": 21354,
+   "sha256": "6f318a95978593a7a9b6748fe958a6b24b1d685d50cabacc5820ba396de6fa63"
   },
   {
    "path": "assets/packs.js",
@@ -80,7 +80,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "5eaff3849b7db0fd42a055c4352210a1a18f0916568176c3a9ff4d8b59cd6976"
+   "sha256": "e43532f5a4c39fbd5ee71a7f4fe13c923549e7bd6360daa65f6275bb8c31527c"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "2a4da9226cb47027df4dd28065b538879da0acf3538e1ed589bea00bbb1716c3"
+   "sha256": "7021257fe92e7892793348970a230897fe7ac12240fd3bd5b60574e9ab88c2e6"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 35,
+   "versionName": "bundle-35",
+   "date": "2026-12-26",
+   "title": "رياضة ٠: تصليح ٨ أسئلة في البنك",
+   "items": [
+    "٨ أسئلة في بنك رياضة ٠ كان فيهم أرقام ناقصة أو زيادة من التصوير، واتصلحوا على نص الورقة.",
+    "الإجابات زي ما هي، والبنك لسه ١١٠ سؤال في المحاضرة الثامنة.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 34,
    "versionName": "bundle-34",
