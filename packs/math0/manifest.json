@@ -1,12 +1,12 @@
 {
  "id": "math0",
- "version": 9,
+ "version": 10,
  "name": "رياضة صفر",
  "en": "Math 0 (Preparatory Mathematics)",
  "short": "رياضة ٠",
  "color": "teal",
  "desc": "مادة تأسيسية: المجموعات، المصفوفات، المحددات، المعكوس، المتباينات، الأعداد المركبة، والمتجهات — شرح كامل وأسئلة محلولة. وبنك أسئلة من ١١٠ سؤال اختيار من متعدد على فصول المادة الخمسة بإجابات المفتاح الرسمي.",
- "bytes": 17046672,
+ "bytes": 17046684,
  "counts": {
   "lectures": 8,
   "sections": 56,
@@ -14,14 +14,14 @@
   "audio": 7
  },
  "entry": [
-  "packs/math0/v9/data/math0.js",
-  "packs/math0/v9/data/math0-audio.js"
+  "packs/math0/v10/data/math0.js",
+  "packs/math0/v10/data/math0-audio.js"
  ],
  "files": [
   {
    "path": "data/math0.js",
-   "bytes": 209170,
-   "sha256": "042635f15a50820a401fedd601e606b38da29c13802321e6a7465df4c7f0dd81"
+   "bytes": 209182,
+   "sha256": "f7b23832c1c62068ed0ad0f860aaef1baa71fa37061ac79d394f8702959ff731"
   },
   {
    "path": "data/math0-audio.js",

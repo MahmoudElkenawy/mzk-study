@@ -265,8 +265,8 @@
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 9,
-   "bytes": 17046672,
+   "version": 10,
+   "bytes": 17046684,
    "counts": {
     "lectures": 8,
     "sections": 56,
@@ -346,6 +346,23 @@
      "entry": [
       "packs/math0/v9/data/math0.js",
       "packs/math0/v9/data/math0-audio.js"
+     ]
+    },
+    {
+     "version": 10,
+     "at": "2026-12-26",
+     "bytes": 17046684,
+     "counts": {
+      "lectures": 8,
+      "sections": 56,
+      "questions": 335,
+      "audio": 7
+     },
+     "notes": "تصحيح ٨ مواضع في بنك الأسئلة كان النقل أسقط منها حرفًا (٩د، ٢٠ب، ٧٠، ٧١، ٧٩د، ٩٠د، ٩٩أ وج، ١٠٧ج). الإجابات كلها زي ما هي",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v10/data/math0.js",
+      "packs/math0/v10/data/math0-audio.js"
      ]
     }
    ]
