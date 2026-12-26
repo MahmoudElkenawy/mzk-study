@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 33,
+ "version": 34,
  "files": [
   {
    "path": "assets/app.js",
@@ -80,7 +80,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "beb97a60cc58f62304b0172d7d3b428fb99c278c30c02dad3b40efaa3258940b"
+   "sha256": "5eaff3849b7db0fd42a055c4352210a1a18f0916568176c3a9ff4d8b59cd6976"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,11 +90,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "9f9bc0f87ca817e4f20b63684e18b5cefff94cdde616c65df143ae34e588d19c"
+   "sha256": "2a4da9226cb47027df4dd28065b538879da0acf3538e1ed589bea00bbb1716c3"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 34,
+   "versionName": "bundle-34",
+   "date": "2026-12-26",
+   "title": "رياضة ٠: بنك الأسئلة (تصليح الفهرس)",
+   "items": [
+    "فهرس المواد بقى بيوري رياضة ٠ بنسختها الجديدة: ٨ محاضرات و٣٣٥ سؤال.",
+    "بنك الأسئلة بـ١١٠ سؤال جوه المحاضرة الثامنة.",
+    "التحديث نزل كملفات جوه التطبيق، مش نسخة جديدة تثبتها."
+   ]
+  },
   {
    "versionCode": 33,
    "versionName": "bundle-33",
