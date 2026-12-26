@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 32,
+ "version": 33,
  "files": [
   {
    "path": "assets/app.js",
@@ -80,7 +80,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "588b3485ee39d71e8e5109ba266f5281e93bfba04fa6c7c811167f902d715b71"
+   "sha256": "beb97a60cc58f62304b0172d7d3b428fb99c278c30c02dad3b40efaa3258940b"
   },
   {
    "path": "manifest.webmanifest",
@@ -90,14 +90,14 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "27a48f4c393bcdcbb7473d923ad2cd3573d1734b967ea19a6f03312a91d8ba63"
+   "sha256": "9f9bc0f87ca817e4f20b63684e18b5cefff94cdde616c65df143ae34e588d19c"
   }
  ],
  "removed": [],
  "notes": [
   {
-   "versionCode": 32,
-   "versionName": "bundle-32",
+   "versionCode": 33,
+   "versionName": "bundle-33",
    "date": "2026-12-26",
    "title": "رياضة ٠: بنك أسئلة بـ١١٠ سؤال",
    "items": [
