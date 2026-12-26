@@ -266,8 +266,8 @@ window.PACKS_INDEX = {
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 10,
-   "bytes": 17046684,
+   "version": 11,
+   "bytes": 17046672,
    "counts": {
     "lectures": 8,
     "sections": 56,
@@ -364,6 +364,23 @@ window.PACKS_INDEX = {
      "entry": [
       "packs/math0/v10/data/math0.js",
       "packs/math0/v10/data/math0-audio.js"
+     ]
+    },
+    {
+     "version": 11,
+     "at": "2026-12-26",
+     "bytes": 17046672,
+     "counts": {
+      "lectures": 8,
+      "sections": 56,
+      "questions": 335,
+      "audio": 7
+     },
+     "notes": "تصحيح سؤال ٦٣: نص السؤال كان بيقول A = [2 5; 1 3] وهو المفروض A⁻¹ = [2 1; 5 3]",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v11/data/math0.js",
+      "packs/math0/v11/data/math0-audio.js"
      ]
     }
    ]
