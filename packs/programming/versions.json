@@ -35,6 +35,23 @@
     "data/programming.js",
     "data/programming-audio.js"
    ]
+  },
+  {
+   "version": 3,
+   "at": "2026-12-28",
+   "bytes": 17227416,
+   "counts": {
+    "lectures": 12,
+    "sections": 137,
+    "questions": 300,
+    "audio": 137
+   },
+   "notes": "تصحيحات محتوى",
+   "manifest": "packs/programming/manifest.json",
+   "entry": [
+    "data/programming.js",
+    "data/programming-audio.js"
+   ]
   }
  ]
 }

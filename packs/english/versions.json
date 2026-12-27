@@ -35,6 +35,23 @@
     "data/english.js",
     "data/english-audio.js"
    ]
+  },
+  {
+   "version": 3,
+   "at": "2026-12-28",
+   "bytes": 25335142,
+   "counts": {
+    "lectures": 9,
+    "sections": 110,
+    "questions": 270,
+    "audio": 110
+   },
+   "notes": "تصحيحات محتوى",
+   "manifest": "packs/english/manifest.json",
+   "entry": [
+    "data/english.js",
+    "data/english-audio.js"
+   ]
   }
  ]
 }

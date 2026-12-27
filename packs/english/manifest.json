@@ -1,12 +1,12 @@
 {
  "id": "english",
- "version": 2,
+ "version": 3,
  "name": "الإنجليزية",
  "en": "English for Computer Science",
  "short": "الإنجليزي",
  "color": "violet",
  "desc": "الإنجليزية لعلوم الحاسب: تاريخ الكمبيوتر، الأمن السيبراني، مهارات العرض، الكتابة الواضحة، الكتابة الأكاديمية، وأخلاقيات الذكاء الاصطناعي.",
- "bytes": 25335107,
+ "bytes": 25335142,
  "counts": {
   "lectures": 9,
   "sections": 110,
@@ -20,8 +20,8 @@
  "files": [
   {
    "path": "data/english.js",
-   "bytes": 651678,
-   "sha256": "109a6afff2d3141141076bb5823ef0d3c59f2032e152e69054d85859424d6dc9"
+   "bytes": 651713,
+   "sha256": "c5e27cac1296e4eec71b337f0988a8f39c244643bd38280098e5570efd42fa3a"
   },
   {
    "path": "data/english-audio.js",

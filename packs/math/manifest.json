@@ -1,12 +1,12 @@
 {
  "id": "math",
- "version": 3,
+ "version": 4,
  "name": "الرياضيات",
  "en": "Mathematics 1 (Discrete Mathematics)",
  "short": "الرياضيات",
  "color": "violet",
  "desc": "رياضيات ١ (رياضيات متقطعة، BS101): المنطق، المجموعات، الدوال والمتتابعات والمصفوفات، العلاقات المتكررة والاستقراء، العلاقات، الجرافات، نظرية الأعداد.",
- "bytes": 9529755,
+ "bytes": 9529767,
  "counts": {
   "lectures": 9,
   "sections": 111,
@@ -20,8 +20,8 @@
  "files": [
   {
    "path": "data/math.js",
-   "bytes": 624719,
-   "sha256": "e55a7bc329ed3eb3a1d1e5c6e16047c83c74657112a066e66bad14aff4999af8"
+   "bytes": 624731,
+   "sha256": "22dd25d46c48f4a378f2a43c10eb50234652e6cfebd3c59082bf6797abb9b6cf"
   },
   {
    "path": "data/math-audio.js",

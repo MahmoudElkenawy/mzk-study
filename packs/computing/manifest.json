@@ -1,12 +1,12 @@
 {
  "id": "computing",
- "version": 4,
+ "version": 5,
  "name": "مقدمة الحاسبات",
  "en": "Introduction to Computing",
  "short": "مقدمة الحاسبات",
  "color": "cyan",
  "desc": "مقدمة الحاسبات والمعلوماتية: علوم الحاسب وحل المشكلات، البيانات والمعلومات والأنظمة و SDLC، قواعد البيانات، تحليل البيانات، لغات البرمجة، Scratch، بايثون، الشبكات، الأنظمة المدمجة، الأمن السيبراني.",
- "bytes": 10554543,
+ "bytes": 10554512,
  "counts": {
   "lectures": 12,
   "sections": 148,
@@ -20,8 +20,8 @@
  "files": [
   {
    "path": "data/computing.js",
-   "bytes": 496066,
-   "sha256": "f6c642879fb27662c7398b077328710ac9b7e343da2f621b737f7c124b215add"
+   "bytes": 496035,
+   "sha256": "4e1e9272d149ed4b958647566de4533586562b0b254eb69eb6db5015e13d119b"
   },
   {
    "path": "data/computing-audio.js",

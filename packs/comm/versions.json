@@ -35,6 +35,23 @@
     "data/comm.js",
     "data/comm-audio.js"
    ]
+  },
+  {
+   "version": 4,
+   "at": "2026-12-28",
+   "bytes": 18376541,
+   "counts": {
+    "lectures": 13,
+    "sections": 154,
+    "questions": 322,
+    "audio": 154
+   },
+   "notes": "تصحيحات محتوى",
+   "manifest": "packs/comm/manifest.json",
+   "entry": [
+    "data/comm.js",
+    "data/comm-audio.js"
+   ]
   }
  ]
 }
