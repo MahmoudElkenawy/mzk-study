@@ -1,7 +1,7 @@
 /* مذاكرة — service worker.
    المستند والـJSON من الشبكة الأول، الأصول من الكاش، والأوديو بيتخزّن كامل.
    الـprecache بيحدّث الملفات اللي اتغيّرت بس (فهرس revisions)، مش الشل كله. */
-var V = 'mzk-v33';
+var V = 'mzk-v34';
 var AUDIO_CACHE = 'mzk-audio-v1';
 /* كاش الشل ثابت الاسم: لو اتسمّى باسم النسخة، كل تحديث بينزّل الشل كله تاني. */
 var SHELL_CACHE = 'mzk-shell-v1';
@@ -17,6 +17,7 @@ var SHELL = [
   "./assets/styles.css",
   "./assets/update-ui.js",
   "./assets/update.css",
+  "./assets/version.json",
   "./data/comm-audio.js",
   "./data/comm.js",
   "./data/computing-audio.js",
