@@ -255,12 +255,17 @@
     var r = callBridge('status', [id, v]);
     if (r && r.state) {
       var echo = (r.version == null) ? null : +r.version;
-      if (echo == null && v !== latest) {
-        /* حاوية قديمة مبتعرفش النسخ: منقولش إن القديمة موجودة */
+      var stEarly = String(r.state).toLowerCase();
+      /* حاوية ما بترجّعش رقم النسخة: لو قالت «موجودة» بنصدّقها (الملفات موجودة
+         فعلًا)، ولو ما عرفناش نحددها بنقول كده بدل صف من غير أي زرار ولا سبب. */
+      if (echo == null && v !== latest && stEarly !== 'present' && stEarly !== 'installed' && stEarly !== 'ready') {
         return { state: 'absent', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
-          canDownload: false, canDelete: false, canLoad: false, reason: 'container', message: '' };
+          canDownload: typeof b.download === 'function', canDelete: false, canLoad: false,
+          reason: 'container',
+          msg: 'التطبيق مش عارف يحدد حالة النسخة دي. جرّب تفتحها، ولو ما فتحتش، نزّلها من جديد.',
+          message: 'التطبيق مش عارف يحدد حالة النسخة دي. جرّب تفتحها، ولو ما فتحتش، نزّلها من جديد.' };
       }
-      var st = String(r.state).toLowerCase();
+      var st = stEarly;
       var done = +r.done || 0, total = +r.total || bytes;
       var local = dl[key(id, v)] || {};
       /* حراسة الوقوف: «بتنزّل» مش حالة دايمة. لو الحاوية قالت تمام وبعدها
@@ -379,11 +384,22 @@
     var b = bridge();
     if (!b || typeof b.remove !== 'function') return false;
     v = +v || latestOf(id);
-    var ok = false;
-    try { ok = (b.remove(id, v) !== false); } catch (e) { ok = false; }
+    /* نوع الإرجاع مش موثّق: true / void / Promise. بنقبل أي حاجة غير false
+       صريحة، ولو رجع Promise واترفض، بنرجّع العلامة اللي حطّيناها — قبل كده
+       النسخة كانت تختفي من القايمة وهي لسه على الجهاز. */
+    var ok = false, r = null;
+    try { r = b.remove(id, v); ok = (r !== false); } catch (e) { ok = false; r = null; }
     if (ok) {
       gone[key(id, v)] = 1;
       if (loaded[id] === +v) loaded[id] = 0;   /* الملفات اتشالت: الحالة بقت «مش على الجهاز» */
+      if (r && typeof r.then === 'function') {
+        r.then(null, function () {
+          delete gone[key(id, v)];
+          var rec = dl[key(id, v)];
+          if (rec) { rec.phase = 'error'; rec.message = 'المسح ما نجحش. جرّب تاني.'; }
+          notifyPack(id);
+        });
+      }
     }
     return ok;
   }
@@ -498,10 +514,20 @@
     if (loadedVer(id) === v) return Promise.resolve(true);
     var k = key(id, v);
     if (loading[k]) return loading[k];
+    /* قفل واحد لكل مادة، مش لكل (مادة، نسخة): النسختين بتكتبوا في نفس
+       الخرايط المفتاحية بالمادة، فتحميل نسخة قديمة والتانية شغالة كان
+       بيمسح شغل التانية ويخلّي loaded[id] يبقى اللي خلص آخر واحد. */
+    if (loading['#' + id]) {
+      return loading['#' + id].then(function () {
+        if (loadedVer(id) === v) return true;
+        return load(id, v);
+      });
+    }
     loading[k] = getManifest(id, v)
       .then(function (m) { return injectAll(id, v, m); })
-      .then(function (ok) { loading[k] = null; loaded[id] = v; announce(id, v); return ok; },
-            function (err) { loading[k] = null; throw err; });
+      .then(function (ok) { delete loading[k]; delete loading['#' + id]; loaded[id] = v; announce(id, v); return ok; },
+            function (err) { delete loading[k]; delete loading['#' + id]; throw err; });
+    loading['#' + id] = loading[k];
     return loading[k];
   }
 
@@ -547,9 +573,60 @@
      ده بيدي تقدّم حقيقي على الشاشة، وكمان بيكشف التنزيل الواقف بدل ما
      المستخدم يفضل قاعد على «يتم التنزيل» للأبد. */
   var pollers = {};
+  /* التنزيل الجاري بيتحفظ: قبل كده لو التطبيق اتقفل في نص التنزيل، الذاكرة
+     بتفضى، والحالة تبقى «مش على الجهاز» بزرار تنزيل تاني — دعوة لتنزيل تاني
+     فوق واحد شغال. */
+  var DLKEY = 'mzk-dl';
+  function saveDl() {
+    try {
+      var out = {};
+      for (var kk in dl) {
+        var r0 = dl[kk];
+        if (!r0) continue;
+        if (r0.phase === 'start' || r0.phase === 'progress') {
+          out[kk] = { phase: r0.phase, t0: +r0.t0 || Date.now(), total: +r0.total || 0 };
+        }
+      }
+      localStorage.setItem(DLKEY, JSON.stringify(out));
+    } catch (e) {}
+  }
+  function rehydrate() {
+    var raw = null;
+    try { raw = localStorage.getItem(DLKEY); } catch (e) { return; }
+    if (!raw) return;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o) return;
+    Object.keys(o).forEach(function (kk) {
+      var parts = kk.split('@');
+      var id = parts[0], v = +parts[1] || 0;
+      var rec0 = o[kk] || {};
+      if (!id || !v) return;
+      var rec = dl[kk] || (dl[kk] = { done: 0, total: +rec0.total || 0 });
+      rec.t0 = +rec0.t0 || Date.now();
+      rec.lastMove = Date.now();
+      /* لو الحاوية لسه بتقول إنها بتنزّل: نكمل مراقبة. لو خلصت: بنسأل الحالة
+         عادي. لو ما بقى فيه حاجة: بنعلن خطأ بسبب وزرار. */
+      var st = null;
+      try { st = status(id, v); } catch (e) { st = null; }
+      if (st && st.state === 'downloading') {
+        rec.phase = 'progress';
+        rec.message = 'بنكمّل متابعة التنزيل اللي كان شغال.';
+        startPoll(id, v);
+      } else if (st && st.state === 'present') {
+        rec.phase = 'done'; rec.message = '';
+      } else {
+        rec.phase = 'error';
+        rec.message = 'التنزيل اتقطع لما التطبيق اتقفل. اضغط «حاول تاني».';
+      }
+    });
+    notifyPack(Object.keys(o)[0] ? Object.keys(o)[0].split('@')[0] : '');
+  }
+
   function startPoll(id, v) {
     var k = key(id, v);
     if (pollers[k]) return;
+    saveDl();
     var started = Date.now();
     /* ساعة واحدة للحركة: هي جوه status() نفسها. المراقب ده بس بيسأل ويعيد
        الرسم — قبل كده كان فيه ساعة تانية هنا بتقارن أرقام status بأرقام
@@ -561,11 +638,11 @@
       var rec = dl[k] || (dl[k] = { done: 0, total: 0, t0: Date.now(), lastMove: Date.now() });
       if (st.state === 'present') {
         rec.phase = 'done'; rec.message = '';
-        stopPoll(id, v); notifyPack(id); return;
+        stopPoll(id, v); saveDl(); notifyPack(id); return;
       }
       if (st.state === 'error') {
         rec.phase = 'error'; rec.message = st.msg || st.message || 'التنزيل وقف. جرّب تاني.';
-        stopPoll(id, v); notifyPack(id); return;
+        stopPoll(id, v); saveDl(); notifyPack(id); return;
       }
       if (rec.phase !== 'progress' && +rec.done > 0) rec.phase = 'progress';
       notifyPack(id);
@@ -584,6 +661,7 @@
   function stopPoll(id, v) {
     var k = key(id, v);
     if (pollers[k]) { clearInterval(pollers[k]); delete pollers[k]; }
+    saveDl();
   }
 
   /* ---------------- التحقق بعد التنزيل ----------------
@@ -620,15 +698,36 @@
   function repairPack(id, v) {
     var k = key(id, v);
     var rec = dl[k] || (dl[k] = { done: 0, total: 0 });
+    var fail = function (msg) {
+      rec.phase = 'error';
+      rec.message = msg;
+      stopPoll(id, v);
+      notifyPack(id);
+      return false;
+    };
+    var b = bridge();
+    if (!b) return fail('التطبيق ما بيعرفش يصلّح النسخة دي. اقفله وافتحه تاني.');
     rec.phase = 'progress';
     rec.message = 'بنمسح النسخة القديمة وننزّلها من جديد.';
-    notifyPack(id, 'progress');
-    var b = bridge();
-    if (!b) return;
-    try { if (typeof b.remove === 'function') b.remove(id, v); } catch (e) {}
+    rec.t0 = Date.now();
+    rec.lastMove = Date.now();
+    notifyPack(id);
+    var rmOk = false;
+    try { rmOk = (typeof b.remove === 'function') ? (b.remove(id, v) !== false) : true; } catch (e) { rmOk = false; }
+    if (!rmOk) return fail('المسح ما نجحش. جرّب تاني بعد شوية.');
     setTimeout(function () {
-      try { if (typeof b.download === 'function') b.download(id, v); } catch (e) {}
+      var dlOk = false;
+      try { dlOk = (typeof b.download === 'function') ? (b.download(id, v) !== false) : false; } catch (e) { dlOk = false; }
+      if (!dlOk) { fail('التنزيل ما بدأش بعد المسح. جرّب تاني بعد شوية.'); return; }
+      /* من غير المراقب ده، الكارت بيقعد على «بنمسح وننزّل» للأبد: مفيش حاجة
+         تانية بتسأل عن المفتاح ده. */
+      rec.phase = 'start';
+      rec.t0 = Date.now();
+      rec.lastMove = Date.now();
+      startPoll(id, v);
+      notifyPack(id);
     }, 400);
+    return true;
   }
 
   /* ---------------- التقدم الجاي من الحاوية ---------------- */
@@ -776,6 +875,9 @@
       return true;
     }
   };
+
+  /* تنزيل كان شغال لما التطبيق اتقفل: بنكمّل متابعته أو بنقول إنه اتقطع. */
+  try { rehydrate(); } catch (e) {}
 
   /* أي حدث اتخزن قبل تحميل الملف ده (لو حد حطّ طابور) بيتفرّغ بالترتيب */
   try {
