@@ -425,7 +425,11 @@ window.AudioEngine = (function () {
     a.onplay = function () { st = "playing"; hooks.onState({}); };
     a.onpause = function () { if (st === "playing") { st = "paused"; hooks.onState({}); } };
     file.el = a;
-    if (file.clips && cfg.startIndex > 0) fileSeek(cfg.startIndex, cfg.startAt || 0);
+    /* الاستكمال داخل أول مقطع (startIndex = 0 وstartAt > 0) كان بيتجاهَل
+       لأن الشرط كان startIndex > 0 بس، فالتشغيل بيرجع للثانية صفر. */
+    if (file.clips && ((cfg.startIndex || 0) > 0 || (cfg.startAt || 0) > 0)) {
+      fileSeek(cfg.startIndex || 0, cfg.startAt || 0);
+    }
     hooks.onState({});
     return file.blocks.length;
   }
@@ -438,7 +442,17 @@ window.AudioEngine = (function () {
     if (file.clips) {
       file.el.src = (window.AUDIO_DATA && window.AUDIO_DATA[b.src]) || b.src;
       file.el.playbackRate = rate;
-      try { file.el.currentTime = at || 0; } catch (e) {}
+      var tgt = at || 0;
+      try { file.el.currentTime = tgt; } catch (e) {}
+      /* لو الـsrc لسه بيتحمّل، الإسناد بيتوه: بنعيده مرة واحدة بعد الميتاداتا */
+      if (tgt > 0) {
+        var el = file.el;
+        var once = function () {
+          el.removeEventListener('loadedmetadata', once);
+          if (Math.abs((el.currentTime || 0) - tgt) > 0.75) { try { el.currentTime = tgt; } catch (e) {} }
+        };
+        el.addEventListener('loadedmetadata', once);
+      }
       file.idx = Math.max(0, Math.min(i, file.blocks.length - 1));
       fileHighlight(file.idx);
       var prc = file.el.play();

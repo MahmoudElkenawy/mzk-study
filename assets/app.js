@@ -1695,7 +1695,7 @@
        والأحدث من فحص الحاوية نفسها (MZKUpdateUI). */
     var contentEl = document.getElementById("stContent");
     if (contentEl) {
-      var knownVer = 0, pubVer = 0;
+      var knownVer = 0, pubVer = 0, webVer = "";
       var paintContent = function () {
         var latest = pubVer;
         if (!latest) {
@@ -1705,14 +1705,16 @@
           } catch (e) {}
         }
         if (!knownVer) {
-          contentEl.textContent = latest
+          contentEl.textContent = (latest
             ? "نسخة المحتوى: آخر نسخة منشورة " + iso("v" + latest) + " — نسخة الويب بتتحدث مع الصفحة."
-            : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.";
+            : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.") +
+            (webVer ? " · نسخة الويب " + webVer : "");
           return;
         }
         contentEl.textContent = "نسخة المحتوى: " + iso("v" + knownVer) +
           (latest > knownVer ? " · فيه " + iso("v" + latest) + " متاح"
-            : (latest ? " · محدّثة" : ""));
+            : (latest ? " · محدّثة" : "")) +
+          (webVer ? " · نسخة الويب " + webVer : "");
       };
       /* آخر نسخة منشورة على السيرفر — مقارنة بس اللي شغال عندنا */
       try {
@@ -1735,6 +1737,18 @@
         } catch (e) { return Promise.resolve(0); }
       };
       localBundle().then(function (v) { knownVer = +v || 0; paintContent(); });
+      /* نسخة الويب: رقم بناء الغلاف اللي الصفحة شغّالة عليه دلوقتي،
+         عشان «التحديث وصل ولا لأ» يبقى ظاهر على الشاشة مش في الكلام. */
+      try {
+        fetch("assets/version.json", { cache: "no-store" })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.worker) return;
+            webVer = j.worker + (j.built ? " · " + String(j.built).slice(0, 10) : "");
+            paintContent();
+          })
+          .catch(function () {});
+      } catch (e) {}
       setTimeout(paintContent, 3500);
     }
     var updBtn = document.getElementById("stUpd");
@@ -1808,36 +1822,89 @@
     out.autoScroll = o.autoScroll !== false;
     var last = safeObj(o.last);
     if (last) out.last = { s: safeId(last.s), n: safeNum(last.n, 0, 999, 0), sec: safeId(last.sec) };
-    /* prog[subject][lecture] - مستويين، مش مستوى واحد */
-    var prog = safeObj(o.prog);
-    if (prog) {
-      Object.keys(prog).slice(0, 200).forEach(function (sid) {
-        var id = safeId(sid), subj = safeObj(prog[sid]);
-        if (!id || !subj) return;
-        var keep = {};
-        Object.keys(subj).slice(0, 300).forEach(function (lk) {
-          if (!/^\d{1,3}$/.test(lk)) return;
-          var src = safeObj(subj[lk]);
-          if (!src) return;
-            var p = { seen: {}, qa: {}, y: safeNum(src.y, 0, 200000, 0), apos: safeNum(src.apos, 0, 20000, 0),
-                      abid: safeId(src.abid), at: safeNum(src.at, 0, 4e12, 0) };
-            var seen = safeObj(src.seen);
-            if (seen) Object.keys(seen).slice(0, 500).forEach(function (k) { var kk = safeId(k); if (kk) p.seen[kk] = 1; });
-            var qa = safeObj(src.qa);
-            if (qa) Object.keys(qa).slice(0, 500).forEach(function (k) {
-              if (!/^\d{1,4}$/.test(k)) return;
-              var a = safeObj(qa[k]);
-              if (!a) return;
-              var v = a.v;
-              if (typeof v === "string") v = v.slice(0, 60);
-              else if (typeof v !== "number") v = null;
-              p.qa[k] = { v: v, ok: !!a.ok, revealed: !!a.revealed, at: safeNum(a.at, 0, 4e12, 0) };
-            });
-          keep[lk] = p;
+    /* التقدّم: prog[مادة][محاضرة] وvprog[مادة][نسخة][محاضرة] — مستويين وتلاتة.
+       أي حقل في DEF لازم يعدّي من هنا، وإلا الاستيراد بيسقطه بصمت. */
+    function cleanProg(src) {
+      var keep = {}, subj = safeObj(src);
+      if (!subj) return keep;
+      Object.keys(subj).slice(0, 300).forEach(function (lk) {
+        if (!/^\d{1,3}$/.test(lk)) return;
+        var q = safeObj(subj[lk]);
+        if (!q) return;
+        var p = { seen: {}, qa: {}, y: safeNum(q.y, 0, 200000, 0), apos: safeNum(q.apos, 0, 20000, 0),
+                  abid: safeId(q.abid), at: safeNum(q.at, 0, 4e12, 0) };
+        var seen = safeObj(q.seen);
+        if (seen) Object.keys(seen).slice(0, 500).forEach(function (k) { var kk = safeId(k); if (kk) p.seen[kk] = 1; });
+        var qa = safeObj(q.qa);
+        if (qa) Object.keys(qa).slice(0, 500).forEach(function (k) {
+          if (!/^\d{1,4}$/.test(k)) return;
+          var a = safeObj(qa[k]);
+          if (!a) return;
+          var v = a.v;
+          if (typeof v === "string") v = v.slice(0, 60);
+          else if (typeof v !== "number") v = null;
+          p.qa[k] = { v: v, ok: !!a.ok, revealed: !!a.revealed, at: safeNum(a.at, 0, 4e12, 0) };
         });
-        if (Object.keys(keep).length) out.prog[id] = keep;
+        keep[lk] = p;
       });
+      return keep;
     }
+    var prog = safeObj(o.prog);
+    if (prog) Object.keys(prog).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid);
+      if (!id) return;
+      var keep = cleanProg(prog[sid]);
+      if (Object.keys(keep).length) out.prog[id] = keep;
+    });
+    /* vprog[مادة][نسخة][محاضرة] — تقدم النسخ القديمة */
+    var vprog = safeObj(o.vprog);
+    if (vprog) Object.keys(vprog).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), byVer = safeObj(vprog[sid]);
+      if (!id || !byVer) return;
+      var keepV = {};
+      Object.keys(byVer).slice(0, 40).forEach(function (vk) {
+        if (!/^\d{1,6}$/.test(vk)) return;
+        var keep = cleanProg(byVer[vk]);
+        if (Object.keys(keep).length) keepV[vk] = keep;
+      });
+      if (Object.keys(keepV).length) out.vprog[id] = keepV;
+    });
+    /* ver / pv: مادة -> رقم نسخة */
+    var ver = safeObj(o.ver);
+    if (ver) Object.keys(ver).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), v = ver[sid];
+      if (id && typeof v === "number" && isFinite(v) && v > 0) out.ver[id] = v;
+    });
+    var pv = safeObj(o.pv);
+    if (pv) Object.keys(pv).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), v = pv[sid];
+      if (id && typeof v === "number" && isFinite(v) && v > 0) out.pv[id] = v;
+    });
+    /* vmeta[مادة][نسخة] = { opens, first, counts } */
+    var vmeta = safeObj(o.vmeta);
+    if (vmeta) Object.keys(vmeta).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), byVer = safeObj(vmeta[sid]);
+      if (!id || !byVer) return;
+      var keepM = {};
+      Object.keys(byVer).slice(0, 40).forEach(function (vk) {
+        if (!/^\d{1,6}$/.test(vk)) return;
+        var m = safeObj(byVer[vk]);
+        if (!m) return;
+        var r = { opens: safeNum(m.opens, 0, 1e6, 0) };
+        if (typeof m.first === "number" && isFinite(m.first)) r.first = safeNum(m.first, 0, 4e12, 0);
+        var c = safeObj(m.counts);
+        if (c) r.counts = { lectures: safeNum(c.lectures, 0, 1e4, 0), sections: safeNum(c.sections, 0, 1e5, 0),
+                            questions: safeNum(c.questions, 0, 1e5, 0) };
+        keepM[vk] = r;
+      });
+      if (Object.keys(keepM).length) out.vmeta[id] = keepM;
+    });
+    /* inst: مؤسسة -> فاتحة/مقفولة */
+    var inst = safeObj(o.inst);
+    if (inst) Object.keys(inst).slice(0, 200).forEach(function (k) {
+      var id = safeId(k);
+      if (id) out.inst[id] = !!inst[k];
+    });
     var tests = safeObj(o.tests);
     if (tests) Object.keys(tests).slice(0, 200).forEach(function (sid) {
       var id = safeId(sid), t = safeObj(tests[sid]);
@@ -1854,9 +1921,10 @@
       return { s: safeId(n.s), n: safeNum(n.n, 0, 999, 0), sec: safeId(n.sec),
                text: safeStr(n.text, 4000), title: safeStr(n.title, 200), sname: safeStr(n.sname, 120) };
     }).filter(function (n) { return n.text; });
+    /* quick: مفاتيحه s.id + ":" + L.n، فالنقطتين جزء من المفتاح مش زينة */
     var quick = safeObj(o.quick);
-    if (quick) Object.keys(quick).slice(0, 200).forEach(function (k) {
-      var id = safeId(k);
+    if (quick) Object.keys(quick).slice(0, 400).forEach(function (k) {
+      var id = /^[A-Za-z0-9_:-]{1,80}$/.test(k) ? k : "";
       if (id) out.quick[id] = quick[k] ? 1 : 0;
     });
     return out;
@@ -2352,7 +2420,8 @@
         mountQuiz(r.s, L);
         /* مكان الوقوف بيتقرا قبل track(): track بيكتب p.y فورًا بقيمة السكرول الحالية،
            فكان «كمّل من مكانك» بيرجّع لأول الصفحة بدل المكان المحفوظ. */
-        var savedY = pendingResume ? (pget(r.s.id, r.n).y || 0) : 0;
+        var pnow = pendingResume ? pget(r.s.id, r.n) : null;
+        var savedY = (pnow && typeof pnow.y === "number" && isFinite(pnow.y)) ? pnow.y : null;
         track(r.s, L);
         restore(r.s, L, r.sec, savedY);
       }
@@ -2392,8 +2461,9 @@
     }
     /* إعادة رسم نفس المحاضرة مش تنقّل: مكانه بيفضل زي ما هو.
        قبل كده كان أي رسم بيرجّعه لأول الصفحة (تحديث بيانات، باك، فهرس…). */
-    if (pendingResume && (savedY || p.y)) {
-      var y = savedY || p.y;
+    var ry = (savedY != null) ? savedY : p.y;
+    if (pendingResume && typeof ry === "number" && isFinite(ry)) {
+      var y = ry;
       setTimeout(function () { window.scrollTo(0, y); }, 80);
     } else if (nav) {
       window.scrollTo(0, 0);
