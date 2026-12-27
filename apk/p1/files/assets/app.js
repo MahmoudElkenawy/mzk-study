@@ -39,6 +39,9 @@
   mergeQuizEn();
   window.MZKMergeQuizEn = mergeQuizEn;
   var LS = "mzk.v2";
+  /* مسح كل التقدم: بنمنع أي كتابة بعد المسح، لأن beforeunload كان بيكتب الحالة
+     تاني في المفتاحين، والقارئ بيرجع للنسخة الاحتياطية لو الأساسي ناقص. */
+  var SUPPRESS = false;
   var view = document.getElementById("view");
   var sideEl = document.getElementById("side");
   var readbar = document.getElementById("readbar");
@@ -80,6 +83,7 @@
     saveT = setTimeout(write, 500);
   }
   function write() {
+    if (SUPPRESS) return;
     try {
       var raw = JSON.stringify(state);
       localStorage.setItem(LS, raw);
@@ -1609,7 +1613,7 @@
     if (state.bm.length) {
       h += '<h2 class="h2">العلامات <small>' + cnt(state.bm.length) + '</small></h2><div class="list">' +
         state.bm.map(function (b) {
-          return '<a class="item" href="#/s/' + b.s + '/l/' + b.n + '/' + (b.sec || "") + '">' +
+          return '<a class="item" href="#/s/' + esc(b.s) + '/l/' + esc(b.n) + '/' + esc(b.sec || "") + '">' +
             '<span class="k">' + arNum(b.n) + '</span><span class="t">' + esc(b.title || "") +
             '<small>' + esc(b.sname || "") + '</small></span></a>';
         }).join("") + "</div>";
@@ -1617,7 +1621,7 @@
     if (state.notes.length) {
       h += '<h2 class="h2">الملاحظات <small>' + cnt(state.notes.length) + '</small></h2><div class="list">' +
         state.notes.map(function (n) {
-          return '<a class="item" href="#/s/' + n.s + '/l/' + n.n + '/' + (n.sec || "") + '">' +
+          return '<a class="item" href="#/s/' + esc(n.s) + '/l/' + esc(n.n) + '/' + esc(n.sec || "") + '">' +
             '<span class="k">' + arNum(n.n) + '</span><span class="t">' + esc(n.text) +
             '<small>' + esc(n.sname || "") + ' · ' + esc(n.title || "") + '</small></span></a>';
         }).join("") + "</div>";
@@ -1691,7 +1695,7 @@
        والأحدث من فحص الحاوية نفسها (MZKUpdateUI). */
     var contentEl = document.getElementById("stContent");
     if (contentEl) {
-      var knownVer = 0, pubVer = 0;
+      var knownVer = 0, pubVer = 0, webVer = "";
       var paintContent = function () {
         var latest = pubVer;
         if (!latest) {
@@ -1701,14 +1705,16 @@
           } catch (e) {}
         }
         if (!knownVer) {
-          contentEl.textContent = latest
+          contentEl.textContent = (latest
             ? "نسخة المحتوى: آخر نسخة منشورة " + iso("v" + latest) + " — نسخة الويب بتتحدث مع الصفحة."
-            : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.";
+            : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.") +
+            (webVer ? " · نسخة الويب " + webVer : "");
           return;
         }
         contentEl.textContent = "نسخة المحتوى: " + iso("v" + knownVer) +
           (latest > knownVer ? " · فيه " + iso("v" + latest) + " متاح"
-            : (latest ? " · محدّثة" : ""));
+            : (latest ? " · محدّثة" : "")) +
+          (webVer ? " · نسخة الويب " + webVer : "");
       };
       /* آخر نسخة منشورة على السيرفر — مقارنة بس اللي شغال عندنا */
       try {
@@ -1731,6 +1737,18 @@
         } catch (e) { return Promise.resolve(0); }
       };
       localBundle().then(function (v) { knownVer = +v || 0; paintContent(); });
+      /* نسخة الويب: رقم بناء الغلاف اللي الصفحة شغّالة عليه دلوقتي،
+         عشان «التحديث وصل ولا لأ» يبقى ظاهر على الشاشة مش في الكلام. */
+      try {
+        fetch("assets/version.json", { cache: "no-store" })
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.worker) return;
+            webVer = j.worker + (j.built ? " · " + String(j.built).slice(0, 10) : "");
+            paintContent();
+          })
+          .catch(function () {});
+      } catch (e) {}
       setTimeout(paintContent, 3500);
     }
     var updBtn = document.getElementById("stUpd");
@@ -1761,7 +1779,13 @@
     document.getElementById("stImport").addEventListener("change", importProgress);
     document.getElementById("stReset").addEventListener("click", function () {
       if (!confirm("هتمسح كل التقدم والعلامات والملاحظات من الجهاز. متأكد؟")) return;
-      try { localStorage.removeItem(LS); } catch (e) {}
+      SUPPRESS = true;
+      clearTimeout(saveT);
+      try {
+        localStorage.removeItem(LS);
+        localStorage.removeItem(LSB);
+        localStorage.removeItem("mzk.probe");
+      } catch (e) {}
       location.reload();
     });
   }
@@ -1774,6 +1798,138 @@
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  /* ملف التقدم بييجي من برّه الجهاز، فمينفعش نثق في شكله.
+     بنبني حالة نضيفة من الحقول المعروفة بس: أي مفتاح غريب بيتشال، النصوص بتتقص،
+     والمعرّفات بتتحقق — عشان الملف ما يقدرش يحقن HTML أو يخرّب الحالة. */
+  function safeStr(v, max) { return typeof v === "string" ? v.slice(0, max || 200) : ""; }
+  function safeId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{0,48}$/.test(v) ? v : ""; }
+  function safeNum(v, lo, hi, dflt) {
+    return (typeof v === "number" && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : dflt;
+  }
+  function safeObj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : null; }
+
+  function sanitizeState(o) {
+    var out = JSON.parse(JSON.stringify(DEF));
+    o = safeObj(o);
+    if (!o) return out;
+    out.theme = o.theme === "light" ? "light" : "dark";
+    out.palette = safeId(o.palette) || DEF.palette;
+    out.fs = safeNum(o.fs, 12, 26, DEF.fs);
+    out.rate = safeNum(o.rate, 0.5, 2, DEF.rate);
+    out.zoom = safeNum(o.zoom, 0.8, 1.6, 1);
+    out.voice = safeStr(o.voice, 200);
+    out.mode = o.mode === "summary" ? "summary" : "full";
+    out.autoScroll = o.autoScroll !== false;
+    var last = safeObj(o.last);
+    if (last) out.last = { s: safeId(last.s), n: safeNum(last.n, 0, 999, 0), sec: safeId(last.sec) };
+    /* التقدّم: prog[مادة][محاضرة] وvprog[مادة][نسخة][محاضرة] — مستويين وتلاتة.
+       أي حقل في DEF لازم يعدّي من هنا، وإلا الاستيراد بيسقطه بصمت. */
+    function cleanProg(src) {
+      var keep = {}, subj = safeObj(src);
+      if (!subj) return keep;
+      Object.keys(subj).slice(0, 300).forEach(function (lk) {
+        if (!/^\d{1,3}$/.test(lk)) return;
+        var q = safeObj(subj[lk]);
+        if (!q) return;
+        var p = { seen: {}, qa: {}, y: safeNum(q.y, 0, 200000, 0), apos: safeNum(q.apos, 0, 20000, 0),
+                  abid: safeId(q.abid), at: safeNum(q.at, 0, 4e12, 0) };
+        var seen = safeObj(q.seen);
+        if (seen) Object.keys(seen).slice(0, 500).forEach(function (k) { var kk = safeId(k); if (kk) p.seen[kk] = 1; });
+        var qa = safeObj(q.qa);
+        if (qa) Object.keys(qa).slice(0, 500).forEach(function (k) {
+          if (!/^\d{1,4}$/.test(k)) return;
+          var a = safeObj(qa[k]);
+          if (!a) return;
+          var v = a.v;
+          if (typeof v === "string") v = v.slice(0, 60);
+          else if (typeof v !== "number") v = null;
+          p.qa[k] = { v: v, ok: !!a.ok, revealed: !!a.revealed, at: safeNum(a.at, 0, 4e12, 0) };
+        });
+        keep[lk] = p;
+      });
+      return keep;
+    }
+    var prog = safeObj(o.prog);
+    if (prog) Object.keys(prog).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid);
+      if (!id) return;
+      var keep = cleanProg(prog[sid]);
+      if (Object.keys(keep).length) out.prog[id] = keep;
+    });
+    /* vprog[مادة][نسخة][محاضرة] — تقدم النسخ القديمة */
+    var vprog = safeObj(o.vprog);
+    if (vprog) Object.keys(vprog).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), byVer = safeObj(vprog[sid]);
+      if (!id || !byVer) return;
+      var keepV = {};
+      Object.keys(byVer).slice(0, 40).forEach(function (vk) {
+        if (!/^\d{1,6}$/.test(vk)) return;
+        var keep = cleanProg(byVer[vk]);
+        if (Object.keys(keep).length) keepV[vk] = keep;
+      });
+      if (Object.keys(keepV).length) out.vprog[id] = keepV;
+    });
+    /* ver / pv: مادة -> رقم نسخة */
+    var ver = safeObj(o.ver);
+    if (ver) Object.keys(ver).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), v = ver[sid];
+      if (id && typeof v === "number" && isFinite(v) && v > 0) out.ver[id] = v;
+    });
+    var pv = safeObj(o.pv);
+    if (pv) Object.keys(pv).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), v = pv[sid];
+      if (id && typeof v === "number" && isFinite(v) && v > 0) out.pv[id] = v;
+    });
+    /* vmeta[مادة][نسخة] = { opens, first, counts } */
+    var vmeta = safeObj(o.vmeta);
+    if (vmeta) Object.keys(vmeta).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), byVer = safeObj(vmeta[sid]);
+      if (!id || !byVer) return;
+      var keepM = {};
+      Object.keys(byVer).slice(0, 40).forEach(function (vk) {
+        if (!/^\d{1,6}$/.test(vk)) return;
+        var m = safeObj(byVer[vk]);
+        if (!m) return;
+        var r = { opens: safeNum(m.opens, 0, 1e6, 0) };
+        if (typeof m.first === "number" && isFinite(m.first)) r.first = safeNum(m.first, 0, 4e12, 0);
+        var c = safeObj(m.counts);
+        if (c) r.counts = { lectures: safeNum(c.lectures, 0, 1e4, 0), sections: safeNum(c.sections, 0, 1e5, 0),
+                            questions: safeNum(c.questions, 0, 1e5, 0) };
+        keepM[vk] = r;
+      });
+      if (Object.keys(keepM).length) out.vmeta[id] = keepM;
+    });
+    /* inst: مؤسسة -> فاتحة/مقفولة */
+    var inst = safeObj(o.inst);
+    if (inst) Object.keys(inst).slice(0, 200).forEach(function (k) {
+      var id = safeId(k);
+      if (id) out.inst[id] = !!inst[k];
+    });
+    var tests = safeObj(o.tests);
+    if (tests) Object.keys(tests).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), t = safeObj(tests[sid]);
+      if (!id || !t) return;
+      out.tests[id] = { best: safeNum(t.best, 0, 100, null), at: safeNum(t.at, 0, 4e12, 0) };
+    });
+    if (Array.isArray(o.bm)) out.bm = o.bm.slice(0, 500).map(function (b) {
+      b = safeObj(b) || {};
+      return { s: safeId(b.s), n: safeNum(b.n, 0, 999, 0), sec: safeId(b.sec),
+               title: safeStr(b.title, 200), sname: safeStr(b.sname, 120) };
+    }).filter(function (b) { return b.s && b.n; });
+    if (Array.isArray(o.notes)) out.notes = o.notes.slice(0, 500).map(function (n) {
+      n = safeObj(n) || {};
+      return { s: safeId(n.s), n: safeNum(n.n, 0, 999, 0), sec: safeId(n.sec),
+               text: safeStr(n.text, 4000), title: safeStr(n.title, 200), sname: safeStr(n.sname, 120) };
+    }).filter(function (n) { return n.text; });
+    /* quick: مفاتيحه s.id + ":" + L.n، فالنقطتين جزء من المفتاح مش زينة */
+    var quick = safeObj(o.quick);
+    if (quick) Object.keys(quick).slice(0, 400).forEach(function (k) {
+      var id = /^[A-Za-z0-9_:-]{1,80}$/.test(k) ? k : "";
+      if (id) out.quick[id] = quick[k] ? 1 : 0;
+    });
+    return out;
+  }
+
   function importProgress(e) {
     var f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -1781,10 +1937,16 @@
     r.onload = function () {
       try {
         var o = JSON.parse(r.result);
-        for (var k in DEF) if (k in o) state[k] = o[k];
+        if (!o || typeof o !== "object" || Array.isArray(o)) { alert("الملف مش ملف تقدم صالح."); return; }
+        var clean = sanitizeState(o);
+        if (!Object.keys(clean.prog).length && !clean.bm.length && !clean.notes.length && !Object.keys(clean.tests).length) {
+          alert("الملف مش ملف تقدم صالح.");
+          return;
+        }
+        state = clean;
         save(true);
         alert("تم استيراد التقدم.");
-        render();
+        location.reload();
       } catch (err) { alert("الملف مش صالح."); }
     };
     r.readAsText(f);
@@ -2256,8 +2418,12 @@
         fillVoiceSelect();
         wireChapterTools(r.s, L);
         mountQuiz(r.s, L);
+        /* مكان الوقوف بيتقرا قبل track(): track بيكتب p.y فورًا بقيمة السكرول الحالية،
+           فكان «كمّل من مكانك» بيرجّع لأول الصفحة بدل المكان المحفوظ. */
+        var pnow = pendingResume ? pget(r.s.id, r.n) : null;
+        var savedY = (pnow && typeof pnow.y === "number" && isFinite(pnow.y)) ? pnow.y : null;
         track(r.s, L);
-        restore(r.s, L, r.sec);
+        restore(r.s, L, r.sec, savedY);
       }
     } else if (r.v === "subject") {
       wireResistor();
@@ -2278,7 +2444,7 @@
     updatePlayer();
   }
 
-  function restore(s, L, secId) {
+  function restore(s, L, secId, savedY) {
     var p = pget(s.id, L.n);
     var nav = renderIsNavigation && !restoringScroll;
     if (secId && secId !== "quiz") {
@@ -2295,8 +2461,9 @@
     }
     /* إعادة رسم نفس المحاضرة مش تنقّل: مكانه بيفضل زي ما هو.
        قبل كده كان أي رسم بيرجّعه لأول الصفحة (تحديث بيانات، باك، فهرس…). */
-    if (pendingResume && p.y) {
-      var y = p.y;
+    var ry = (savedY != null) ? savedY : p.y;
+    if (pendingResume && typeof ry === "number" && isFinite(ry)) {
+      var y = ry;
       setTimeout(function () { window.scrollTo(0, y); }, 80);
     } else if (nav) {
       window.scrollTo(0, 0);
@@ -2730,7 +2897,7 @@
     /* فهرس النسخ بيوصل بعد الرسم (من الحاوية أو من الموقع): نعيد الرسم لما يوصل */
     window.addEventListener("mzk-catalog", function () { dvCache = null; render(); });
     window.addEventListener("mzk-pack", function () { dvCache = null; });
-    window.addEventListener("beforeunload", function () { save(true); });
+    window.addEventListener("beforeunload", function () { if (!SUPPRESS) save(true); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && window.AudioEngine.state() === "playing") window.AudioEngine.pause();
     });

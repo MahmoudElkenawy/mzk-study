@@ -1,16 +1,16 @@
 {
  "format": 1,
- "version": 37,
+ "version": 38,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 143337,
-   "sha256": "fa4a8fdeb95c7e92cc35fe8f26ea6699e086ed6d876806a19197b26c6ebf5433"
+   "bytes": 152067,
+   "sha256": "0fa71812ae5db4f2fa6685ee72c65f1c1e3cabff101bf49e9329379e1f1d2a85"
   },
   {
    "path": "assets/audio-engine.js",
-   "bytes": 18926,
-   "sha256": "94d20d1dbe4be067a450deb9e164a73f017c50409f0fa78576302d31299d1bde"
+   "bytes": 20118,
+   "sha256": "9a31590fde94b90fa74982f216b4292a40ecc31c4bb4ebfe701f9681264e3158"
   },
   {
    "path": "assets/content.css",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 22332,
-   "sha256": "6fd43547bbd76395854ecaabc62fd1c00abdf2947cae7c910e57461f8851f5d1"
+   "bytes": 22979,
+   "sha256": "9703d56549eec8e2364c0256eb8d512e655aafe8c23504a755de1bfa2444a6a6"
   },
   {
    "path": "assets/packs.js",
@@ -39,8 +39,8 @@
   },
   {
    "path": "assets/quiz-engine.js",
-   "bytes": 12861,
-   "sha256": "9eef2378b584045e0ba425d856beebe68e738bb339d5b5afaf46b363d1aa3081"
+   "bytes": 14269,
+   "sha256": "e4b2693833ffbf99e69f786df1e287d4f9455ef62d4cb22c53b5270339993478"
   },
   {
    "path": "assets/shell.css",
@@ -63,6 +63,11 @@
    "sha256": "b2ebb98cde23219c7d2bdcd3b77194682ca9bde94af3803d7493826beaac1dda"
   },
   {
+   "path": "assets/version.json",
+   "bytes": 103,
+   "sha256": "29321cb3aca4cdfc1780d201c65990c335043b5ecaef8b5f920a0c3ac8a0f0eb"
+  },
+  {
    "path": "icons/icon-192.png",
    "bytes": 12021,
    "sha256": "3616f458da331e977b91dad9ce52964b6a0063280a1cb927020fef0b46e1a9a0"
@@ -80,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "574980373c16209cab264c84d77448ab31a9d2599f255397711cfd74631b9a8a"
+   "sha256": "793a854843db4a24735f8f0555bdcceec286b9ff85bc11dc4d6c173dbc0ac39b"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,6 +100,20 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 38,
+   "versionName": "bundle-38",
+   "date": "2026-12-27",
+   "title": "الحفظ والاستكمال والصوت",
+   "items": [
+    "«مسح كل التقدم» بقى بيمسح فعلًا، ومش بيرجع بعد الريفريش.",
+    "استيراد ملف التقدم بقى بيحافظ على نسخ المحتوى وفتح المؤسسات وعلامات «اختبر حفظي».",
+    "الاستكمال بيرجّعك لنفس مكان الوقوف في المحاضرة، ولو كنت في أول الصفحة بيفضل في أولها.",
+    "الصوت بيكمّل من الثانية اللي وقفت عندها وبيتحفظ للاستماع من غير نت.",
+    "نتيجة الامتحان بقت تتحسب صح بدل ما تطلع صفر.",
+    "الصفحة والفهرس بيتحدّثوا من النت أول ما تفتح، والإعدادات بتقولك نسخة الويب."
+   ]
+  },
   {
    "versionCode": 37,
    "versionName": "bundle-37",
