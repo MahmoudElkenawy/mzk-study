@@ -1823,8 +1823,10 @@
           } catch (e) {}
         }
         if (!knownVer) {
+          /* ٠ معناها «ما اترّكبش محتوى»، مش نسخة رقم صفر */
           contentEl.textContent = (latest
-            ? "نسخة المحتوى: آخر نسخة منشورة " + iso("v" + latest) + " — نسخة الويب بتتحدث مع الصفحة."
+            ? "نسخة المحتوى: لسه ما اترّكبش أي محتوى. آخر نسخة منشورة " + iso("v" + latest) +
+              " — هتنزل لوحدها، أو اضغط «تحقق من التحديثات»."
             : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.") +
             (webVer ? " · نسخة الويب " + webVer : "");
           return;
@@ -1901,6 +1903,12 @@
         if (ph === "need_permission") return s2.msg || "محتاج إذن التثبيت من إعدادات الجهاز.";
         return null;
       };
+      /* فحص الملفات (MzkBundle) له حالة تانية غير حالة نسخة الغلاف: بنقراها
+         كمان، عشان «تحقق» ما يفضلش ساكت لما التحديث يكون تحديث محتوى. */
+      var readOta = function () {
+        try { return (typeof window.MZK_OTA_STATE === "function") ? window.MZK_OTA_STATE() : null; }
+        catch (e) { return null; }
+      };
       var ph0 = String((readSt() || {}).phase || "").toLowerCase();
       var done = false, t0 = Date.now();
       var watch = null;
@@ -1916,9 +1924,17 @@
         var ph = String((s2 && s2.phase) || "").toLowerCase();
         var quiet = (!ph) || (ph === ph0 && (ph === "idle" || ph === "none"));
         if (!quiet) { var t = report(s2); if (t) { finish(t); return; } }
+        var o2 = readOta();
+        if (o2 && o2.newer) {
+          finish("فيه محتوى جديد: النسخة " + iso("v" + o2.newer.version) +
+            " (اللي عندك " + iso("v" + (o2.newer.current || 0)) + "). نزّله من خانة التحديث فوق.");
+          return;
+        }
         if (Date.now() - t0 > 8000) finish("مفيش رد من خدمة التحديث. جرّب تاني بعد شوية.");
       }, 400);
       try {
+        /* «تحقق» بيسأل الاتنين: نسخة الغلاف والملفات */
+        try { if (typeof window.MZK_OTA_CHECK === "function") window.MZK_OTA_CHECK(); } catch (e) {}
         var r = api.check();
         if (r && typeof r.then === "function") {
           r.then(function (res) {
