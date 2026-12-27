@@ -72,7 +72,23 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === k) return k;
     return list[0].id;
   }
-  function bridge() { return window.MzkPacks || null; }
+  /* الحاوية الحقيقية مبتعرّفش MzkPacks خالص: سطحها اسمه MzkContent، وفيه
+     downloadVersion/removeVersion بدل download/remove. قبل كده bridge() كانت
+     بترجّع null، فزرار التنزيل ما كانش بيترسم أصلًا ومافيش أي رسالة.
+     MzkPacks بتفضل الأول: لو حاوية جديدة ظهرت بالاسم ده، هي اللي تكسب. */
+  function contentBridge() {
+    var c = window.MzkContent;
+    if (!c || typeof c !== 'object') return null;
+    return {
+      __adapter: 'MzkContent',
+      versions: function (id) { return c.versions(id); },
+      status: function (id, v) { return c.status(id, v); },
+      manifest: function (id, v) { return c.manifest(id, v); },
+      download: function (id, v) { return c.downloadVersion(id, v); },
+      remove: function (id, v) { return c.removeVersion(id, v); }
+    };
+  }
+  function bridge() { return window.MzkPacks || contentBridge(); }
   function key(id, v) { return id + '@' + v; }
   function latestOf(id) {
     var p = info(id);
@@ -234,7 +250,16 @@
   /* ---------------- التنزيل ---------------- */
   function download(id, v) {
     var b = bridge();
-    if (!b || typeof b.download !== 'function') return false;
+    if (!b || typeof b.download !== 'function') {
+      /* مفيش حاوية نفهمها: بنقول للمستخدم بالعربي بدل false ساكتة */
+      var k0 = key(id, +v || latestOf(id));
+      dl[k0] = { phase: 'error', done: 0, total: 0,
+        message: (window.MzkContent || window.MzkPacks)
+          ? 'الحاوية دي مش بتفهم طلب التنزيل. حدّث التطبيق وجرّب تاني.'
+          : 'التنزيل بيشتغل جوه تطبيق الأندرويد. إنت دلوقتي على نسخة الويب.' };
+      notifyPack(id);
+      return false;
+    }
     var latest = latestOf(id);
     v = +v || latest;
     var ok = false;
@@ -428,6 +453,24 @@
   /* نفس تحصين شاشة التحديث: الحدث ممكن يوصل قبل ما الملف ده يتحمّل، ومايرميش في وش native */
   window.MzkPackProgress = function (payload) {
     try { progress(payload); } catch (e) {}
+  };
+
+  /* الحاوية بتنادي window.MzkContentEvent(json) بنوع الحدث في type،
+     والصفحة بتفهم phase. الجسر ده بيترجم بينهم وبيوصل نفس الحقول. */
+  window.MzkContentEvent = function (payload) {
+    var d = payload;
+    try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
+    if (!d || typeof d !== 'object') return;
+    var map = { start: 'start', progress: 'progress', done: 'done',
+                cancelled: 'error', error: 'error', state: 'progress' };
+    var phase = map[String(d.type || '').toLowerCase()];
+    if (!phase) return;
+    window.MzkPackProgress({
+      phase: phase,
+      id: d.id, version: d.version,
+      done: d.done, total: d.total, pct: d.pct,
+      message: d.message || d.msg || ''
+    });
   };
 
   window.PACKS = {
