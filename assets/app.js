@@ -173,13 +173,25 @@
   /* كاش حالة النسخ في الرسمة الواحدة: dv وsubjectState وinstalledVer بيسألوا
      الحاوية عن نفس (المادة، النسخة) — نسأل مرة واحدة ونشارك الإجابة. */
   var stCache = null;
+  /* كل شاشة بتسأل عن حالة باك بتسجّله هنا وهي بتبني نفسها، وطبقة الباكات
+     بتسأل MZKPackView. القاعدة واحدة: أي شاشة بتعرض الباك ده بترسم على أحداثه.
+     قبل كده كانت القاعدة قائمة مسارات (subject/versions/chapter) مكتوبة في
+     مكان تاني، فأول ما زادت شاشة (الرئيسية) أحداثها بقت بتترمي. */
+  var shownPacks = {};
+  function pstat(id, v) {
+    if (!id) return null;
+    shownPacks[id] = 1;
+    if (!window.PACKS) return null;
+    var st = null;
+    try { st = window.PACKS.status(id, +v); } catch (e) { st = null; }
+    return st;
+  }
   function pkStatus(id, v) {
     if (!window.PACKS) return null;
     if (!stCache) stCache = {};
     var k = id + "@" + (+v);
     if (Object.prototype.hasOwnProperty.call(stCache, k)) return stCache[k];
-    var st = null;
-    try { st = window.PACKS.status(id, +v); } catch (e) { st = null; }
+    var st = pstat(id, v);
     stCache[k] = st;
     return st;
   }
@@ -618,6 +630,46 @@
   }
 
   /* كارت المادة في الرئيسية */
+  /* جملة جوه المادة: فيه نسخة أحدث، وهنا مكان تنزيلها */
+  function updNote(s) {
+    try {
+      var latest = window.PACKS && window.PACKS.latest ? +window.PACKS.latest(s.id) : 0;
+      var have = deviceVer(s.id);
+      if (!latest || !have || latest <= have) return '';
+      return '<div class="vnote"><span>فيه نسخة جديدة من المادة (' + arNum(latest) +
+        ') واللي على جهازك ' + arNum(have) + '. <a href="#/s/' + s.id + '/versions">نزّلها من النسخ</a>.</span></div>';
+    } catch (e) { return ''; }
+  }
+
+  /* علامة «تحديث» جنب اسم المادة على الكارت: الفهرس فيه نسخة أحدث من اللي
+     على الجهاز. لو النسخة مش معروفة (0) مفيش علامة، مش تخمين. */
+  /* أعلى نسخة موجودة على الجهاز فعلًا: بنسأل status لكل نسخة في الفهرس،
+     مش بنفترض إن اللي على الجهاز هي اللي في التخزين المحلي. */
+  function deviceVer(id) {
+    var best = 0;
+    try { best = +window.PACKS.loadedVersion(id) || 0; } catch (e) { best = 0; }
+    if (best) return best;
+    var cat = [];
+    try { cat = (window.PACKS && window.PACKS.versions) ? window.PACKS.versions(id) : []; } catch (e) { cat = []; }
+    for (var i = 0; i < cat.length; i++) {
+      var v = +cat[i].version || 0;
+      if (!v) continue;
+      var st = pstat(id, v);
+      if (st && (st.state === 'present' || st.state === 'preparing')) { if (v > best) best = v; }
+    }
+    if (!best) best = +activeVer(id) || 0;
+    return best;
+  }
+
+  function updMark(s) {
+    try {
+      var latest = window.PACKS && window.PACKS.latest ? +window.PACKS.latest(s.id) : 0;
+      if (!latest) return false;
+      var have = deviceVer(s.id);
+      return have > 0 && latest > have;
+    } catch (e) { return false; }
+  }
+
   function subjCard(s) {
       var stt = subjectState(s);
       var best = bestOf(s.id);
@@ -648,7 +700,7 @@
       }
       return '<a class="subcard" href="#/s/' + s.id + '">' +
         '<div class="ico">' + glyph(s.id) + '</div>' +
-        '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
+        '<h3>' + esc(s.name) + (updMark(s) ? ' <span class="tag">تحديث</span>' : '') + ' <em>' + esc(s.en) + '</em></h3>' +
         '<div class="meta"><span class="pill ' + pillCls + '">' + pill + '</span>' + meta + '</div>' +
         ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
   }
@@ -713,9 +765,14 @@
       '<div class="row">' +
       (last ? '<a class="btn primary" href="#/s/' + last.s.id + '/l/' + last.L.n + '" data-resume="1">' + ico("play") +
         '<span>كمّل من حيث وقفت<small>' + esc(last.s.short || last.s.name) + ' · محاضرة ' + arNum(last.L.n) + '</small></span></a>' : '') +
-      '<a class="btn' + (last ? ' ghost' : ' primary') + '" href="#/s/electronics"' +
-        (function () { try { var st = window.PACKS && window.PACKS.status('electronics', 5); return (st && st.canDownload) ? ' data-pdl="electronics"' : ''; } catch (e) { return ''; } })() + '>' +
-        (function () { try { var st = window.PACKS && window.PACKS.status('electronics', 5); return (st && st.canDownload) ? 'نزّل الإلكترونيات' : 'افتح الإلكترونيات'; } catch (e) { return 'افتح الإلكترونيات'; } })() + '</a>' +
+      (function () {
+        var st = pstat('electronics', 5), can = !!(st && st.canDownload);
+        var going = !!(st && st.state === 'downloading');
+        /* الزرار اللي بيقول «نزّل» والتنزيل شغّال بيخلّي الواجهة كلها مش مصدّقة */
+        return '<a class="btn' + (last ? ' ghost' : ' primary') + '" href="#/s/electronics"' +
+          (can && !going ? ' data-pdl="electronics"' : '') + '>' +
+          (going ? 'بتنزّل الإلكترونيات…' : (can ? 'نزّل الإلكترونيات' : 'افتح الإلكترونيات')) + '</a>';
+      })() +
       '<a class="btn ghost" href="#/exam">' + ico("quiz") + ' امتحن نفسك</a>' +
       '</div><div class="stats">' +
       '<span class="stat"><b>' + cnt(nLec) + '</b> محاضرة جاهزة</span>' +
@@ -740,16 +797,45 @@
       h += '</section>';
     });
     h += '<p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
-    return h + packDoor();
+    return h;
   }
 
   /* ---------------- versions: الشاشة ---------------- */
   var vBusy = {};   /* id@v -> {phase:"opening"} أو {err:"..."} */
+  /* أي فشل في الفتح لازم يتحوّل لرسالة بتظهر. رسالة فاضية = زرار ميّت. */
+  /* القاعدة، في مكان واحد: كل مرحلة غير متزامنة ليها مهلة، وسبب ظاهر،
+     ومخرج. اللي بيدخل «بنجهّز…» لازم يقدر يخرج منها لو النتيجة ما وصلتش. */
+  var busyTimers = {};
+  function busyEnd(k) {
+    if (busyTimers[k]) { clearTimeout(busyTimers[k]); delete busyTimers[k]; }
+  }
+  function busyStart(k, ms) {
+    busyEnd(k);
+    vBusy[k] = { phase: "opening" };
+    busyTimers[k] = setTimeout(function () {
+      delete busyTimers[k];
+      var b = vBusy[k];
+      if (!b || b.phase !== "opening") return;
+      vBusy[k] = { err: "الفتح أخد وقت طويل من غير ما يخلص. جرّب تاني." };
+      dvCache = null;
+      render();
+    }, ms || 30000);
+  }
+  function msgOf(err) {
+    var m = err && err.message ? String(err.message) : "";
+    if (!m || m === "download") return "التنزيل ما خلصش. جرّب تاني بعد شوية.";
+    if (m === "timeout") return "التنزيل أخد وقت طويل من غير ما يتحرك. جرّب تاني.";
+    if (m === "unavailable") return "النسخة دي مش على الجهاز ومش متاحة على السيرفر.";
+    return m;   /* رسائل packs.js عربية وجاهزة */
+  }
 
   function verStatus(s, v) {
-    var st = window.PACKS ? window.PACKS.status(s.id, v) : null;
+    var st = pstat(s.id, v);
     var b = vBusy[s.id + "@" + v];
     if (b && b.err) return { state: "error", msg: b.err, bytes: (st && st.bytes) || 0 };
+    /* التنزيل الحقيقي أهم من «بنجهّز»: vBusy بيفضل opening طول ما open()
+       معلّقة، وكان بيغطّي على حالة التنزيل فالصف يقول «بنجهّزها…» وما يتحركش. */
+    if (st && st.state === "downloading") return st;
     if (b && b.phase === "opening") return { state: "preparing", bytes: (st && st.bytes) || 0 };
     return st || { state: "absent", bytes: 0, canDownload: false };
   }
@@ -771,8 +857,10 @@
     var h = '<div class="vrow' + (isShow ? ' on' : '') + '" data-v="' + v + '">';
     h += '<div class="vhead"><b>نسخة ' + arNum(v) + '</b>' +
       (isLatest ? '<span class="vtag latest">latest</span>' : '') +
-      (isShow ? '<span class="vtag act">بتذاكر منها دلوقتي</span>'
-              : (chosen ? '<span class="vtag wait">مختارة · مش على الجهاز</span>' : '')) +
+      /* نسخة لسه بتنزّل مش «بتذاكر منها دلوقتي» */
+      (st.state === "downloading" ? '<span class="vtag wait">بتنزّل</span>'
+        : (isShow ? '<span class="vtag act">بتذاكر منها دلوقتي</span>'
+              : (chosen ? '<span class="vtag wait">مختارة · مش على الجهاز</span>' : ''))) +
       (st.state === "present" ? '<span class="vtag have">على الجهاز</span>' : '') +
       '</div>';
     if (bits.length) h += '<div class="vline">' + bits.join(" · ") + '</div>';
@@ -793,6 +881,7 @@
       h += '<div class="vprog"><div class="bar"><i style="width:' + (p2 >= 0 ? p2 : 8) + '%"></i></div><span>' +
         (p2 >= 0 ? arNum(p2) + "٪" : "بنستنى…") + '</span></div>';
       h += '<div class="vline">بتنزّل دلوقتي — سيب الصفحة مفتوحة.</div>';
+      if (st.warn) h += '<div class="vline bad">' + esc(st.warn) + '</div>';
     } else if (st.state === "preparing") {
       h += '<div class="vline">بنجهّزها…</div>';
     } else if (st.state === "error") {
@@ -848,20 +937,20 @@
   function openVersion(s, v, btn) {
     var k = s.id + "@" + v;
     var prev = state.ver[s.id];
-    vBusy[k] = { phase: "opening" };
+    busyStart(k);
     if (btn) { btn.disabled = true; btn.textContent = "بنجهّز…"; }
     setActiveVer(s.id, v);
     dvCache = null;
     var p = window.PACKS ? window.PACKS.open(s.id, v) : Promise.reject(new Error("no packs"));
     p.then(function () {
+      busyEnd(k);
       vBusy[k] = null;
       /* التنقل نفسه بيرسم؛ بنرسم بإيدينا بس لو إحنا واقفين على نفس المسار */
       if (location.hash !== "#/s/" + s.id) location.hash = "#/s/" + s.id;
       else render();
     }).catch(function (err) {
-      vBusy[k] = { err: (err && err.message === "download")
-        ? "التنزيل ما خلصش. جرّب تاني."
-        : "النسخة دي ما فتحتش. جرّب تاني." };
+      busyEnd(k);
+      vBusy[k] = { err: msgOf(err) };
       /* الاختيار يرجع زي ما كان لو الفتح فشل */
       if (prev == null) delete state.ver[s.id]; else state.ver[s.id] = prev;
       save(true);
@@ -906,7 +995,8 @@
       : failed ? "النسخة دي ما فتحتش"
       : (old ? "نسخة " + arNum(v) + " محتاجة تنزيل" : "المادة دي محتاجة تنزيل");
     var body;
-    if (going) body = "سيب الصفحة مفتوحة لحد ما التنزيل يخلص، وبعدها المادة بتفتح زي أي مادة تانية.";
+    if (going) body = "سيب الصفحة مفتوحة لحد ما التنزيل يخلص، وبعدها المادة بتفتح زي أي مادة تانية." +
+      (pk.warn ? " " + esc(pk.warn) : "");
     else if (preparing) body = "الملفات موجودة على الجهاز، بنفتحها دلوقتي. لو الشاشة ما اتغيرتش بعد لحظتين، ارجع للرئيسية وافتح المادة تاني.";
     else if (failed) body = pk.msg || "حصلت مشكلة وإحنا بنفتح النسخة دي.";
     else body = "محتوى " + (old ? "النسخة دي من المادة" : "المادة") + " مش على الجهاز لسه" +
@@ -941,37 +1031,10 @@
     return h;
   }
 
-  function wirePack(s) {
-    var b = document.getElementById("pkGo");
-    if (!b) return;
-    b.addEventListener("click", function () {
-      var msg = document.getElementById("pkMsg");
-      var v = activeVer(s.id);
-      var k = s.id + "@" + v;
-      b.disabled = true;
-      b.textContent = "بيبدأ التنزيل…";
-      if (msg) msg.textContent = "";
-      vBusy[k] = { phase: "opening" };
-      var p = window.PACKS ? window.PACKS.open(s.id, v) : Promise.reject(new Error("no packs"));
-      p.then(function () {
-        vBusy[k] = null;
-        render();
-      }).catch(function (err) {
-        vBusy[k] = { err: (err && err.message === "download")
-          ? "التنزيل ما خلصش. جرّب تاني بعد شوية."
-          : "النسخة دي ما فتحتش. جرّب تاني." };
-        render();
-      });
-      setTimeout(function () {
-        if (!document.body.contains(b)) return;
-        var st = window.PACKS ? window.PACKS.status(s.id, v) : null;
-        if (st && (st.state === "downloading" || st.state === "present")) return;
-        b.disabled = false;
-        b.textContent = "إعادة المحاولة";
-        if (msg) msg.textContent = "مفيش رد من خدمة التنزيل. جرّب تاني بعد شوية.";
-      }, 8000);
-    });
-  }
+  /* التنزيل كله بيتعالج من مستمع واحد على المستند (شوف addEventListener تحت).
+     الربط المباشر هنا كان بيضاعف الطلب، وكان بيعلّق مؤقّت «مفيش رد» على زرار
+     بيتشال مع أول إعادة رسم، فالمؤقّت ما كانش بيوصل أبدًا. */
+  function wirePack(s) {}
 
   /* ---------------- subject ---------------- */
   function vSubject(s) {
@@ -979,7 +1042,15 @@
     var av = activeVer(s.id);
     var show = dv(s.id);
     var nVers = (window.PACKS && typeof window.PACKS.versions === "function") ? window.PACKS.versions(s.id).length : 1;
-    var pk = window.PACKS ? window.PACKS.status(s.id, show) : null;
+    var pk = pstat(s.id, show);
+    /* الفشل بيتعرض قبل أي حالة تانية: قبل كده الشرط ده كان جوه فرع
+       present/preparing بس، فلما open() ترفض والنسخة مش موجودة الكارت
+       كان بيرجع زي ما هو بالظبط — الضغطة الصامتة. */
+    var busy0 = vBusy[s.id + "@" + show];
+    if (busy0 && busy0.err) {
+      return updNote(s) + vPack(s, { state: "error", version: show, msg: busy0.err,
+        bytes: (pk && pk.bytes) || 0, canDownload: !!(pk && pk.canDownload) });
+    }
     var note = "";
     /* فيه نسخة أحدث من اللي على الجهاز: نقولها هنا، والعنوان بيودّي للنسخ */
     if (latest && av && latest > av) {
@@ -997,19 +1068,20 @@
       var k = s.id + "@" + show;
       var busy = vBusy[k];
       if (busy && busy.err) {
-        return vPack(s, { state: "error", version: show, msg: busy.err, bytes: pk.bytes || 0 });
+        return updNote(s) + vPack(s, { state: "error", version: show, msg: busy.err, bytes: pk.bytes || 0 });
       }
       if (!busy) {
-        vBusy[k] = { phase: "opening" };
+        busyStart(k);
         (window.PACKS ? window.PACKS.open(s.id, show) : Promise.reject(new Error("no packs")))
-          .then(function () { vBusy[k] = null; dvCache = null; render(); })
-          .catch(function () {
-            vBusy[k] = { err: "النسخة دي ما فتحتش. جرّب تاني." }; dvCache = null; render();
+          .then(function () { busyEnd(k); vBusy[k] = null; dvCache = null; render(); })
+          .catch(function (err) {
+            busyEnd(k);
+            vBusy[k] = { err: msgOf(err) }; dvCache = null; render();
           });
       }
       return vPack(s, { state: "preparing", version: show, bytes: pk.bytes || 0, done: 0, total: pk.bytes || 0, pct: -1, canDownload: false });
     }
-    if (pk && pk.state !== "present" && pk.state !== "preparing") return vPack(s, pk);
+    if (pk && pk.state !== "present" && pk.state !== "preparing") return updNote(s) + vPack(s, pk);
     if (!s.ready) {
       return '<section class="phead"><div class="kick">' + esc(s.en) + '</div><h1>' + esc(s.name) + '</h1>' +
         '<p>المادة دي لسه مش متبنية في المنصة.</p></section>' +
@@ -1807,19 +1879,55 @@
       }
       var old = updBtn.textContent;
       updBtn.disabled = true; updBtn.textContent = "بيتحقق…";
-      if (msg) msg.textContent = "";
-      var done = false;
+      if (msg) msg.textContent = "بنسأل خدمة التحديث…";
+      /* الحاوية بتبلّغ بحالتها في MZKUpdateUI.state(): بنقراها لحد ما تتغيّر
+         أو الـ٨ ثواني يخلصوا. قبل كده كان فيه مسار بيرجّع رسالة فاضية بعد
+         ٨٠٠ مللي، فرسالة «مفيش رد» ما كانتش بتوصل أبدًا بالبناء. */
+      var readSt = function () {
+        try {
+          return (window.MZKUpdateUI && typeof window.MZKUpdateUI.state === "function")
+            ? (window.MZKUpdateUI.state() || null) : null;
+        } catch (e) { return null; }
+      };
+      var report = function (s2) {
+        if (!s2 || !s2.phase) return null;
+        var ph = String(s2.phase).toLowerCase();
+        if (ph === "available") return "فيه تحديث جديد" + (s2.avail ? " · النسخة " + s2.avail : "") + ". التنزيل من خانة التحديث.";
+        if (ph === "none" || ph === "idle") return "إنت على آخر نسخة. مفيش تحديث.";
+        if (ph === "start" || ph === "progress") return "التحديث بينزّل دلوقتي.";
+        if (ph === "installing") return "التحديث اتنزّل وبيتثبّت.";
+        if (ph === "done") return "التحديث اتنزّل. اقفل التطبيق وافتحه عشان يثبت.";
+        if (ph === "error") return s2.msg || "التحديث وقف. جرّب تاني.";
+        if (ph === "need_permission") return s2.msg || "محتاج إذن التثبيت من إعدادات الجهاز.";
+        return null;
+      };
+      var ph0 = String((readSt() || {}).phase || "").toLowerCase();
+      var done = false, t0 = Date.now();
+      var watch = null;
       var finish = function (t) {
         if (done) return; done = true;
+        if (watch) clearInterval(watch);
         updBtn.disabled = false; updBtn.textContent = old;
-        if (msg && t) msg.textContent = t;
+        if (msg) msg.textContent = t || "";
       };
+      watch = setInterval(function () {
+        if (done) return;
+        var s2 = readSt();
+        var ph = String((s2 && s2.phase) || "").toLowerCase();
+        var quiet = (!ph) || (ph === ph0 && (ph === "idle" || ph === "none"));
+        if (!quiet) { var t = report(s2); if (t) { finish(t); return; } }
+        if (Date.now() - t0 > 8000) finish("مفيش رد من خدمة التحديث. جرّب تاني بعد شوية.");
+      }, 400);
       try {
         var r = api.check();
-        if (r && typeof r.then === "function") r.then(function () { finish(""); }).catch(function () { finish("التحقق فشل. جرّب تاني."); });
-        else setTimeout(function () { finish(""); }, 800);
+        if (r && typeof r.then === "function") {
+          r.then(function (res) {
+            if (done) return;
+            var t = report(readSt()) || (res && typeof res === "object" ? report(res) : null);
+            if (t) finish(t);   /* وإلا المراقب فوق هو اللي بيقرر */
+          }).catch(function () { finish("التحقق فشل. جرّب تاني."); });
+        }
       } catch (e) { finish("التحقق فشل. جرّب تاني."); return; }
-      setTimeout(function () { if (!done) finish("مفيش رد من خدمة التحديث. جرّب تاني بعد شوية."); }, 8000);
     });
     document.getElementById("stExport").addEventListener("click", exportProgress);
     document.getElementById("stImport").addEventListener("change", importProgress);
@@ -2380,6 +2488,7 @@
     untrack();
     dvCache = null;
     stCache = null;
+    shownPacks = {};   /* بيتملي تاني وإحنا بنبني الشاشة */
     /* إعادة الرسم مش تنقّل: السكرول بيرجع لأوله لما المسار يتغير بس،
        مش كل مرة الحاوية تبعت تقدّم أو الفهرس يوصل. */
     var rk = routeKey(r);
@@ -2405,9 +2514,9 @@
           if (stv && (stv.state === "present" || stv.state === "preparing")) {
             var bk = r.s.id + "@" + pkv;
             if (!vBusy[bk]) {
-              vBusy[bk] = { phase: "opening" };
-              window.PACKS.open(r.s.id, pkv).then(function () { vBusy[bk] = null; dvCache = null; })
-                .catch(function () { vBusy[bk] = { err: "النسخة دي ما فتحتش. جرّب تاني." }; });
+              busyStart(bk);
+              window.PACKS.open(r.s.id, pkv).then(function () { busyEnd(bk); vBusy[bk] = null; dvCache = null; })
+                .catch(function (err) { busyEnd(bk); vBusy[bk] = { err: msgOf(err) }; });
             }
           }
         }
@@ -2939,28 +3048,33 @@
       var pkBtn = e.target.closest ? e.target.closest("#pkGo, [data-pdl]") : null;
       if (pkBtn && !pkBtn.disabled) {
         var pid = pkBtn.getAttribute("data-pdl") || curSid;
+        /* curSid بيتحط في المحاضرة بس، فزرار صفحة المادة كان بياخد pid فاضي
+           ويرجع من غير ما يعمل حاجة ولا يقول حاجة — الضغطة الصامتة. */
+        if (!pid) { try { var rr0 = parse(); if (rr0 && rr0.s && rr0.s.id) pid = rr0.s.id; } catch (e) {} }
         if (pid) {
           var pv = activeVer(pid);
           pkBtn.disabled = true;
           var oldLabel = pkBtn.textContent;
           pkBtn.textContent = "بيبدأ التنزيل…";
-          var okStart = false;
-          try { okStart = !!(window.PACKS && window.PACKS.open(pid, pv)); } catch (err) { okStart = false; }
-          if (!okStart) {
+          var pk0 = pid + "@" + pv;
+          delete vBusy[pk0];   /* محاولة جديدة: نشيل فشل المحاولة اللي فاتت */
+          var msgEl0 = document.getElementById("pkMsg");
+          if (msgEl0) msgEl0.textContent = "";
+          var pr = null;
+          try { pr = window.PACKS ? window.PACKS.open(pid, pv) : null; } catch (err) { pr = null; }
+          if (!pr) {
             pkBtn.disabled = false;
             pkBtn.textContent = oldLabel;
-            var msgEl = document.getElementById("pkMsg");
-            if (msgEl) msgEl.textContent = "التنزيل ما بدأش. جرّب تاني بعد شوية.";
-          } else {
-            setTimeout(function () {
-              if (!document.body.contains(pkBtn)) return;
-              var st = window.PACKS ? window.PACKS.status(pid, pv) : null;
-              if (st && (st.state === "downloading" || st.state === "present")) return;
-              pkBtn.disabled = false;
-              pkBtn.textContent = "إعادة المحاولة";
-              var m2 = document.getElementById("pkMsg");
-              if (m2) m2.textContent = "مفيش رد من خدمة التنزيل. جرّب تاني بعد شوية.";
-            }, 8000);
+            if (msgEl0) msgEl0.textContent = "التنزيل ما بدأش. جرّب تاني بعد شوية.";
+          } else if (typeof pr.catch === "function") {
+            /* مفيش مؤقّت معلّق على الزرار: packs.js هو اللي بيكتشف التنزيل
+               الواقف (٨ ثواني من غير أول بايت، ٢٠ ثانية من غير حركة) وبيعلن
+               خطأ، والرسمة بتعرضه. كده الرسالة بتوصل مهما اتعاد رسم الشاشة. */
+            pr.catch(function (err) {
+              vBusy[pk0] = { err: msgOf(err) };
+              dvCache = null;
+              render();
+            });
           }
         }
         return;
@@ -3025,11 +3139,7 @@
   window.MZKRender = scheduleRender;
   /* هل الشاشة الحالية بتعرض المادة دي؟ طبقة الباكات بتستخدمها عشان ما ترسمش
      الصفحة كلها على أحداث مادة مش قدامه. */
-  window.MZKPackView = function (id) {
-    var r = parse();
-    if (!r.s || r.s.id !== id) return false;
-    return r.v === "subject" || r.v === "versions" || r.v === "chapter";
-  };
+  window.MZKPackView = function (id) { return !!shownPacks[id]; };
   window.__selftest = function () {
     var out = [], ok = 0, bad = 0;
     function t(name, cond, extra) {

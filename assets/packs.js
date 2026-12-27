@@ -32,7 +32,8 @@
   (IDX.packs || []).forEach(function (p) { byId[p.id] = p; });
 
   var catalogs = {};    /* id -> [rec] مرتبة من الأحدث */
-  var catFetched = {};  /* id -> 1 لو حاولنا نجيب versions.json */
+  var catFetched = {};  /* id -> 1 لما versions.json يوصل فعلًا */
+  var catPending = {};  /* id -> 1 وفيه محاولة شغالة */
   var manifests = {};   /* id@v -> manifest */
   var dl = {};          /* id@v -> {phase, done, total, pct} */
   var loading = {};     /* id@v -> Promise */
@@ -85,7 +86,8 @@
       status: function (id, v) { return c.status(id, v); },
       manifest: function (id, v) { return c.manifest(id, v); },
       download: function (id, v) { return c.downloadVersion(id, v); },
-      remove: function (id, v) { return c.removeVersion(id, v); }
+      remove: function (id, v) { return c.removeVersion(id, v); },
+      verify: function (id) { return (typeof c.verify === 'function') ? c.verify(id) : null; }
     };
   }
   function bridge() { return window.MzkPacks || contentBridge(); }
@@ -154,42 +156,66 @@
   }
   function catalog(id) {
     if (catalogs[id]) return catalogs[id];
-    /* 1) الحاوية: اللي على الجهاز فعلاً */
+    var p = info(id);
+    var byVer = {};
+    var order = [];
+    /* 1) المنشور أولًا: كل النسخ اللي على السيرفر، مش اللي على جهازه بس.
+       ده اللي بيخلّي صفحة النسخ تعرض نسخة ٥ جنب نسخة ٣ اللي عنده. */
+    if (p && p.versions && p.versions.length) {
+      p.versions.forEach(function (r) {
+        var rec = normalizeRec(id, r);
+        if (!r.manifest && r.version == p.version && p.manifest) rec.manifest = p.manifest;
+        byVer[rec.version] = rec; order.push(rec.version);
+      });
+    }
+    /* 2) الحاوية: بتضيف حالة الجهاز لكل نسخة (وحتى نسخة مش في الفهرس) */
     var raw = callBridge('versions', [id]);
     var list = raw && (raw.versions || raw);
     if (list && list.length) {
-      catalogs[id] = sortRecs(list.map(function (r) { return normalizeRec(id, r); }));
-      return catalogs[id];
-    }
-    /* 2) الفهرس المنشور مع الإصدار: النسخ كلها زي ما الناشر كتبها */
-    var p = info(id);
-    if (p && p.versions && p.versions.length) {
-      catalogs[id] = sortRecs(p.versions.map(function (r) {
+      list.forEach(function (r) {
         var rec = normalizeRec(id, r);
-        if (!r.manifest && r.version == p.version && p.manifest) rec.manifest = p.manifest;
-        return rec;
-      }));
+        if (byVer[rec.version]) {
+          /* بنكمّل الناقص من بيانات الجهاز، من غير ما نمسح المنشور */
+          var have = byVer[rec.version];
+          for (var k in rec) if (rec[k] !== undefined && rec[k] !== null && rec[k] !== '') have[k] = rec[k];
+        } else {
+          byVer[rec.version] = rec; order.push(rec.version);
+        }
+      });
+    }
+    if (order.length) {
+      catalogs[id] = sortRecs(order.map(function (v) { return byVer[v]; }));
       return catalogs[id];
     }
-    /* 3) نسخة واحدة من الفهرس، وبنحاول نجيب versions.json في الخلفية */
+    /* 3) مفيش حاجة: نسخة واحدة من الفهرس، وبنحاول نجيب versions.json في الخلفية */
     catalogs[id] = p ? [recFromIndex(p)] : [];
     fetchCatalog(id);
     return catalogs[id];
   }
   /* الموقع: لو فيه versions.json منشور، بنقراه ونحدّث الفهرس */
-  function fetchCatalog(id) {
-    if (catFetched[id]) return;
-    catFetched[id] = 1;
+  /* العلم بيتحط لما الطلب ينجح بس: قبل كده كان بيتحط قبل الطلب، فطلب واحد
+     بيفشل كان بيقفل فهرس نسخ المادة لباقي الجلسة — من غير إعادة محاولة ومن
+     غير رسالة. دلوقتي: محاولة تانية بعد ثانيتين، والعلم على النجاح. */
+  function fetchCatalog(id, attempt) {
+    if (catFetched[id] || catPending[id]) return;
+    catPending[id] = 1;
+    var again = function () {
+      catPending[id] = 0;
+      if ((attempt || 0) >= 1) return;
+      setTimeout(function () { fetchCatalog(id, (attempt || 0) + 1); }, 2000);
+    };
     var url = 'packs/' + id + '/versions.json';
     var pr;
-    try { pr = fetch(url, { cache: 'no-store' }); } catch (e) { return; }
-    if (!pr || typeof pr.then !== 'function') return;
+    try { pr = fetch(url, { cache: 'no-store' }); } catch (e) { again(); return; }
+    if (!pr || typeof pr.then !== 'function') { catPending[id] = 0; return; }
     pr.then(function (r) { return r && r.ok ? r.json() : null; }).then(function (j) {
+      catPending[id] = 0;
+      catFetched[id] = 1;
       var list = j && (j.versions || j);
       if (!list || !list.length) return;
       catalogs[id] = sortRecs(list.map(function (r) { return normalizeRec(id, r); }));
       try { window.dispatchEvent(new CustomEvent('mzk-catalog', { detail: { id: id } })); } catch (e) {}
-    }).catch(function () {});
+    }).catch(function () { again(); });
   }
   function recOf(id, v) {
     var c = catalog(id);
@@ -234,6 +260,33 @@
       var st = String(r.state).toLowerCase();
       var done = +r.done || 0, total = +r.total || bytes;
       var local = dl[key(id, v)] || {};
+      /* حراسة الوقوف: «بتنزّل» مش حالة دايمة. لو الحاوية قالت تمام وبعدها
+         مفيش أول بايت في ٨ ثواني، أو مفيش حركة في ٢٠ ثانية، بنعلن خطأ باسم
+         وسبب — بدل ما الشاشة تقعد على «يتم التنزيل» لحد آخر اليوم. */
+      if (st === 'absent' && (local.phase === 'start' || local.phase === 'progress')) {
+        var now0 = Date.now();
+        if (!local.t0) local.t0 = now0;
+        if (!local.lastMove) local.lastMove = now0;
+        /* الحركة بتتقاس بأرقام الحاوية، مش بأرقامنا إحنا: قبل كده الـstatus
+           كانت بترجّع done من السجل المحلي، فالمراقب كان بيقارن الرقم بنفسه
+           وما يشوفش حركة أبدًا. */
+        if (done && done !== local.done) { local.done = done; local.lastMove = now0; }
+        if (total && total !== local.total) { local.total = total; }
+        var rpct = pctOf(done, total, r.pct);
+        if (rpct >= 0 && rpct !== local.pct) { local.pct = rpct; local.lastMove = now0; }
+        var t0 = +local.t0;
+        var lm = +local.lastMove;
+        var stalled = (local.phase === 'start')
+          ? (now0 - t0 > 8000 && !(+local.done > 0))
+          : (now0 - lm > 20000);
+        if (stalled) {
+          local.message = (local.phase === 'start')
+            ? 'مفيش رد من خدمة التنزيل. جرّب تاني.'
+            : 'التنزيل واقف من غير ما يتحرك. جرّب تاني.';
+          local.phase = 'error';
+          stopPoll(id, v);
+        }
+      }
       if (st === 'absent' && local.phase === 'error') {
         return { state: 'error', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
           canDownload: typeof b.download === 'function', canDelete: false, canLoad: false,
@@ -242,8 +295,9 @@
       if (st === 'absent' && (local.phase === 'start' || local.phase === 'progress')) {
         var lt = +local.total || bytes;
         return { state: 'downloading', version: v, bytes: bytes, done: +local.done || 0, total: lt,
-          pct: pctOf(+local.done || 0, lt, local.pct), canDownload: typeof b.download === 'function',
-          canDelete: false, canLoad: false, message: '' };
+          pct: (local.pct >= 0 ? local.pct : pctOf(+local.done || 0, lt, -1)),
+          canDownload: typeof b.download === 'function',
+          canDelete: false, canLoad: false, message: '', warn: local.warn || '' };
       }
       return {
         state: st, version: v, bytes: +r.bytes || bytes, done: done, total: total,
@@ -287,7 +341,10 @@
     try { ok = !!b.download(id, v); } catch (e) { ok = false; }
     if (ok) {
       var rec = recOf(id, v) || {};
-      dl[key(id, v)] = { phase: 'start', done: 0, total: +rec.bytes || 0 };
+      dl[key(id, v)] = { phase: 'start', done: 0, total: +rec.bytes || 0,
+        t0: Date.now(), lastMove: Date.now() };
+      notifyPack(id);   /* من غير كده الشاشة بتفضل واقفة لحد ما يوصل حدث من الحاوية */
+      startPoll(id, v); /* وبنقيس التقدم بسؤال الحاوية، مش باستنظار أحداث */
     }
     return ok;
   }
@@ -315,11 +372,13 @@
     var rec = recOf(id, v) || {};
     var url = rec.manifest || ('packs/' + id + '/manifest.json');
     var pr;
-    try { pr = fetch(url, { cache: 'no-store' }); } catch (e) { return Promise.reject(new Error('manifest')); }
+    try { pr = fetch(url, { cache: 'no-store' }); }
+    catch (e) { return Promise.reject(new Error('تعذّر قراءة مانيفست النسخة دي. جرّب تاني.')); }
     return pr.then(function (res) {
-      if (!res || !res.ok) throw new Error('manifest ' + (res && res.status));
+      if (!res || !res.ok) throw new Error('مانيفست النسخة دي مش موجود على السيرفر (' + (res && res.status) + ').');
       return res.json();
-    }).then(function (m) { manifests[k] = m; return m; });
+    }).then(function (m) { manifests[k] = m; return m; },
+            function () { throw new Error('تعذّر قراءة مانيفست النسخة دي. جرّب تاني.'); });
   }
 
   /* قبل حقن نسخة: بنفضّي خرائط الإنجليزي والأسئلة بتاعة المادة بس.
@@ -420,9 +479,12 @@
           return;
         }
         /* الحاوية بعتت error: بلاش نستنى ١٥ دقيقة على حاجة فشلت */
-        if (st.state === 'error') { rej(new Error('download')); return; }
+        /* السبب اللي الحالة كتبته هو اللي بيوصل للمستخدم، مش كلمة «download» */
+        if (st.state === 'error') { rej(new Error(st.msg || st.message || 'download')); return; }
         if (st.state === 'absent' && Date.now() - t0 > 2500) { rej(new Error('download')); return; }
-        if (Date.now() - t0 > 900000) { rej(new Error('timeout')); return; }
+        /* سقف حقيقي: ٣ دقايق، وبعده رسالة. الـ٩٠٠ ثانية كانت بتسيب الشاشة
+           ساكتة ربع ساعة قبل ما تقول إنها فشلت. */
+        if (Date.now() - t0 > 180000) { rej(new Error('timeout')); return; }
         setTimeout(tick, 600);
       })();
     });
@@ -431,6 +493,86 @@
   function announce(id, v) {
     try { window.dispatchEvent(new CustomEvent('mzk-pack', { detail: { id: id, version: v } })); } catch (e) {}
     try { if (typeof window.MZKRender === 'function') window.MZKRender(); } catch (e) {}
+  }
+
+  /* ---------------- متابعة التنزيل ----------------
+     مش معتمدين على إن الحاوية تبعت أحداث: بنسألها status كل شوية بنفسنا.
+     ده بيدي تقدّم حقيقي على الشاشة، وكمان بيكشف التنزيل الواقف بدل ما
+     المستخدم يفضل قاعد على «يتم التنزيل» للأبد. */
+  var pollers = {};
+  function startPoll(id, v) {
+    var k = key(id, v);
+    if (pollers[k]) return;
+    var started = Date.now();
+    /* ساعة واحدة للحركة: هي جوه status() نفسها. المراقب ده بس بيسأل ويعيد
+       الرسم — قبل كده كان فيه ساعة تانية هنا بتقارن أرقام status بأرقام
+       status، فكانت بتشوف حركة وهمية أو ما تشوفش حركة خالص. */
+    pollers[k] = setInterval(function () {
+      var st = null;
+      try { st = status(id, v); } catch (e) { st = null; }
+      if (!st) return;
+      var rec = dl[k] || (dl[k] = { done: 0, total: 0, t0: Date.now(), lastMove: Date.now() });
+      if (st.state === 'present') {
+        rec.phase = 'done'; rec.message = '';
+        stopPoll(id, v); notifyPack(id); return;
+      }
+      if (st.state === 'error') {
+        rec.phase = 'error'; rec.message = st.msg || st.message || 'التنزيل وقف. جرّب تاني.';
+        stopPoll(id, v); notifyPack(id); return;
+      }
+      if (rec.phase !== 'progress' && +rec.done > 0) rec.phase = 'progress';
+      notifyPack(id);
+      if (Date.now() - started > 1800000) stopPoll(id, v);
+    }, 1200);
+  }
+  function stopPoll(id, v) {
+    var k = key(id, v);
+    if (pollers[k]) { clearInterval(pollers[k]); delete pollers[k]; }
+  }
+
+  /* ---------------- التحقق بعد التنزيل ----------------
+     الحاوية ممكن تقول «خلص» وفيه فهرس قديم من محاولة سابقة بيقول إن المادة
+     موجودة، وهي مش موجودة. فبنروح نسألها verify(id) قبل ما نقول للمستخدم
+     إن التنزيل تم، ولو قالت ناقص بنمسح وننزّل تاني مرة واحدة. */
+  function normVerify(r) {
+    if (r === true || r === 'true') return true;
+    if (r && typeof r === 'object') {
+      if (r.ok != null) return !!r.ok;
+      if (r.present != null) return !!r.present;
+      if (r.complete != null) return !!r.complete;
+      if (r.state) return String(r.state).toLowerCase() === 'present';
+      return false;
+    }
+    if (typeof r === 'string') {
+      var t = r.trim();
+      if (t === 'true' || t === 'ok') return true;
+      if (t === 'false' || t === '') return false;
+      try { return normVerify(JSON.parse(t)); } catch (e) { return false; }
+    }
+    return false;
+  }
+  function verifyPack(id) {
+    var b = bridge();
+    if (!b || typeof b.verify !== 'function') return Promise.resolve(true);
+    try {
+      var r = b.verify(id);
+      if (r && typeof r.then === 'function') return r.then(normVerify).catch(function () { return true; });
+      return Promise.resolve(normVerify(r));
+    } catch (e) { return Promise.resolve(true); }
+  }
+  /* إصلاح تلقائي مرة واحدة: امسح النسخة الناقصة ونزّلها من جديد */
+  function repairPack(id, v) {
+    var k = key(id, v);
+    var rec = dl[k] || (dl[k] = { done: 0, total: 0 });
+    rec.phase = 'progress';
+    rec.message = 'بنمسح النسخة القديمة وننزّلها من جديد.';
+    notifyPack(id, 'progress');
+    var b = bridge();
+    if (!b) return;
+    try { if (typeof b.remove === 'function') b.remove(id, v); } catch (e) {}
+    setTimeout(function () {
+      try { if (typeof b.download === 'function') b.download(id, v); } catch (e) {}
+    }, 400);
   }
 
   /* ---------------- التقدم الجاي من الحاوية ---------------- */
@@ -442,10 +584,35 @@
     if (!id) return;
     var v = +d.version || latestOf(id);
     var k = key(id, v);
+    /* الحاوية ممكن تبلّغ برقم نسخة غير اللي الصفحة طلبته. الحدث كان بيتخزن
+       تحت مفتاح محدش بيراقبه فالكارت ما بيتحركش أبدًا. بنطابقه على النسخة
+       اللي إحنا طالبينها للمادة دي، وبنقول للمستخدم إن فيه اختلاف. */
+    var asked = 0;
+    Object.keys(dl).forEach(function (kk) {
+      var parts = kk.split('@');
+      if (parts[0] !== id) return;
+      var rec0 = dl[kk];
+      if (rec0 && (rec0.phase === 'start' || rec0.phase === 'progress')) asked = +parts[1] || asked;
+    });
+    if (asked && asked !== v && !dl[k]) {
+      var rec1 = dl[key(id, asked)] || (dl[key(id, asked)] = { done: 0, total: 0, t0: Date.now() });
+      rec1.warn = 'الحاوية بتبلّغ عن نسخة ' + v + ' بدل ' + asked + '.';
+      k = key(id, asked);
+    }
     var ph = String(d.phase || d.state || '').toLowerCase();
     /* الحاوية بتقول «موجودة» بأكتر من اسم؛ كلهم معناهم واحد: خلصت */
     if (ph === 'present' || ph === 'installed' || ph === 'ready') ph = 'done';
+    if (ph === 'done') {
+      /* «تم» مش بنقولها غير لما status تقول present. verify مش بتصلّح ومش
+         موثوقة على الباكات بالنسخ، فمش بنبني عليها إصلاح. */
+      var kk2 = key(id, v);
+      var rr2 = dl[kk2] || (dl[kk2] = { done: 0, total: 0 });
+      rr2.phase = 'progress';
+      notifyPack(id, 'progress');
+      startPoll(id, v);
+    }
     var rec = dl[k] || (dl[k] = { done: 0, total: 0 });
+    if (!rec.t0) rec.t0 = Date.now();
     var changed = false;
     if (ph && rec.phase !== ph) { rec.phase = ph; changed = true; }
     if (typeof d.done === 'number' && isFinite(d.done) && rec.done !== d.done) { rec.done = Math.max(0, d.done); changed = true; }
@@ -460,15 +627,26 @@
        ولما تفتح النسخة (open). قبل كده كان كل إعلان «خلص» بيحقن نسخة، والحاوية لما
        تعيد الإعلان كل شوية الصفحة كانت بتفضل تحقن وتشيل المادة وتعيد رسم كل حاجة. */
     if (!changed) return;
+    rec.lastMove = Date.now();
     notifyPack(id);
   }
 
   /* بنعيد الرسم بس لو الشاشة اللي قدامه بتعرض المادة دي فعلاً */
+  var repaintT = null, repaintPending = false;
   function notifyPack(id) {
+    /* قاعدة واحدة: الشاشة نفسها بتقول إنها بتعرض الباك ده (MZKPackView)،
+       ولو بتعرضه بترسم على أحداثه. مفيش قائمة مسارات هنا تتحدّث كل مرة
+       تزيد شاشة — الرئيسية والنسخ والمادة كلهم تحت نفس القاعدة. */
     var showing = false;
     try { showing = !!(window.MZKPackView && window.MZKPackView(id)); } catch (e) { showing = false; }
     if (!showing) return;
-    try { if (typeof window.MZKRender === 'function') window.MZKRender(); } catch (e) {}
+    if (repaintPending) return;
+    repaintPending = true;
+    clearTimeout(repaintT);
+    repaintT = setTimeout(function () {
+      repaintPending = false;
+      try { if (typeof window.MZKRender === "function") window.MZKRender(); } catch (e) {}
+    }, 120);
   }
 
   /* نفس تحصين شاشة التحديث: الحدث ممكن يوصل قبل ما الملف ده يتحمّل، ومايرميش في وش native */
@@ -502,9 +680,10 @@
     var d = payload;
     try { if (typeof d === 'string') d = JSON.parse(d); } catch (e) { return; }
     if (!d || typeof d !== 'object') return;
+    if (d.data && typeof d.data === 'object') d = d.data;   /* بعض الحاويات بتغلّف الحمولة */
     var map = { start: 'start', progress: 'progress', done: 'done',
                 cancelled: 'error', error: 'error', state: 'progress' };
-    var phase = map[String(d.type || '').toLowerCase()];
+    var phase = map[String(d.type || d.phase || '').toLowerCase()];
     if (!phase) return;
     window.MzkPackProgress({
       phase: phase,
@@ -532,7 +711,14 @@
     load: load,
     progress: progress,
     refresh: function (id) { delete catalogs[id]; delete catFetched[id]; return catalog(id); },
-    manifest: function (id, v) { return manifests[key(id, v || latestOf(id))] || null; }
+    manifest: function (id, v) { return manifests[key(id, v || latestOf(id))] || null; },
+    /* إعادة المحاولة: مسح نظيف (removeVersion) وبعدين تنزيل، مش verify */
+    retry: function (id, v) {
+      v = +v || latestOf(id);
+      if (!v) return false;
+      repairPack(id, v);
+      return true;
+    }
   };
 
   /* أي حدث اتخزن قبل تحميل الملف ده (لو حد حطّ طابور) بيتفرّغ بالترتيب */

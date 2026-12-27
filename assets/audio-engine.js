@@ -23,6 +23,9 @@ window.AudioEngine = (function () {
   var tStart = null, tEnd = null, started = false;
   var hooks = { onState: function () {}, onBlock: function () {} };
   var file = { on: false, el: null, blocks: [], idx: -1, dur: 0, info: {}, clips: null };
+  /* إحنا عايزين نعمل إيه، مش إحنا فاكرين إننا بنعمل إيه. play() بيرجّع وعد،
+     ولو الوعد اترفض أو المستخدم وقف في نصه الحالة لازم تتبع النية. */
+  var want = "idle";
 
   /* ---------- text preparation ---------- */
   var SYM = [
@@ -277,9 +280,29 @@ window.AudioEngine = (function () {
     setTimeout(function () { if (mySession === session) speakChunk(); }, 70);
   }
 
+  /* تشغيل الملف: الحالة بتتكتب، والوعد هو اللي بيصحّحها. لو المستخدم داس
+     وقف والملف لسه ساكت، الوعد لما ينجح بيلاقي want=paused فيوقف نفسه فورًا
+     (قبل كده كان الصوت يبدأ والحالة تقول متوقف، أو العكس). */
+  function filePlay(el) {
+    want = "playing";
+    st = "playing";
+    hooks.onState({});
+    var p = null;
+    try { p = el.play(); } catch (err) { p = null; }
+    if (!p || typeof p.then !== "function") return;
+    p.then(function () {
+      if (want !== "playing") { try { el.pause(); } catch (e2) {} st = "paused"; hooks.onState({}); }
+    }, function () {
+      if (want !== "playing") return;
+      st = "paused";
+      hooks.onState({ warn: "الصوت ما اشتغلش. اضغط تشغيل تاني." });
+    });
+  }
+
   function pause() {
     if (st !== "playing") return;
     if (file.on && file.el) {
+      want = "paused";
       try { file.el.pause(); } catch (e) {}
       st = "paused";
       hooks.onState({});
@@ -302,10 +325,7 @@ window.AudioEngine = (function () {
     if (st !== "paused") return;
     if (file.on && file.el) {
       file.el.playbackRate = rate;
-      var p2 = file.el.play();
-      if (p2 && p2.catch) p2.catch(function () {});
-      st = "playing";
-      hooks.onState({});
+      filePlay(file.el);
       return;
     }
     if (softPaused) { softPaused = false; startAt(qi); return; }
@@ -315,6 +335,7 @@ window.AudioEngine = (function () {
   }
 
   function stop() {
+    want = "idle";
     if (file.on) fileStop();
     session++;
     try { if (synth) synth.cancel(); } catch (e) {}
@@ -422,7 +443,7 @@ window.AudioEngine = (function () {
         stop();
       }
     };
-    a.onplay = function () { st = "playing"; hooks.onState({}); };
+    a.onplay = function () { if (want === "playing") { st = "playing"; hooks.onState({}); } };
     a.onpause = function () { if (st === "playing") { st = "paused"; hooks.onState({}); } };
     file.el = a;
     /* الاستكمال داخل أول مقطع (startIndex = 0 وstartAt > 0) كان بيتجاهَل
@@ -455,20 +476,14 @@ window.AudioEngine = (function () {
       }
       file.idx = Math.max(0, Math.min(i, file.blocks.length - 1));
       fileHighlight(file.idx);
-      var prc = file.el.play();
-      if (prc && prc.catch) prc.catch(function () {});
-      st = "playing";
-      hooks.onState({});
+      filePlay(file.el);
       return;
     }
     file.el.currentTime = (i === 0 && !at && rAt > 0) ? rAt : b.t;
     file.el.playbackRate = rate;
     file.idx = -1;
     fileHighlight(Math.max(0, Math.min(i, file.blocks.length - 1)));
-    var pr = file.el.play();
-    if (pr && pr.catch) pr.catch(function () {});
-    st = "playing";
-    hooks.onState({});
+    filePlay(file.el);
   }
 
   /* ---------- public ---------- */
