@@ -89,10 +89,22 @@
     };
   }
   function bridge() { return window.MzkPacks || contentBridge(); }
+  function nameOf(id) {
+    var p = info(id);
+    if (p && p.name) return p.name;
+    for (var i = 0; i < subs().length; i++) if (subs()[i].id === id) return subs()[i].name;
+    return '';
+  }
   function key(id, v) { return id + '@' + v; }
+  /* ممنوع نخترع رقم نسخة: لو الفهرس مش عارف المادة، بنرجّع 0 وبنرفض التنزيل
+     برسالة واضحة. قبل كده كان بيرجّع 1، فالحاوية كانت بتتطلب نسخة مش موجودة
+     والزرار يبان كأنه بيعمل حاجة وهو بيطلب حاجة غلط. */
   function latestOf(id) {
     var p = info(id);
-    return (p && +p.version) || 1;
+    if (p && +p.version) return +p.version;
+    var cat = catalog(id);
+    for (var i = 0; i < cat.length; i++) if (cat[i] && +cat[i].version) return +cat[i].version;
+    return 0;
   }
   function pctOf(done, total, pct) {
     if (total > 0) return Math.max(0, Math.min(100, Math.round((done / total) * 100)));
@@ -262,6 +274,15 @@
     }
     var latest = latestOf(id);
     v = +v || latest;
+    if (!v) {
+      /* مفيش رقم نسخة معروف: منطلبش من الحاوية حاجة عشوائية */
+      var kk = key(id, 0);
+      dl[kk] = { phase: 'error', done: 0, total: 0,
+        message: 'مش عارف أنهي نسخة أنزّلها لمادة «' + (nameOf(id) || id) + '». افتح صفحة النسخ وجرّب تاني.' };
+      notifyPack(id);
+      return false;
+    }
+    try { if (window.console && console.log) console.log('[mzk] download', id, 'v' + v); } catch (e) {}
     var ok = false;
     try { ok = !!b.download(id, v); } catch (e) { ok = false; }
     if (ok) {

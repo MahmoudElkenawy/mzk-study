@@ -653,6 +653,45 @@
         ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
   }
 
+  /* باب التنزيل: القائمة بتيجي من PACKS نفسه مش من S.subjects، عشان تشتغل
+     حتى لو مفيش مادة محمّلة في الشل الرقيق. */
+  function packDoor() {
+    var P = window.PACKS;
+    if (!P || typeof P.list !== 'function') return '';
+    var list = P.list() || [];
+    if (!list.length) return '';
+    var rows = [];
+    list.forEach(function (p) {
+      var st = null;
+      try { st = P.status(p.id, p.version); } catch (e) { st = null; }
+      if (!st) return;
+      var latest = +p.version || 1;
+      var have = 0;
+      try { have = P.loadedVersion(p.id) || 0; } catch (e) { have = 0; }
+      var bytes = +st.bytes || +p.bytes || 0;
+      var mb = bytes ? (bytes / 1048576).toFixed(1) + ' م.ب' : '';
+      var act = '';
+      if (st.canDownload) {
+        act = '<button class="btn sm primary" data-pdl="' + esc(p.id) + '">نزّل' + (mb ? ' · ' + mb : '') + '</button>';
+      } else if (st.state === 'downloading') {
+        act = '<span class="mut">بينزل… ' + arNum(st.pct > 0 ? st.pct : 0) + '٪</span>';
+      } else if (st.state === 'present' || st.state === 'preparing' || have) {
+        act = '<a class="btn sm ghost" href="#/s/' + esc(p.id) + '">افتح</a>';
+      } else {
+        act = '<span class="mut">' + esc(st.msg || st.message || 'مش متاح دلوقتي') + '</span>';
+      }
+      var newer = (latest > have && have) ? ' <span class="tag">تحديث جديد</span>' : '';
+      rows.push('<div class="prow"><span class="pname">' + esc(p.name || p.id) + newer +
+        '</span><span class="pact">' + act + '</span></div>');
+    });
+    if (!rows.length) return '';
+    return '<section class="qwrap"><h2>المواد</h2><div class="plist">' + rows.join('') + '</div></section>';
+  }
+
+  /* التنزيل كله بيتعالج من مستمع واحد على المستند (data-pdl هناك)،
+     فالربط هنا اتشال عشان الضغطة الواحدة ما تطلبش التنزيل مرتين. */
+  function wirePackDoor() {}
+
   function vHome() {
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
     S.subjects.forEach(function (s) {
@@ -674,7 +713,9 @@
       '<div class="row">' +
       (last ? '<a class="btn primary" href="#/s/' + last.s.id + '/l/' + last.L.n + '" data-resume="1">' + ico("play") +
         '<span>كمّل من حيث وقفت<small>' + esc(last.s.short || last.s.name) + ' · محاضرة ' + arNum(last.L.n) + '</small></span></a>' : '') +
-      '<a class="btn' + (last ? ' ghost' : ' primary') + '" href="#/s/electronics">افتح الإلكترونيات</a>' +
+      '<a class="btn' + (last ? ' ghost' : ' primary') + '" href="#/s/electronics"' +
+        (function () { try { var st = window.PACKS && window.PACKS.status('electronics', 5); return (st && st.canDownload) ? ' data-pdl="electronics"' : ''; } catch (e) { return ''; } })() + '>' +
+        (function () { try { var st = window.PACKS && window.PACKS.status('electronics', 5); return (st && st.canDownload) ? 'نزّل الإلكترونيات' : 'افتح الإلكترونيات'; } catch (e) { return 'افتح الإلكترونيات'; } })() + '</a>' +
       '<a class="btn ghost" href="#/exam">' + ico("quiz") + ' امتحن نفسك</a>' +
       '</div><div class="stats">' +
       '<span class="stat"><b>' + cnt(nLec) + '</b> محاضرة جاهزة</span>' +
@@ -699,7 +740,7 @@
       h += '</section>';
     });
     h += '<p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
-    return h;
+    return h + packDoor();
   }
 
   /* ---------------- versions: الشاشة ---------------- */
@@ -940,6 +981,11 @@
     var nVers = (window.PACKS && typeof window.PACKS.versions === "function") ? window.PACKS.versions(s.id).length : 1;
     var pk = window.PACKS ? window.PACKS.status(s.id, show) : null;
     var note = "";
+    /* فيه نسخة أحدث من اللي على الجهاز: نقولها هنا، والعنوان بيودّي للنسخ */
+    if (latest && av && latest > av) {
+      note += '<div class="vnote"><span>فيه نسخة جديدة من المادة (' + arNum(latest) +
+        ') واللي على جهازك ' + arNum(av) + '. <a href="#/s/' + s.id + '/versions">نزّلها من النسخ</a>.</span></div>';
+    }
     if (av !== latest && show === latest) {
       /* النسخة اللي اختارها مش على الجهاز: بنعرض الأخيرة ونقول له */
       note = '<div class="vnote">' + ico("alert") + '<span>نسخة ' + arNum(av) +
@@ -2368,7 +2414,7 @@
       } catch (e) {}
     }
 
-    if (r.v === "home") view.innerHTML = vHome();
+    if (r.v === "home") { view.innerHTML = vHome(); try { wirePackDoor(); } catch (e) {} }
     else if (r.v === "subject") view.innerHTML = vSubject(r.s);
     else if (r.v === "versions") view.innerHTML = vVersions(r.s);
     else if (r.v === "chapter") view.innerHTML = vChapter(r.s, r.n);
@@ -2888,6 +2934,37 @@
     document.addEventListener("click", function (e) {
       var a = e.target.closest("[data-resume]");
       if (a) pendingResume = true;
+      /* التنزيل مفوّض على المستند: زرار الكارت بيتعاد رسمه كتير، والربط المباشر
+         كان بيضيع مع أول إعادة رسم فالزرار يبان ميّت. */
+      var pkBtn = e.target.closest ? e.target.closest("#pkGo, [data-pdl]") : null;
+      if (pkBtn && !pkBtn.disabled) {
+        var pid = pkBtn.getAttribute("data-pdl") || curSid;
+        if (pid) {
+          var pv = activeVer(pid);
+          pkBtn.disabled = true;
+          var oldLabel = pkBtn.textContent;
+          pkBtn.textContent = "بيبدأ التنزيل…";
+          var okStart = false;
+          try { okStart = !!(window.PACKS && window.PACKS.open(pid, pv)); } catch (err) { okStart = false; }
+          if (!okStart) {
+            pkBtn.disabled = false;
+            pkBtn.textContent = oldLabel;
+            var msgEl = document.getElementById("pkMsg");
+            if (msgEl) msgEl.textContent = "التنزيل ما بدأش. جرّب تاني بعد شوية.";
+          } else {
+            setTimeout(function () {
+              if (!document.body.contains(pkBtn)) return;
+              var st = window.PACKS ? window.PACKS.status(pid, pv) : null;
+              if (st && (st.state === "downloading" || st.state === "present")) return;
+              pkBtn.disabled = false;
+              pkBtn.textContent = "إعادة المحاولة";
+              var m2 = document.getElementById("pkMsg");
+              if (m2) m2.textContent = "مفيش رد من خدمة التنزيل. جرّب تاني بعد شوية.";
+            }, 8000);
+          }
+        }
+        return;
+      }
       var link = e.target.closest("a[href^='#/']");
       if (link && window.innerWidth < 980) document.body.classList.remove("drawer");
     });
