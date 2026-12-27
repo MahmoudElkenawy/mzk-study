@@ -82,9 +82,12 @@ window.QuizEngine = (function () {
     var store = opts.store;
     var exam = opts.mode === "exam";
     var total = items.length;
-    var submitted = false;
+    var submitted = false, dead = false;
     var startedAt = Date.now();
     var timerId = null, remain = (opts.minutes || 0) * 60;
+    /* الوقت بيتحسب من موعد نهائي مش من عدّاد: العدّاد بيضيع لما التاب يتجمّد
+       أو المستخدم يسيب الشاشة، فالطالب ممكن ياخد وقت أطول من المسموح. */
+    var deadline = remain > 0 ? Date.now() + remain * 1000 : 0;
 
     var head = '<div class="qwrap"><h2>' + (opts.icon || "") + esc(opts.title || "اختبر نفسك") + '</h2>' +
       (opts.note ? '<p class="note">' + opts.note + '</p>' : "");
@@ -220,9 +223,11 @@ window.QuizEngine = (function () {
 
     function submit(auto) {
       if (submitted) return;
+      /* شاشة اتقفلت أو اتغيّرت: مفيش تسليم ومفيش نتيجة بتتسجّل من جلسة متروكة */
+      if (dead || !container.isConnected) return;
       submitted = true;
       clearInterval(timerId);
-      var s = stats(), used = Math.round((Date.now() - startedAt) / 1000);
+      var used = Math.round((Date.now() - startedAt) / 1000);
       var answers = [];
       for (var i = 0; i < total; i++) {
         var a = store.get(i) || { v: null, ok: false };
@@ -230,6 +235,9 @@ window.QuizEngine = (function () {
         store.set(i, a);
         answers.push(a);
       }
+      /* الإحصائيات بتتحسب بعد ما الإجابات اتكتبت — قبل كده كانت بتقرا حالة قديمة،
+         وإجابات الامتحان بتتخزن revealed=false فالنتيجة كانت بتطلع صفر. */
+      var s = stats();
       body.innerHTML = items.map(function (it, i) { return qHTML(it.q, i, store.get(i), it.tag, true); }).join("");
       var byTag = {};
       items.forEach(function (it, i) {
@@ -260,24 +268,38 @@ window.QuizEngine = (function () {
     if (exam && remain > 0) {
       var tEl = container.querySelector("[data-timer]");
       timerId = setInterval(function () {
-        remain--;
+        remain = Math.max(0, Math.round((deadline - Date.now()) / 1000));
         if (tEl) {
           tEl.textContent = fmtTime(remain);
           tEl.classList.toggle("low", remain <= 60);
         }
         if (remain <= 0) { clearInterval(timerId); submit(true); }
-      }, 1000);
+      }, 250);
     }
 
     body.innerHTML = items.map(function (it, i) { return qHTML(it.q, i, store.get(i), it.tag, false, it.jumps); }).join("");
     update();
 
-    return {
+    var api = {
       submit: function () { submit(false); },
-      destroy: function () { clearInterval(timerId); },
+      destroy: function () {
+        dead = true;
+        clearInterval(timerId);
+        var k = active.indexOf(api);
+        if (k >= 0) active.splice(k, 1);
+      },
       stats: stats
     };
+    active.push(api);
+    return api;
   }
 
-  return { render: render, arNum: arNum, fixBidi: fixBidi, plain: plain };
+  /* كل نسخة اختبار شغالة. الشاشة بتتبدّل بـinnerHTML، فالمؤقت القديم كان بيفضل شغال
+     وبيسلّم امتحان من جلسة اتتركت. render() في app.js بينضّفهم قبل أي شاشة جديدة. */
+  var active = [];
+  function destroyAll() {
+    while (active.length) active[0].destroy();
+  }
+
+  return { render: render, destroyAll: destroyAll, arNum: arNum, fixBidi: fixBidi, plain: plain };
 })();

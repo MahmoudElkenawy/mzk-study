@@ -392,6 +392,9 @@ window.AudioEngine = (function () {
       : (cfg.blocks || []);
     file.idx = -1;
     file.info = cfg;
+    /* مكان الاستكمال بيتحفظ هنا ويتطبّق أول مرة بس: زر التشغيل كان بينادي
+       fileSeek(0) فبيرجّع لأول الملف رغم إن الشاشة بتقول «هيكمّل من …». */
+    file.resumeAt = (cfg.start > 0 ? cfg.start : 0);
     var a = document.getElementById("lec-audio");
     if (!a) {
       a = document.createElement("audio");
@@ -428,6 +431,8 @@ window.AudioEngine = (function () {
   }
   function fileSeek(i, at) {
     if (!file.el) return;
+    var rAt = file.resumeAt || 0;
+    file.resumeAt = 0;
     var b = file.blocks[Math.max(0, Math.min(i, file.blocks.length - 1))];
     if (!b) return;
     if (file.clips) {
@@ -442,7 +447,7 @@ window.AudioEngine = (function () {
       hooks.onState({});
       return;
     }
-    file.el.currentTime = b.t;
+    file.el.currentTime = (i === 0 && !at && rAt > 0) ? rAt : b.t;
     file.el.playbackRate = rate;
     file.idx = -1;
     fileHighlight(Math.max(0, Math.min(i, file.blocks.length - 1)));
@@ -552,6 +557,7 @@ window.AudioEngine = (function () {
     fileDur: function () { return file.dur; },
     fileTime: function () { return file.el ? (file.el.currentTime || 0) : 0; },
     fileSeek: fileSeek,
+    clearResume: function () { file.resumeAt = 0; },
     queueCount: function () { return queue.length; },
     current: current,
     blocks: function () { return blocks; }

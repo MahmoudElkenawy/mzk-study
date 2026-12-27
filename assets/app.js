@@ -5,14 +5,9 @@
   "use strict";
 
   var S = window.STUDY || { subjects: [] };
-  /* اسم المنصة في مكان واحد: عدد المواد بيتغيّر، فالوصف مابيذكرش رقم. */
-  var APP_TAG = "منصة مواد الفرقة الأولى";
-  var APP_NAME = "FCIS Study · " + APP_TAG;
-  /* خرائط الإنجليزي بتتقرأ وقت الاستخدام مش وقت التحميل: في التطبيق الرقيق
-     المادة بتتحقن بعد ما الملف ده يشتغل، فالكائن اللي بنمسكه هنا بيبقى فاضي. */
-  function enMap() { return window.STUDY_EN || {}; }
+  var EN = window.STUDY_EN || {};
   /* دمج الأسئلة الإنجليزية: qAr/optsAr/whyAr بتتحفظ كسطر عربي مساند */
-  function mergeQuizEn() {
+  (function mergeQuizEn() {
     var QZ = window.STUDY_EN_QUIZ || {};
     (S.subjects || []).forEach(function (subj) {
       (subj.lectures || []).forEach(function (L) {
@@ -21,24 +16,22 @@
         L.quiz.forEach(function (q, i) {
           var e = map[i];
           if (!e) return;
-          /* كل سطر بيتحفظ مرة واحدة: الدمج بيتنادى تاني بعد كل تبديل نسخة */
-          if (e.q) { if (q.qAr == null) q.qAr = q.q; q.q = e.q; }
+          if (e.q) { q.qAr = q.q; q.q = e.q; }
           if (e.opts) {
-            if (!q.optsAr) {
-              q.optsAr = q.opts.map(function (o) {
-                return String(o).replace(/\s*[A-Za-z][A-Za-z0-9+'\u2019\-\s]*$/, "").trim();
-              });
-            }
+            q.optsAr = q.opts.map(function (o) {
+              return String(o).replace(/\s*[A-Za-z][A-Za-z0-9+'\u2019\-\s]*$/, "").trim();
+            });
             q.opts = e.opts;
           }
-          if (e.why) { if (q.whyAr == null) q.whyAr = q.why; q.why = e.why; }
+          if (e.why) { q.whyAr = q.why; q.why = e.why; }
         });
       });
     });
-  }
-  mergeQuizEn();
-  window.MZKMergeQuizEn = mergeQuizEn;
+  })();
   var LS = "mzk.v2";
+  /* لما المستخدم يمسح كل التقدم: بنمنع أي كتابة بعد كده، لأن beforeunload كان
+     بيكتب الحالة تاني في المفتاحين، والقارئ بيرجع للنسخة الاحتياطية لو الأساسي ناقص. */
+  var SUPPRESS = false;
   var view = document.getElementById("view");
   var sideEl = document.getElementById("side");
   var readbar = document.getElementById("readbar");
@@ -46,13 +39,7 @@
   /* ---------------- state ---------------- */
   var DEF = {
     theme: "dark", palette: "teal", fs: 16, voice: "", rate: 1, mode: "full", autoScroll: true,
-    last: null, prog: {}, tests: {}, bm: [], notes: [], quick: {},
-    /* النسخ: ver = النسخة اللي بيتذاكر منها (فاضية = الأخيرة)،
-       pv = النسخة اللي state.prog بتاعتها، vprog = تقدم النسخ القديمة،
-       vmeta = اتفتحت/آخر فتح/عدد الفتحات لكل نسخة */
-    ver: {}, pv: {}, vprog: {}, vmeta: {},
-    /* المؤسسات: كل واحدة فاتحة ولا مقفولة في القايمة (بتتحفظ) */
-    inst: {}
+    last: null, prog: {}, tests: {}, bm: [], notes: [], quick: {}
   };
   var state = load();
   var LSB = LS + ".bak";
@@ -80,6 +67,7 @@
     saveT = setTimeout(write, 500);
   }
   function write() {
+    if (SUPPRESS) return;
     try {
       var raw = JSON.stringify(state);
       localStorage.setItem(LS, raw);
@@ -102,8 +90,6 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function arNum(v) { return String(v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
-  /* عزل نص لاتيني (زي 6.5-p1) في مقطع LTR: من غير كده بيتقلب لـ p1-6.5 في واجهة عربية */
-  function iso(s) { return "\u2066" + String(s == null ? "" : s) + "\u2069"; }
   /* عدّ الكميات (محاضرات/دروس/أسئلة): أرقام لاتينية بفاصل آلاف، لأن الصفر العربي ٠ بيتقرأ كنقطة عشرية */
   function cnt(v) {
     var s = String(v == null ? 0 : v);
@@ -132,156 +118,8 @@
     return String(s).replace(/[\u064B-\u0652\u0670\u0640]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
   }
-  /* ---------------- versions: الحالة ---------------- */
-  function packInfo(id) {
-    var idx = (window.PACKS_INDEX && window.PACKS_INDEX.packs) || [];
-    for (var i = 0; i < idx.length; i++) if (idx[i].id === id) return idx[i];
-    var s = subj(id);
-    return (s && s.pack) || null;
-  }
-  function latestVer(id) {
-    if (window.PACKS && typeof window.PACKS.latest === "function") {
-      try { var l = +window.PACKS.latest(id); if (l) return l; } catch (e) {}
-    }
-    var p = packInfo(id);
-    return (p && +p.version) || 1;
-  }
-  function activeVer(id) {
-    var v = state.ver && state.ver[id];
-    return v ? +v : latestVer(id);
-  }
-  function setActiveVer(id, v) {
-    if (!state.ver) state.ver = {};
-    if (+v === latestVer(id)) delete state.ver[id];
-    else state.ver[id] = +v;
-    save(true);
-  }
-  function loadedVerOf(id) {
-    if (window.PACKS && typeof window.PACKS.loadedVersion === "function") {
-      try { return +window.PACKS.loadedVersion(id) || 0; } catch (e) {}
-    }
-    var s = subj(id);
-    return (s && s.lectures && s.lectures.length) ? latestVer(id) : 0;
-  }
-  /* النسخة اللي بتتعرض فعلاً: الاختيار لو موجود على الجهاز، وإلا الأخيرة.
-     كاش لكل رسمة عشان pget بتتنادى لكل محاضرة. */
-  var dvCache = null;
-  /* كاش حالة النسخ في الرسمة الواحدة: dv وsubjectState وinstalledVer بيسألوا
-     الحاوية عن نفس (المادة، النسخة) — نسأل مرة واحدة ونشارك الإجابة. */
-  var stCache = null;
-  function pkStatus(id, v) {
-    if (!window.PACKS) return null;
-    if (!stCache) stCache = {};
-    var k = id + "@" + (+v);
-    if (Object.prototype.hasOwnProperty.call(stCache, k)) return stCache[k];
-    var st = null;
-    try { st = window.PACKS.status(id, +v); } catch (e) { st = null; }
-    stCache[k] = st;
-    return st;
-  }
-  function dv(id) {
-    if (!dvCache) dvCache = {};
-    if (dvCache[id] != null) return dvCache[id];
-    var latest = latestVer(id);
-    var av = activeVer(id);
-    var out = latest;
-    if (av !== latest && window.PACKS) {
-      var st = null;
-      st = pkStatus(id, av);
-      if (st && (st.state === "present" || st.state === "preparing" || st.state === "downloading")) out = av;
-    }
-    dvCache[id] = out;
-    return out;
-  }
-  /* تقدم كل نسخة في مكانه: النسخة الأخيرة في state.prog زي الأول،
-     والقديمة في state.vprog. لو النسخة الأخيرة اتغيّرت، التقدم القديم
-     بيتنقل لنسخته الحقيقية بدل ما يتحسب على الجديدة. */
-  function progBucket(id, v) {
-    var latest = latestVer(id);
-    if (+v === latest) {
-      if (state.pv[id] == null) state.pv[id] = latest;
-      if (state.pv[id] !== latest) {
-        var old = state.prog[id];
-        if (old && Object.keys(old).length) {
-          state.vprog[id] = state.vprog[id] || {};
-          state.vprog[id][state.pv[id]] = old;
-        }
-        state.prog[id] = {};
-        state.pv[id] = latest;
-      }
-      return state.prog[id] || (state.prog[id] = {});
-    }
-    state.vprog[id] = state.vprog[id] || {};
-    return state.vprog[id][v] || (state.vprog[id][v] = {});
-  }
-  function rawBucket(id, v) {
-    if (+v === latestVer(id)) { progBucket(id, v); return state.prog[id] || {}; }
-    return (state.vprog[id] || {})[v] || {};
-  }
-  function verCounts(id, v) {
-    var s = subj(id);
-    if (s && s.lectures && s.lectures.length && loadedVerOf(id) === +v) {
-      var sec = 0, q = 0;
-      s.lectures.forEach(function (L) { sec += L.sections.length; q += L.quiz.length; });
-      return { lectures: s.lectures.length, sections: sec, questions: q };
-    }
-    var m = (state.vmeta[id] || {})[v];
-    if (m && m.counts) return m.counts;
-    var rec = window.PACKS && typeof window.PACKS.versionInfo === "function" ? window.PACKS.versionInfo(id, v) : null;
-    return (rec && rec.counts) || null;
-  }
-  function verPct(id, v) {
-    var c = verCounts(id, v);
-    var store = rawBucket(id, v);
-    var seen = 0, qa = 0;
-    for (var n in store) {
-      var p = store[n] || {};
-      seen += Object.keys(p.seen || {}).length;
-      qa += Object.keys(p.qa || {}).length;
-    }
-    var total = c ? ((+c.sections || 0) + (+c.questions || 0)) : 0;
-    if (!total) return (seen + qa) ? 0 : null;
-    return Math.max(0, Math.min(100, Math.round((seen + qa) / total * 100)));
-  }
-  function verMeta(id, v) {
-    var m = (state.vmeta[id] || {})[v];
-    return m || null;
-  }
-  var openedNow = {};
-  function markOpened(id, v) {
-    var k = id + "@" + v;
-    if (openedNow[k]) return;
-    openedNow[k] = 1;
-    state.vmeta[id] = state.vmeta[id] || {};
-    var m = state.vmeta[id][v] || (state.vmeta[id][v] = { opens: 0 });
-    m.opens = (m.opens || 0) + 1;
-    if (!m.first) m.first = Date.now();
-    m.last = Date.now();
-    var c = verCounts(id, v);
-    if (c) m.counts = c;
-    save();
-  }
-  function fmtDate(ts) {
-    if (!ts) return "";
-    var d = new Date(ts);
-    var M = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-    return arNum(d.getDate()) + " " + M[d.getMonth()] + " " + arNum(d.getFullYear());
-  }
-  function fmtWhen(ts) {
-    if (!ts) return "";
-    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
-    var ap = h < 12 ? "ص" : "م";
-    h = h % 12; if (!h) h = 12;
-    return fmtDate(ts) + " · " + arNum(h) + ":" + arNum(m < 10 ? "0" + m : m) + " " + ap;
-  }
-  function mbOf(bytes) {
-    if (!bytes) return "";
-    return (Math.round(bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا";
-  }
-
   function pget(sid, n) {
-    var s = progBucket(sid, dv(sid));
+    var s = state.prog[sid] || (state.prog[sid] = {});
     var p = s[n] || (s[n] = { seen: {}, qa: {}, y: 0, at: 0 });
     if (!p.seen) p.seen = {};
     if (!p.qa) p.qa = {};
@@ -363,9 +201,7 @@
     programming: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     english: '<text x="12" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="Georgia,serif">Aa</text>'
   };
-  /* أي مادة جديدة من غير أيقونة بتاخد أيقونة كتاب، مش مربع فاضي */
-  var GLYPH_FALLBACK = '<path d="M6 4.5h8.5L19 9v10.5H6z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M14 4.5V9h4.5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M9 13h6M9 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
-  function glyph(id) { return '<svg viewBox="0 0 24 24">' + (GLYPH[id] || GLYPH_FALLBACK) + "</svg>"; }
+  function glyph(id) { return '<svg viewBox="0 0 24 24">' + (GLYPH[id] || "") + "</svg>"; }
 
   /* ---------------- router ---------------- */
   function parse() {
@@ -375,7 +211,6 @@
     if (p[0] === "s" && p[1]) {
       var s = subj(p[1]);
       if (!s) return { v: "home" };
-      if (p[2] === "versions") return { v: "versions", s: s };
       if (p[2] === "l" && p[3]) return { v: "chapter", s: s, n: parseInt(toEn(p[3]), 10), sec: p[4] ? decodeURIComponent(p[4]) : null };
       return { v: "subject", s: s };
     }
@@ -389,90 +224,16 @@
   }
 
   /* ---------------- sidebar ---------------- */
-  /* المؤسسات من الكتالوج. الافتراضي: اللي الكتالوج قال عليه open،
-     وبعد كده اللي المستخدم فتحه أو قفله هو اللي يمشي. */
-  function instList() {
-    try {
-      if (window.PACKS && typeof window.PACKS.institutions === "function") return window.PACKS.institutions();
-    } catch (e) {}
-    return [{ id: "mansoura", name: "جامعة المنصورة", open: true, empty: "" }];
-  }
-  function instOf(id) {
-    try {
-      if (window.PACKS && typeof window.PACKS.instOf === "function") return window.PACKS.instOf(id);
-    } catch (e) {}
-    var l = instList();
-    return l[0].id;
-  }
-  function instOpen(x) {
-    var m = state.inst || {};
-    if (Object.prototype.hasOwnProperty.call(m, x.id)) return !!m[x.id];
-    return !!x.open;
-  }
-  function toggleInst(id) {
-    if (!id) return;
-    var cur = null;
-    for (var i = 0, l = instList(); i < l.length; i++) if (l[i].id === id) cur = l[i];
-    if (!cur) return;
-    state.inst = state.inst || {};
-    state.inst[id] = !instOpen(cur);
-    save(true);
-    /* في الرئيسية بنعيد رسم الصفحة (المجموعات جزء منها)، وفي أي مكان تاني
-       القايمة بس. render مش بتنقّل، فالسكرول مكانه ما بيتحركش. */
-    if (parse().v === "home" || parse().v === "exam") render();
-    else renderSide(parse());
-  }
-
-  /* مصدر واحد للمجموعات: القايمة والرئيسية بيقروا من هنا، فمستحيل يتفرقوا. */
-  function subjectGroups() {
-    var insts = instList();
-    var groups = {}, order = [];
-    insts.forEach(function (x) { groups[x.id] = []; order.push(x); });
-    S.subjects.forEach(function (s) {
-      var k = instOf(s.id);
-      if (!groups[k]) { groups[k] = []; order.push({ id: k, name: k, open: false, empty: "" }); }
-      groups[k].push(s);
-    });
-    return order.map(function (x) { return { inst: x, list: groups[x.id] || [] }; });
-  }
-
-  /* رأس المجموعة: نفس الشكل في القايمة وفي الرئيسية */
-  function instHead(x, n) {
-    var open = instOpen(x);
-    return '<button type="button" class="inst' + (open ? " open" : "") + '" data-inst="' + esc(x.id) + '"' +
-      ' aria-expanded="' + (open ? "true" : "false") + '">' +
-      '<span class="iname">' + esc(x.name) + '</span>' +
-      '<span class="icount">' + cnt(n) + '</span>' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
-      '</button>';
-  }
-
   function renderSide(r) {
-    var h = '<h4>المواد</h4>';
-    subjectGroups().forEach(function (g) {
-      var x = g.inst, list = g.list;
-      var open = instOpen(x);
-      h += instHead(x, list.length);
-      if (!open) return;
-      if (!list.length) {
-        h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
-        return;
-      }
-      h += '<ul class="snav">';
-      list.forEach(function (s) {
-        var on = (r.s && r.s.id === s.id) ? " on" : "";
-        /* نفس قاعدة الكارت: الحالة من اللي على الجهاز فعلاً، مش من «محقونة ولا لأ» */
-        var stt = subjectState(s);
-        var c = catalogCounts(s);
-        var n = (stt === "ready") ? s.lectures.length : ((c && c.lectures) ? c.lectures : "·");
-        var tag = "";
-        if (stt === "absent") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(تنزيل)</span>';
-        else if (stt === "downloading") tag = ' <span style="font-size:10.5px;color:var(--ink3)">(بتنزّل)</span>';
-        h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
-          n + '</span><span>' + esc(s.short || s.name) + tag + '</span></a></li>';
-      });
-      h += "</ul>";
+    var h = '<h4>المواد</h4><ul class="snav">';
+    S.subjects.forEach(function (s) {
+      var on = (r.s && r.s.id === s.id) ? " on" : "";
+      h += '<li><a class="' + on.trim() + '" href="#/s/' + s.id + '"><span class="n">' +
+        (s.ready ? s.lectures.length : "·") + '</span><span>' + esc(s.short || s.name) +
+        (s.ready ? "" : ' <span style="font-size:10.5px;color:var(--ink3)">' +
+          ((window.PACKS && window.PACKS.status(s.id).state !== "present") ? "(تنزيل)" : "(قريبًا)") + '</span>') + '</span></a></li>';
     });
+    h += "</ul>";
 
     if (r.s && r.s.ready) {
       h += '<h4>محاضرات ' + esc(r.s.short || r.s.name) + "</h4><ul class=\"snav\">";
@@ -510,162 +271,17 @@
   }
 
   /* ---------------- dashboard ---------------- */
-  /* أرقام المادة من الكتالوج: صح حتى لو المحتوى مش محقون لسه */
-  function catalogCounts(s) {
-    var rec = null;
-    try {
-      if (window.PACKS && typeof window.PACKS.versionInfo === "function") rec = window.PACKS.versionInfo(s.id, dv(s.id));
-      if (!rec && window.PACKS && typeof window.PACKS.info === "function") rec = window.PACKS.info(s.id);
-    } catch (e) { rec = null; }
-    return (rec && rec.counts) || (s.pack && s.pack.counts) || null;
-  }
-  /* حالة المادة الحقيقية: محقونة / على الجهاز بس مش محقونة / بتتنزّل / محتاجة تنزيل */
-  function subjectState(s) {
-    if (s.lectures && s.lectures.length) return "ready";
-    var pk = null;
-    try { pk = pkStatus(s.id, dv(s.id)); } catch (e) { pk = null; }
-    if (!pk) return "ready";
-    if (pk.state === "present" || pk.state === "preparing") return "present";
-    if (pk.state === "downloading") return "downloading";
-    if (pk.canLoad) return "web";        /* على الموقع: ملفات النسخة على السيرفر، بتتحمّل عند الفتح */
-    return "absent";
-  }
-  function countsLine(c) {
-    var out = [];
-    if (!c) return "";
-    if (c.lectures) out.push('<span>' + cnt(c.lectures) + ' محاضرة</span>');
-    if (c.questions) out.push('<span>·</span><span>' + cnt(c.questions) + ' سؤال</span>');
-    if (c.audio) out.push('<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(c.audio) + ' من ' + cnt(c.lectures || c.audio) + '</span>');
-    return out.join("");
-  }
-
-  /* عدد المواد في الرئيسية: إجمالي الكتالوج كله. مش بيتأثر بفتح أو قفل أي
-     مجموعة في القايمة — عدد كل مجموعة مكانه في راسها. */
-  function catalogTotal() {
-    var n = (S.subjects || []).length;
-    try {
-      if (window.PACKS && typeof window.PACKS.list === "function") {
-        var l = window.PACKS.list().length;
-        if (l > n) n = l;
-      }
-    } catch (e) {}
-    return n;
-  }
-
-  /* ---------------- عزل اللاتيني والرياضي داخل نص عربي ----------------
-     في نص عربي، مقطع زي «−(1/2) sin 2x + C» بيتقلب: الإشارة والكسر يروحوا
-     الناحية التانية، وفي سؤال اختيار ده يخلي الصح يبان غلط. القاعدة هنا
-     مرة واحدة لكل باك: أي مقطع فيه حروف لاتينية أو أرقام جوه سؤال أو اختيار
-     أو تفسير أو إجابة بيتحط في <bdi dir="ltr">، فاتجاهه مايتأثرش باتجاه السطر. */
-  var BIDI_TARGETS = ".q,.opt,.exp,.answer,.qar,.num-in,.content .example .q,.content .card .q";
-  var BIDI_RUN = new RegExp("[A-Za-z0-9\\u0370-\\u03FF\\u0410-\\u044F" +
-    "\\u2212\\u00B1\\u00D7\\u00F7\\u2264\\u2265\\u2260\\u2248\\u221A\\u221E\\u222B\\u2211" +
-    "\\u2070-\\u209F\\u2080-\\u209C" +
-    "+\\-*/^=<>()\\[\\]{}.|,:\u00B7%\u00B0\u2032\u2033 ]+", "g");
-
-  function bidiRuns(el) {
-    if (!el || el.nodeType !== 1) return;
-    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [], n;
-    while ((n = walker.nextNode())) {
-      var par = n.parentNode;
-      if (!par) continue;
-      var tag = par.nodeName;
-      if (tag === "BDI" || tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") continue;
-      if (par.getAttribute && par.getAttribute("dir")) continue;
-      if (!n.nodeValue || !/[A-Za-z0-9]/.test(n.nodeValue)) continue;
-      nodes.push(n);
-    }
-    for (var k = 0; k < nodes.length; k++) {
-      var t = nodes[k], v = t.nodeValue, m, last = 0, any = false;
-      var frag = document.createDocumentFragment();
-      BIDI_RUN.lastIndex = 0;
-      while ((m = BIDI_RUN.exec(v))) {
-        var run = m[0];
-        /* لازم يكون فيه حرف أو رقم فعلاً، ومش مجرد مسافة أو قوس */
-        if (!/[A-Za-z0-9]/.test(run)) continue;
-        if (run.replace(/[^A-Za-z0-9]/g, "").length === 0) continue;
-        /* المسافات على الطرفين تفضل بره العزل، عشان الفصل بين الكلام يفضل طبيعي */
-        var lead = run.match(/^ +/), trail = run.match(/ +$/);
-        var pre = lead ? lead[0] : "", post = trail ? trail[0] : "";
-        var core = run.slice(pre.length, run.length - post.length);
-        if (!core) continue;
-        var at = m.index;
-        if (pre) { frag.appendChild(document.createTextNode(pre)); at += pre.length; }
-        if (at > last) frag.appendChild(document.createTextNode(v.slice(last, at)));
-        var b = document.createElement("bdi");
-        b.setAttribute("dir", "ltr");
-        b.textContent = core;
-        frag.appendChild(b);
-        if (post) frag.appendChild(document.createTextNode(post));
-        last = m.index + run.length;
-        any = true;
-      }
-      if (!any) continue;
-      if (last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
-      t.parentNode.replaceChild(frag, t);
-    }
-  }
-
-  function isolateRuns(root) {
-    if (!root || !root.querySelectorAll) return;
-    var els = root.querySelectorAll(BIDI_TARGETS);
-    for (var i = 0; i < els.length; i++) bidiRuns(els[i]);
-  }
-
-  /* كارت المادة في الرئيسية */
-  function subjCard(s) {
-      var stt = subjectState(s);
-      var best = bestOf(s.id);
-      var pk = null;
-      try { pk = pkStatus(s.id, dv(s.id)); } catch (e) { pk = null; }
-      var pct = verPct(s.id, dv(s.id));
-      if (pct == null) pct = 0;
-      var c = (stt === "ready")
-        ? { lectures: s.lectures.length, questions: s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0), audio: audioN(s) }
-        : catalogCounts(s);
-      var pkMb = (pk && pk.bytes) ? mbOf(pk.bytes) : "";
-      var pill, pillCls, meta;
-      if (stt === "ready" || stt === "present" || stt === "web") {
-        pillCls = "live";
-        pill = (stt === "ready" && pct) ? "كمّلت " + arNum(pct) + "٪" : "جاهزة";
-        meta = countsLine(c);
-        if (best != null) meta += '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>';
-      } else if (stt === "downloading") {
-        pillCls = "soon"; pill = "بتنزّل";
-        meta = '<span>بتنزّل دلوقتي' + (pkMb ? ' · ' + pkMb : '') + '</span>';
-      } else {
-        pillCls = "soon";
-        var canGet = !!(pk && (pk.canDownload || pk.canLoad));
-        pill = canGet ? "تنزيل" : "مش متاحة";
-        meta = canGet
-          ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>'
-          : '<span>مش على الجهاز ومش متاحة للتنزيل دلوقتي</span>';
-      }
-      return '<a class="subcard" href="#/s/' + s.id + '">' +
-        '<div class="ico">' + glyph(s.id) + '</div>' +
-        '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
-        '<div class="meta"><span class="pill ' + pillCls + '">' + pill + '</span>' + meta + '</div>' +
-        ((stt === "ready" || stt === "present" || stt === "web") ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
-  }
-
   function vHome() {
+    var ready = readySubjects();
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
-    S.subjects.forEach(function (s) {
-      var stt = subjectState(s);
-      if (stt !== "ready" && stt !== "present" && stt !== "web") return;
-      if (stt === "ready") {
-        nLec += s.lectures.length;
-        nAudio += audioN(s);
-        s.lectures.forEach(function (L) { nQ += L.quiz.length; nSec += L.sections.length; });
-      } else {
-        var c = catalogCounts(s) || {};
-        nLec += +c.lectures || 0; nQ += +c.questions || 0; nSec += +c.sections || 0; nAudio += +c.audio || 0;
-      }
+    ready.forEach(function (s) {
+      nLec += s.lectures.length;
+      nAudio += audioN(s);
+      s.lectures.forEach(function (L) { nQ += L.quiz.length; nSec += L.sections.length; });
     });
     var last = lastPlace();
     var h = '<section class="hero"><h1>أهلاً بيك</h1>' +
-      '<p>' + APP_NAME + ': شرح كامل لكل محاضرة، أسئلة بتصحيح وتفسير، ' +
+      '<p>منصة مذاكرة للمواد الستة: شرح كامل لكل محاضرة، أسئلة بتصحيح وتفسير، ' +
       'وقراءة صوتية بتظليل الفقرة اللي بتتقال. كل حاجة بتتحفظ على جهازك وبتشتغل أوفلاين.</p>' +
       '<div class="row">' +
       (last ? '<a class="btn primary" href="#/s/' + last.s.id + '/l/' + last.L.n + '" data-resume="1">' + ico("play") +
@@ -680,175 +296,38 @@
       '<span class="stat">التقدم محفوظ على الجهاز</span>' +
       '</div></section>';
 
-    h += '<h2 class="h2">المواد <small>' + cnt(catalogTotal()) + ' مواد</small></h2>';
-    /* نفس مجموعات القايمة بالظبط، من نفس الدالة */
-    subjectGroups().forEach(function (g) {
-      var x = g.inst, list = g.list, open = instOpen(x);
-      h += '<section class="instgroup">' + instHead(x, list.length);
-      if (open) {
-        if (!list.length) {
-          h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
-        } else {
-          h += '<div class="subs">' + list.map(subjCard).join("") + '</div>';
-        }
-      }
-      h += '</section>';
+    h += '<h2 class="h2">المواد <small>' + cnt(S.subjects.length) + ' مواد</small></h2><div class="subs">';
+    S.subjects.forEach(function (s) {
+      var pct = s.ready ? subjPct(s) : 0;
+      var best = bestOf(s.id);
+      var pk = window.PACKS ? window.PACKS.status(s.id) : null;
+      var absent = !!(pk && pk.state !== "present");
+      var pkMb = (pk && pk.bytes) ? (Math.round(pk.bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا" : "";
+      var meta = s.ready
+        ? '<span>' + cnt(s.lectures.length) + ' محاضرة</span><span>·</span><span>' +
+          cnt(s.lectures.reduce(function (a, L) { return a + L.quiz.length; }, 0)) + ' سؤال</span>' +
+          (audioN(s) ? '<span>·</span><span style="color:var(--teal-t)">صوت ' + cnt(audioN(s)) + ' من ' + cnt(s.lectures.length) + '</span>' : '') +
+          (best != null ? '<span>·</span><span>أفضل نتيجة ' + arNum(best) + '٪</span>' : '')
+        : (absent ? '<span>محتاجة تنزيل' + (pkMb ? ' · ' + pkMb : '') + '</span>' : '<span>مش متبنية في المرحلة دي</span>');
+      h += '<a class="subcard" href="#/s/' + s.id + '">' +
+        '<div class="ico">' + glyph(s.id) + '</div>' +
+        '<h3>' + esc(s.name) + ' <em>' + esc(s.en) + '</em></h3>' +
+        '<div class="meta"><span class="pill ' + (s.ready ? "live" : "soon") + '">' +
+        (s.ready ? (pct ? "كمّلت " + arNum(pct) + "٪" : "جاهزة") : (absent ? "تنزيل" : "المرحلة الجاية")) + '</span>' + meta + '</div>' +
+        (s.ready ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</a>';
     });
-    h += '<p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
+    h += '</div><p class="foot">الأسئلة اللي جوه المنصة تدريبية ومبنية على المحتوى، مش أسئلة امتحانات رسمية.</p>';
     return h;
-  }
-
-  /* ---------------- versions: الشاشة ---------------- */
-  var vBusy = {};   /* id@v -> {phase:"opening"} أو {err:"..."} */
-
-  function verStatus(s, v) {
-    var st = window.PACKS ? window.PACKS.status(s.id, v) : null;
-    var b = vBusy[s.id + "@" + v];
-    if (b && b.err) return { state: "error", msg: b.err, bytes: (st && st.bytes) || 0 };
-    if (b && b.phase === "opening") return { state: "preparing", bytes: (st && st.bytes) || 0 };
-    return st || { state: "absent", bytes: 0, canDownload: false };
-  }
-
-  function vRow(s, rec, latest, show) {
-    var v = +rec.version;
-    var st = verStatus(s, v);
-    var meta = verMeta(s.id, v);
-    var pct = verPct(s.id, v);
-    var isLatest = v === latest;
-    var chosen = v === activeVer(s.id);
-    var isShow = v === show;
-    var counts = rec.counts || {};
-    var bits = [];
-    if (counts.lectures) bits.push(cnt(counts.lectures) + " محاضرة");
-    if (counts.sections) bits.push(cnt(counts.sections) + " درس");
-    if (counts.questions) bits.push(cnt(counts.questions) + " سؤال");
-
-    var h = '<div class="vrow' + (isShow ? ' on' : '') + '" data-v="' + v + '">';
-    h += '<div class="vhead"><b>نسخة ' + arNum(v) + '</b>' +
-      (isLatest ? '<span class="vtag latest">latest</span>' : '') +
-      (isShow ? '<span class="vtag act">بتذاكر منها دلوقتي</span>'
-              : (chosen ? '<span class="vtag wait">مختارة · مش على الجهاز</span>' : '')) +
-      (st.state === "present" ? '<span class="vtag have">على الجهاز</span>' : '') +
-      '</div>';
-    if (bits.length) h += '<div class="vline">' + bits.join(" · ") + '</div>';
-    if (rec.at) h += '<div class="vline dim">نُشرت ' + fmtDate(rec.at) + (rec.notes ? ' · <bdi>' + esc(rec.notes) + '</bdi>' : '') + '</div>';
-    else if (rec.notes) h += '<div class="vline dim"><bdi>' + esc(rec.notes) + '</bdi></div>';
-    var opened = !!(meta && meta.last);
-    h += '<div class="vline">' + (opened
-      ? 'اتفتحت قبل كده · آخر فتح ' + fmtWhen(meta.last)
-      : 'لسه ما اتفتحتش') + '</div>';
-    if (pct != null && pct > 0) {
-      h += '<div class="vprog"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + arNum(pct) + '٪</span></div>';
-    } else if (opened) {
-      h += '<div class="vline dim">' + (pct === 0 ? 'لسه ما بدأتش في النسخة دي' : 'مفيش تقدم محسوب في النسخة دي') + '</div>';
-    }
-    var acts = "";
-    if (st.state === "downloading") {
-      var p2 = (typeof st.pct === "number" && st.pct >= 0) ? st.pct : -1;
-      h += '<div class="vprog"><div class="bar"><i style="width:' + (p2 >= 0 ? p2 : 8) + '%"></i></div><span>' +
-        (p2 >= 0 ? arNum(p2) + "٪" : "بنستنى…") + '</span></div>';
-      h += '<div class="vline">بتنزّل دلوقتي — سيب الصفحة مفتوحة.</div>';
-    } else if (st.state === "preparing") {
-      h += '<div class="vline">بنجهّزها…</div>';
-    } else if (st.state === "error") {
-      h += '<div class="vline bad">' + esc(st.msg || "النسخة دي ما فتحتش.") + '</div>';
-      acts += '<button class="btn sm primary" data-open="' + v + '">حاول تاني</button>';
-    } else if (st.state === "present") {
-      acts += isShow
-        ? '<a class="btn sm primary" href="#/s/' + s.id + '">كمّل فيها</a>'
-        : '<button class="btn sm primary" data-open="' + v + '">افتح</button>';
-      if (!isLatest && !isShow && st.canDelete) acts += '<button class="btn sm ghost" data-del="' + v + '">امسح</button>';
-    } else if (st.canDownload) {
-      var mb = mbOf(st.bytes || rec.bytes);
-      acts += '<button class="btn sm primary" data-open="' + v + '">نزّل وافتح' + (mb ? " · " + mb : "") + '</button>';
-    } else if (st.canLoad) {
-      acts += '<button class="btn sm primary" data-open="' + v + '">افتح</button>';
-    } else {
-      h += '<div class="vline dim">النسخ القديمة محتاجة تحديث التطبيق.</div>';
-    }
-    if (acts) h += '<div class="row vact">' + acts + '</div>';
-    return h + '</div>';
-  }
-
-  function vVersions(s) {
-    var list = (window.PACKS && typeof window.PACKS.versions === "function") ? window.PACKS.versions(s.id) : [];
-    var latest = latestVer(s.id);
-    var show = dv(s.id);
-    var h = '<section class="phead"><div class="kick">Versions · ' + esc(s.en || "") + '</div>' +
-      '<h1>نسخ ' + esc(s.short || s.name) + '</h1>' +
-      '<p>كل نسخة ليها تقدمها وآخر فتح ليها لوحدها. النسخة الأخيرة هي اللي بتتحمّل عادي، ' +
-      'والقديمة بتتحمّل لما تفتحها بس، عشان المساحة.</p></section>';
-    if (!list.length) {
-      return h + '<div class="empty"><h3>مفيش نسخ معروفة</h3>' +
-        '<p>لسه مفيش فهرس نسخ للمادة دي. النسخة اللي على جهازك شغالة عادي.</p>' +
-        '<p style="margin-top:12px"><a class="btn ghost sm" href="#/s/' + s.id + '">رجوع للمادة</a></p></div>';
-    }
-    h += '<div class="vlist">' + list.map(function (r) { return vRow(s, r, latest, show); }).join("") + '</div>';
-    h += '<p class="foot">التقدم محفوظ لكل نسخة لوحدها. لو مسحت نسخة، تقدمها بيفضل، ولو نزّلتها تاني بتكمل من نفس المكان.</p>';
-    h += '<p style="margin-top:6px"><a class="btn ghost sm" href="#/s/' + s.id + '">رجوع للمادة</a></p>';
-    return h;
-  }
-
-  function wireVersions(s) {
-    var box = document.querySelector(".vlist");
-    if (!box) return;
-    box.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-open],[data-del]");
-      if (!t) return;
-      if (t.hasAttribute("data-del")) { delVersion(s, +t.getAttribute("data-del")); return; }
-      openVersion(s, +t.getAttribute("data-open"), t);
-    });
-  }
-
-  function openVersion(s, v, btn) {
-    var k = s.id + "@" + v;
-    var prev = state.ver[s.id];
-    vBusy[k] = { phase: "opening" };
-    if (btn) { btn.disabled = true; btn.textContent = "بنجهّز…"; }
-    setActiveVer(s.id, v);
-    dvCache = null;
-    var p = window.PACKS ? window.PACKS.open(s.id, v) : Promise.reject(new Error("no packs"));
-    p.then(function () {
-      vBusy[k] = null;
-      /* التنقل نفسه بيرسم؛ بنرسم بإيدينا بس لو إحنا واقفين على نفس المسار */
-      if (location.hash !== "#/s/" + s.id) location.hash = "#/s/" + s.id;
-      else render();
-    }).catch(function (err) {
-      vBusy[k] = { err: (err && err.message === "download")
-        ? "التنزيل ما خلصش. جرّب تاني."
-        : "النسخة دي ما فتحتش. جرّب تاني." };
-      /* الاختيار يرجع زي ما كان لو الفتح فشل */
-      if (prev == null) delete state.ver[s.id]; else state.ver[s.id] = prev;
-      save(true);
-      dvCache = null;
-      render();
-    });
-  }
-
-  function delVersion(s, v) {
-    var rec = (window.PACKS && window.PACKS.versionInfo) ? window.PACKS.versionInfo(s.id, v) : null;
-    var mb = mbOf((rec && rec.bytes) || 0);
-    if (!confirm("هتمسح نسخة " + arNum(v) + " من الجهاز" + (mb ? " (" + mb + ")" : "") +
-      ". تقدمها بيفضل محفوظ، ولو فتحتها تاني هتنزّلها من جديد. متأكد؟")) return;
-    var ok = false;
-    try { ok = !!(window.PACKS && window.PACKS.remove(s.id, v)); } catch (e) { ok = false; }
-    if (!ok) { alert("المسح مش متاح في النسخة دي."); return; }
-    dvCache = null;
-    render();
   }
 
   /* ---------------- pack (needs download) ---------------- */
   function vPack(s, pk) {
     var p = s.pack || {};
-    var c = pk.counts || p.counts || {};
-    var v = +pk.version || activeVer(s.id);
-    var latest = latestVer(s.id);
-    var old = v !== latest;
+    var c = p.counts || {};
     var bytes = pk.bytes || p.bytes || 0;
-    var mbTxt = mbOf(bytes);
+    var mbTxt = bytes ? (Math.round(bytes / 1048576 * 10) / 10).toFixed(1) + " ميجا" : "";
     var going = pk.state === "downloading";
     var preparing = pk.state === "preparing";
-    var failed = pk.state === "error";
     var pct = typeof pk.pct === "number" ? pk.pct : -1;
     var lines = [];
     if (c.lectures) lines.push(arNum(c.lectures) + " محاضرة");
@@ -856,39 +335,25 @@
     if (c.questions) lines.push(arNum(c.questions) + " سؤال");
     if (c.audio) lines.push(arNum(c.audio) + " مقطع صوتي");
 
-    var title = going ? "بتنزّل دلوقتي"
-      : preparing ? "بنجهّز المادة"
-      : failed ? "النسخة دي ما فتحتش"
-      : (old ? "نسخة " + arNum(v) + " محتاجة تنزيل" : "المادة دي محتاجة تنزيل");
-    var body;
-    if (going) body = "سيب الصفحة مفتوحة لحد ما التنزيل يخلص، وبعدها المادة بتفتح زي أي مادة تانية.";
-    else if (preparing) body = "الملفات موجودة على الجهاز، بنفتحها دلوقتي. لو الشاشة ما اتغيرتش بعد لحظتين، ارجع للرئيسية وافتح المادة تاني.";
-    else if (failed) body = pk.msg || "حصلت مشكلة وإحنا بنفتح النسخة دي.";
-    else body = "محتوى " + (old ? "النسخة دي من المادة" : "المادة") + " مش على الجهاز لسه" +
-      (mbTxt ? "، وحجمه " + mbTxt : "") +
-      ". بيتنزّل مرة واحدة وبيفضل على الجهاز بعد كده، والقراءة الصوتية بتشتغل أوفلاين زيه زي باقي المواد.";
-
     var h = '<section class="phead"><div class="kick">' + esc(s.en || "") + '</div><h1>' + esc(s.name) + '</h1>' +
-      (s.desc ? '<p>' + esc(s.desc) + '</p>' : '') +
-      (old ? '<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="#/s/' + s.id + '/versions">' +
-        ico("list") + ' النسخ · نسخة ' + arNum(v) + ' من ' + arNum(latest) + '</a></div>' : '') +
-      '</section>';
-    h += '<div class="empty"><h3>' + title + '</h3><p>' + body + '</p>';
+      (s.desc ? '<p>' + esc(s.desc) + '</p>' : '') + '</section>';
+    h += '<div class="empty"><h3>' + (going ? "بتنزّل دلوقتي" : (preparing ? "بنجهّز المادة" : "المادة دي محتاجة تنزيل")) + '</h3>' +
+      '<p>' + (going
+        ? "سيب الصفحة مفتوحة لحد ما التنزيل يخلص، وبعدها المادة بتفتح زي أي مادة تانية."
+        : (preparing
+          ? "الملفات موجودة على الجهاز، بنفتحها دلوقتي. لو الشاشة ما اتغيرتش بعد لحظتين، ارجع للرئيسية وافتح المادة تاني."
+          : "محتوى المادة مش على الجهاز لسه" + (mbTxt ? "، وحجمه " + mbTxt : "") +
+            ". بيتنزّل مرة واحدة وبيفضل على الجهاز بعد كده، والقراءة الصوتية بتشتغل أوفلاين زيه زي باقي المواد.")) + '</p>';
     if (lines.length) h += '<p class="note-sm">' + lines.join(" · ") + '</p>';
     if (going || preparing) {
       h += '<div class="prog" style="max-width:420px;margin:16px auto 0"><div class="bar"><i style="width:' +
         (pct >= 0 ? pct : 8) + '%"></i></div><span>' + (preparing ? "بنجهّز…" : (pct >= 0 ? arNum(pct) + "٪" : "بنستنى أول بايت…")) + '</span></div>';
     } else {
-      var label = "", canGo = true;
-      if (failed) label = "حاول تاني";
-      else if (pk.canDownload) label = "نزّل وافتح" + (mbTxt ? " · " + mbTxt : "");
-      else if (pk.canLoad) label = "افتح النسخة";
-      else canGo = false;
       h += '<div class="row" style="justify-content:center;margin-top:16px">' +
-        (canGo
-          ? '<button class="btn primary" id="pkGo">' + ico("down") + ' ' + label + '</button>'
-          : '<span class="note-sm">' + (pk.reason === "container"
-              ? "النسخ القديمة محتاجة تحديث التطبيق. النسخة الأخيرة بس هي المتاحة هنا."
+        (pk.canDownload
+          ? '<button class="btn primary" id="pkGo">' + ico("down") + ' نزّل المادة' + (mbTxt ? ' · ' + mbTxt : '') + '</button>'
+          : '<span class="note-sm">' + (pk.reason === "web"
+              ? "النسخة دي بتفتح المادة من الموقع مباشرة، مش محتاجة تنزيل."
               : "التنزيل بيتعمل من جوه التطبيق.") + '</span>') + '</div>';
       h += '<p class="note-sm" id="pkMsg" style="margin-top:8px"></p>';
     }
@@ -901,26 +366,17 @@
     if (!b) return;
     b.addEventListener("click", function () {
       var msg = document.getElementById("pkMsg");
-      var v = activeVer(s.id);
-      var k = s.id + "@" + v;
+      var ok = !!(window.PACKS && window.PACKS.download(s.id));
+      if (!ok) {
+        if (msg) msg.textContent = "التنزيل مش متاح في النسخة دي.";
+        return;
+      }
       b.disabled = true;
       b.textContent = "بيبدأ التنزيل…";
-      if (msg) msg.textContent = "";
-      vBusy[k] = { phase: "opening" };
-      var p = window.PACKS ? window.PACKS.open(s.id, v) : Promise.reject(new Error("no packs"));
-      p.then(function () {
-        vBusy[k] = null;
-        render();
-      }).catch(function (err) {
-        vBusy[k] = { err: (err && err.message === "download")
-          ? "التنزيل ما خلصش. جرّب تاني بعد شوية."
-          : "النسخة دي ما فتحتش. جرّب تاني." };
-        render();
-      });
       setTimeout(function () {
         if (!document.body.contains(b)) return;
-        var st = window.PACKS ? window.PACKS.status(s.id, v) : null;
-        if (st && (st.state === "downloading" || st.state === "present")) return;
+        var st = window.PACKS ? window.PACKS.status(s.id) : null;
+        if (st && st.state === "downloading") return;
         b.disabled = false;
         b.textContent = "إعادة المحاولة";
         if (msg) msg.textContent = "مفيش رد من خدمة التنزيل. جرّب تاني بعد شوية.";
@@ -930,36 +386,13 @@
 
   /* ---------------- subject ---------------- */
   function vSubject(s) {
-    var latest = latestVer(s.id);
-    var av = activeVer(s.id);
-    var show = dv(s.id);
-    var nVers = (window.PACKS && typeof window.PACKS.versions === "function") ? window.PACKS.versions(s.id).length : 1;
-    var pk = window.PACKS ? window.PACKS.status(s.id, show) : null;
-    var note = "";
-    if (av !== latest && show === latest) {
-      /* النسخة اللي اختارها مش على الجهاز: بنعرض الأخيرة ونقول له */
-      note = '<div class="vnote">' + ico("alert") + '<span>نسخة ' + arNum(av) +
-        ' اللي اخترتها مش على الجهاز، فإنت شايف النسخة الأخيرة (' + arNum(latest) +
-        '). <a href="#/s/' + s.id + '/versions">نزّلها من صفحة النسخ</a>.</span></div>';
+    var pk = window.PACKS ? window.PACKS.status(s.id) : null;
+    if (pk && pk.state === "present" && !(s.lectures && s.lectures.length)) {
+      /* الحاوية بتقول الملفات موجودة بس الصفحة لسه محقنتهم: بنجهّز ونعيد الرسم */
+      if (window.PACKS) window.PACKS.load(s.id).catch(function () {});
+      return vPack(s, { state: "preparing", bytes: pk.bytes || 0, done: 0, total: pk.bytes || 0, pct: -1, canDownload: false });
     }
-    if (pk && (pk.state === "present" || pk.state === "preparing") && loadedVerOf(s.id) !== show) {
-      /* الملفات موجودة بس مش محقونة: بنجهّز ونعيد الرسم */
-      var k = s.id + "@" + show;
-      var busy = vBusy[k];
-      if (busy && busy.err) {
-        return vPack(s, { state: "error", version: show, msg: busy.err, bytes: pk.bytes || 0 });
-      }
-      if (!busy) {
-        vBusy[k] = { phase: "opening" };
-        (window.PACKS ? window.PACKS.open(s.id, show) : Promise.reject(new Error("no packs")))
-          .then(function () { vBusy[k] = null; dvCache = null; render(); })
-          .catch(function () {
-            vBusy[k] = { err: "النسخة دي ما فتحتش. جرّب تاني." }; dvCache = null; render();
-          });
-      }
-      return vPack(s, { state: "preparing", version: show, bytes: pk.bytes || 0, done: 0, total: pk.bytes || 0, pct: -1, canDownload: false });
-    }
-    if (pk && pk.state !== "present" && pk.state !== "preparing") return vPack(s, pk);
+    if (pk && pk.state !== "present") return vPack(s, pk);
     if (!s.ready) {
       return '<section class="phead"><div class="kick">' + esc(s.en) + '</div><h1>' + esc(s.name) + '</h1>' +
         '<p>المادة دي لسه مش متبنية في المنصة.</p></section>' +
@@ -977,7 +410,7 @@
     });
     var best = bestOf(s.id);
 
-    var h = note + '<section class="phead"><div class="kick">' + esc(s.en) + '</div><h1>' + esc(s.name) + '</h1>' +
+    var h = '<section class="phead"><div class="kick">' + esc(s.en) + '</div><h1>' + esc(s.name) + '</h1>' +
       '<p>' + esc(s.desc || "") + '</p><div class="row">' +
       (lastP && (lastP.p.at || seenN(lastP.L, lastP.p)) ?
         '<a class="btn primary" href="#/s/' + s.id + '/l/' + lastP.L.n + '" data-resume="1">' + ico("play") +
@@ -985,8 +418,6 @@
       '<a class="btn" href="#/exam/' + s.id + '">' + ico("quiz") + ' امتحان على المادة</a>' +
       '<a class="btn ghost" href="#/formulas/' + s.id + '">' + ico("sigma") + ' ورقة القوانين</a>' +
       '<a class="btn ghost" href="#/glossary/' + s.id + '">' + ico("book") + ' المصطلحات</a>' +
-      '<a class="btn ghost" href="#/s/' + s.id + '/versions">' + ico("list") +
-        '<span>النسخ' + (nVers > 1 ? '<small>بتذاكر من نسخة ' + arNum(show) + ' من ' + arNum(latest) + '</small>' : '') + '</span></a>' +
       '</div><div class="prog"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' +
       (pct ? arNum(pct) + '٪ مكتمل' : 'لسه ما بدأتش') + '</span></div>' +
       '<div class="stats"><span class="stat"><b>' + cnt(s.lectures.length) + '</b> محاضرة</span>' +
@@ -1117,22 +548,17 @@
     h += '<li><a data-sec="quiz" href="#/s/' + s.id + '/l/' + n + '/quiz"><span class="i">' + ico("quiz") + '</span><span>اختبر نفسك</span></a></li>';
     h += '</ol></details>';
 
-    var enAll = enMap();
-    var enNS = enAll[s.id] || (s.id === 'electronics' ? enAll : {});
     L.sections.forEach(function (sec, si) {
+      var enNS = EN[s.id] || (s.id === 'electronics' ? EN : {});
       var en = enNS[L.n] && enNS[L.n][sec.id];
-      var TN = window.STUDY_EN_TITLES && (window.STUDY_EN_TITLES[s.id] || (s.id === 'electronics' ? window.STUDY_EN_TITLES : null));
-      var titleEn = (TN && TN[L.n]) ? TN[L.n][sec.id] : null;
-      var head;
-      if (en) {
-        head = '<div class="sec-head"><span class="num">' + arNum(si + 1) + '</span>' +
-          '<h2><span class="ttl" dir="ltr">' + esc(titleEn || sec.title) + '</span> <span class="g">' + esc(sec.title) + '</span></h2>' +
-          '<span class="en2">' + (L.en || '') + '</span></div>';
-      } else {
-        head = '';
-      }
+      /* العربي هو الأساس. قبل كده لو فيه نسخة إنجليزية للقسم، النص الإنجليزي كان
+         بيحل محل جسم القسم كله، فالطالب يقرا إنجليزي وعربي صغير تحته — عكس المطلوب.
+         دلوقتي العربي هو اللي بيتعرض، والإنجليزي بيتفتح عند الطلب. */
       h += '<section class="sec" id="' + sec.id + '" data-title="' + esc(sec.title) + '"' +
-        (sec.quick ? ' data-quick="1"' : '') + '>' + (en ? head + '<div class="enwrap" dir="ltr">' + en + '</div>' : sec.html) + '</section>';
+        (sec.quick ? ' data-quick="1"' : '') + '>' + sec.html +
+        (en ? '<details class="enver" style="margin:16px 0 0"><summary style="cursor:pointer;color:var(--cyan);font-size:13px;list-style:none">English version ▾</summary>' +
+          '<div class="enwrap" dir="ltr" style="margin-top:10px">' + en + '</div></details>' : '') +
+        '</section>';
     });
 
     h += '<div id="quizslot"></div>';
@@ -1259,109 +685,19 @@
   /* ---------------- exam builder ---------------- */
   var examItems = [], examStore = { data: {} };
 
-  /* أنواع الأسئلة: المحتوى بيكتب الاختيار من متعدد «mc» في مواد و«mcq» في مواد
-     تانية، ونفس الحكاية في صح/خطأ. بنوحّدهم هنا، والمحتوى نفسه مايتلمسش. */
-  var QTYPE_LABEL = { mc: "اختيار من متعدد", tf: "صح / خطأ", num: "رقمي" };
-  function qtypeOf(q) {
-    var t = String((q && q.type) || "").toLowerCase().trim();
-    if (t === "mc" || t === "mcq" || t === "multi" || t === "choice") return "mc";
-    if (t === "tf" || t === "truefalse" || t === "true-false" || t === "bool") return "tf";
-    if (t === "num" || t === "number" || t === "numeric") return "num";
-    return t || "mc";
-  }
-  function qtypeOrder(a, b) {
-    var o = ["mc", "tf", "num"];
-    var ia = o.indexOf(a), ib = o.indexOf(b);
-    if (ia < 0) ia = 99;
-    if (ib < 0) ib = 99;
-    return ia - ib || (a < b ? -1 : a > b ? 1 : 0);
-  }
-
-  /* هل فيه أي نسخة من المادة دي على الجهاز؟ (مش الأخيرة بس)
-     بنسأل الحاوية عن النسخ اللي نعرفها: الأخيرة، والنسخة اللي اختارها،
-     والنسخ اللي اتفتحت قبل كده، وأي نسخة في فهرس النسخ. أول واحدة موجودة بترجع. */
-  var instCache = {};
-  function installedVer(id) {
-    if (Object.prototype.hasOwnProperty.call(instCache, id)) return instCache[id];
-    var cands = [];
-    function add(v) { v = +v; if (v > 0 && cands.indexOf(v) < 0 && cands.length < 6) cands.push(v); }
-    add(latestVer(id));
-    try { add(state.ver && state.ver[id]); } catch (e) {}
-    try {
-      var vm = state.vmeta && state.vmeta[id];
-      if (vm) Object.keys(vm).forEach(add);
-    } catch (e) {}
-    try {
-      (window.PACKS ? window.PACKS.versions(id) : []).slice(0, 3).forEach(function (r) { add(r && r.version); });
-    } catch (e) {}
-    /* جهاز من إصدار أقدم من التطبيق: مفيش سجل عندنا، فبنسأل تحت الأخيرة
-       بحد أقصى ٣ نسخ — مش بنلف على كل النسخ. */
-    var latest = latestVer(id);
-    for (var k = 1; k <= 3; k++) add(latest - k);
-    for (var i = 0; i < cands.length; i++) {
-      var st = pkStatus(id, cands[i]);
-      if (st && (st.state === "present" || st.state === "preparing")) {
-        instCache[id] = cands[i];
-        return cands[i];
-      }
-    }
-    instCache[id] = 0;
-    return 0;
-  }
-
-  /* المادة المختارة في بنك الأسئلة (بتفضل مع الرسم) */
-  var examPick = null;
-  /* اللي ينفع نمتحن فيه: اللي محتواه محقون، أو اللي على الجهاز وهنحقنه، أو اللي على الموقع */
-  function examUsable(s) {
-    var st = subjectState(s);
-    if (st === "ready" || st === "present" || st === "web") return true;
-    return installedVer(s.id) > 0;      /* على الجهاز بنسخة أقدم من الأخيرة */
-  }
-
   function vExam(s) {
-    if (!readySubjects().length && !subjectGroups().some(function (g) {
-      return g.list.some(function (x) { return subjectState(x) === "present" || subjectState(x) === "web"; });
-    })) return '<div class="empty">مفيش محتوى جاهز بعد.</div>';
-    if (!examPick || !subj(examPick)) {
-      var firstUsable = null;
-      subjectGroups().forEach(function (g) {
-        if (firstUsable) return;
-        for (var i = 0; i < g.list.length; i++) if (examUsable(g.list[i])) { firstUsable = g.list[i].id; break; }
-      });
-      examPick = (s && s.id) || (readySubjects()[0] && readySubjects()[0].id) || firstUsable || null;
-    }
+    var ready = readySubjects();
+    if (!ready.length) return '<div class="empty">مفيش محتوى جاهز بعد.</div>';
     var h = '<section class="phead"><div class="kick">Quiz Builder</div><h1>بنك الأسئلة والامتحان</h1>' +
       '<p>اختار المادة والمحاضرات ونوع الأسئلة وعددها، وبعدين ذاكر بوضع التدريب أو امتحن نفسك بمؤقت.</p></section>';
     h += '<div class="qwrap"><h2>' + ico("quiz") + ' إعداد الاختبار</h2><div style="display:grid;gap:12px">';
-    /* المادة: نفس مجموعات الرئيسية والقايمة، من نفس الدالة */
-    h += '<div><div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">المادة</div><div id="xs">';
-    subjectGroups().forEach(function (g) {
-      var x = g.inst, open = instOpen(x);
-      var list = g.list.filter(examUsable);
-      h += instHead(x, list.length);
-      if (!open) return;
-      if (!list.length) {
-        h += '<p class="inst-empty">' + esc(x.empty || "مفيش مواد هنا لسه") + '</p>';
-        return;
-      }
-      h += '<div class="qpicker">';
-      list.forEach(function (sub) {
-        var on = (examPick === sub.id) ? " on" : "";
-        var stt = subjectState(sub);
-        h += '<button type="button" class="qsub' + on + '" data-subj="' + esc(sub.id) + '"' +
-          (stt === "ready" ? "" : ' data-need="1"') + '>' +
-          '<span class="qi">' + glyph(sub.id) + '</span>' +
-          '<span class="qn2">' + esc(sub.short || sub.name) + '</span>' +
-          (stt === "web" ? '<span class="qw">من السيرفر</span>' : '') +
-          '</button>';
-      });
-      h += '</div>';
-    });
-    h += '</div></div>';
+    h += '<label style="font-size:12.5px;color:var(--ink3)">المادة<select id="xs" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
+      ready.map(function (x) { return '<option value="' + x.id + '"' + (s && s.id === x.id ? " selected" : "") + '>' + esc(x.name) + "</option>"; }).join("") +
+      "</select></label>";
     h += '<div><div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">المحاضرات</div><div id="xchaps" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>';
     h += '<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">' +
       '<label style="font-size:12.5px;color:var(--ink3)">نوع الأسئلة<select id="xtype" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
-      '<option value="all">الكل</option></select></label>' +
+      '<option value="all">الكل</option><option value="mc">اختيار من متعدد</option><option value="num">رقمي</option></select></label>' +
       '<label style="font-size:12.5px;color:var(--ink3)">عدد الأسئلة<select id="xcount" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
       '<option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="0">كل الأسئلة</option></select></label>' +
       '<label style="font-size:12.5px;color:var(--ink3)">الوضع<select id="xmode" style="width:100%;margin-top:4px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink)">' +
@@ -1375,65 +711,21 @@
   }
 
   function wireExam(s) {
-    var pick = document.getElementById("xs");
-    if (!pick) return;
-    pick.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-subj]") : null;
-      if (!b) return;
-      e.preventDefault();
-      var id = b.getAttribute("data-subj");
-      examPick = id;
-      var x = subj(id);
-      if (x && x.lectures && x.lectures.length) { render(); return; }
-      /* مش محقونة: نفتح النسخة اللي على الجهاز لو فيه، وإلا الأخيرة، وبعدها نرسم تاني */
-      if (window.PACKS && window.PACKS.open) {
-        var v = installedVer(id) || dv(id);
-        window.PACKS.open(id, v)
-          .then(function () { dvCache = null; instCache = {}; render(); })
-          .catch(function () {
-            /* النسخة القديمة اللي على الجهاز مش معروف مانيفستها: نجرب الأخيرة */
-            if (v && v !== dv(id)) {
-              return window.PACKS.open(id, dv(id))
-                .then(function () { dvCache = null; instCache = {}; render(); });
-            }
-            throw new Error("unavailable");
-          })
-          .catch(function () { alert("المادة دي مش جاهزة على الجهاز."); });
-      }
-    });
-    /* الأنواع اللي موجودة فعلاً في المادة المختارة */
-    function fillTypes() {
-      var sel = document.getElementById("xtype");
-      if (!sel) return;
-      var x = subj(examPick) || { lectures: [] };
-      var seen = {}, list = [];
-      (x.lectures || []).forEach(function (L) {
-        (L.quiz || []).forEach(function (q) {
-          var t = qtypeOf(q);
-          if (!seen[t]) { seen[t] = 1; list.push(t); }
-        });
-      });
-      list.sort(qtypeOrder);
-      var keep = sel.value;
-      sel.innerHTML = '<option value="all">الكل</option>' + list.map(function (t) {
-        return '<option value="' + esc(t) + '">' + esc(QTYPE_LABEL[t] || t) + '</option>';
-      }).join("");
-      if (keep && (keep === "all" || seen[keep])) sel.value = keep;
-    }
+    var sel = document.getElementById("xs");
+    if (!sel) return;
     function chapList() {
-      var x = subj(examPick) || { lectures: [] };
-      fillTypes();
+      var x = subj(sel.value);
       var box = document.getElementById("xchaps");
       box.innerHTML = (x.lectures || []).map(function (L) {
         return '<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer">' +
           '<input type="checkbox" value="' + L.n + '" checked>' + arNum(L.n) + '. ' + esc(L.title) + "</label>";
       }).join("");
     }
+    sel.addEventListener("change", chapList);
     chapList();
 
     document.getElementById("xgo").addEventListener("click", function () {
-      var x = subj(examPick);
-      if (!x) { alert("اختار مادة الأول."); return; }
+      var x = subj(sel.value);
       var chaps = [].map.call(document.querySelectorAll("#xchaps input:checked"), function (i) { return +i.value; });
       if (!chaps.length) { alert("اختار محاضرة واحدة على الأقل."); return; }
       var type = document.getElementById("xtype").value;
@@ -1445,7 +737,7 @@
       x.lectures.forEach(function (L) {
         if (chaps.indexOf(L.n) < 0) return;
         L.quiz.forEach(function (q) {
-          if (type !== "all" && qtypeOf(q) !== type) return;
+          if (type !== "all" && q.type !== type) return;
           pool.push({ q: q, tag: "محاضرة " + arNum(L.n) + " · " + L.title });
         });
       });
@@ -1609,7 +901,7 @@
     if (state.bm.length) {
       h += '<h2 class="h2">العلامات <small>' + cnt(state.bm.length) + '</small></h2><div class="list">' +
         state.bm.map(function (b) {
-          return '<a class="item" href="#/s/' + b.s + '/l/' + b.n + '/' + (b.sec || "") + '">' +
+          return '<a class="item" href="#/s/' + esc(b.s) + '/l/' + esc(b.n) + '/' + esc(b.sec || "") + '">' +
             '<span class="k">' + arNum(b.n) + '</span><span class="t">' + esc(b.title || "") +
             '<small>' + esc(b.sname || "") + '</small></span></a>';
         }).join("") + "</div>";
@@ -1617,7 +909,7 @@
     if (state.notes.length) {
       h += '<h2 class="h2">الملاحظات <small>' + cnt(state.notes.length) + '</small></h2><div class="list">' +
         state.notes.map(function (n) {
-          return '<a class="item" href="#/s/' + n.s + '/l/' + n.n + '/' + (n.sec || "") + '">' +
+          return '<a class="item" href="#/s/' + esc(n.s) + '/l/' + esc(n.n) + '/' + esc(n.sec || "") + '">' +
             '<span class="k">' + arNum(n.n) + '</span><span class="t">' + esc(n.text) +
             '<small>' + esc(n.sname || "") + ' · ' + esc(n.title || "") + '</small></span></a>';
         }).join("") + "</div>";
@@ -1639,8 +931,6 @@
   }
 
   /* ---------------- settings ---------------- */
-  /* مكان نشر الباندل: بيتقرأ منه رقم المحتوى المنشور للمقارنة بس. */
-  var PUB_BUNDLE = "https://mahmoudelkenawy.github.io/mzk-study/apk/p1/bundle.json";
   function vSettings() {
     var h = '<section class="phead"><div class="kick">Settings</div><h1>الإعدادات</h1>' +
       '<p>التقدم كله محفوظ في المتصفح على الجهاز ده.</p></section>';
@@ -1657,8 +947,7 @@
       '<button class="btn sm ghost" id="stReset">مسح كل التقدم</button></div>' +
       '<p class="note-sm">التصدير بينقل: آخر مكان، الأقسام اللي قريتها، إجابات الأسئلة، أفضل نتيجة، العلامات والملاحظات.</p></div>';
     h += '<div class="qwrap"><h2>' + ico("gear") + ' النسخة والتحديث</h2>' +
-      '<p class="note-sm" id="stVer">إصدار التطبيق (الغلاف): بيتقرأ…</p>' +
-      '<p class="note-sm" id="stContent">نسخة المحتوى: بيتقرأ…</p>' +
+      '<p class="note-sm" id="stVer">الإصدار المثبت: بيتقرأ…</p>' +
       '<div class="row"><button class="btn sm" id="stUpd">تحقق من التحديثات</button></div>' +
       '<p class="note-sm" id="stUpdMsg"></p></div>';
     return h;
@@ -1674,8 +963,8 @@
     var verEl = document.getElementById("stVer");
     if (verEl) {
       var setVer = function (v) {
-        verEl.textContent = v ? "إصدار التطبيق (الغلاف): " + iso(v)
-          : "إصدار التطبيق (الغلاف): مش متاح في نسخة الويب، بيبان جوه التطبيق.";
+        verEl.textContent = v ? "الإصدار المثبت: " + v
+          : "الإصدار المثبت: مش متاح في نسخة الويب، بيبان جوه التطبيق.";
       };
       try {
         var info = window.MzkUpdateInfo;
@@ -1685,53 +974,6 @@
           else setVer(got);
         } else setVer("");
       } catch (e) { setVer(""); }
-    }
-    /* نسخة المحتوى: رقم الباندل اللي شغال دلوقتي، وجنبه هل فيه أحدث منه.
-       الرقم بييجي من ميتا في الصفحة أو bundle.json جنب الصفحة،
-       والأحدث من فحص الحاوية نفسها (MZKUpdateUI). */
-    var contentEl = document.getElementById("stContent");
-    if (contentEl) {
-      var knownVer = 0, pubVer = 0;
-      var paintContent = function () {
-        var latest = pubVer;
-        if (!latest) {
-          try {
-            var st = window.MZKUpdateUI && typeof window.MZKUpdateUI.state === "function" ? window.MZKUpdateUI.state() : null;
-            if (st && st.avail) latest = +String(st.avail).replace(/^v/, "") || 0;
-          } catch (e) {}
-        }
-        if (!knownVer) {
-          contentEl.textContent = latest
-            ? "نسخة المحتوى: آخر نسخة منشورة " + iso("v" + latest) + " — نسخة الويب بتتحدث مع الصفحة."
-            : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.";
-          return;
-        }
-        contentEl.textContent = "نسخة المحتوى: " + iso("v" + knownVer) +
-          (latest > knownVer ? " · فيه " + iso("v" + latest) + " متاح"
-            : (latest ? " · محدّثة" : ""));
-      };
-      /* آخر نسخة منشورة على السيرفر — مقارنة بس اللي شغال عندنا */
-      try {
-        fetch(PUB_BUNDLE, { cache: "no-store" })
-          .then(function (r) { return r && r.ok ? r.json() : null; })
-          .then(function (j) { pubVer = (j && +j.version) || 0; paintContent(); })
-          .catch(function () {});
-      } catch (e) {}
-      var localBundle = function () {
-        try {
-          var m = document.querySelector('meta[name="mzk-bundle"]');
-          if (m && +m.getAttribute("content")) return Promise.resolve(+m.getAttribute("content"));
-        } catch (e) {}
-        if (+window.MZK_BUNDLE) return Promise.resolve(+window.MZK_BUNDLE);
-        try {
-          return fetch("bundle.json", { cache: "no-store" })
-            .then(function (r) { return r && r.ok ? r.json() : null; })
-            .then(function (j) { return (j && +j.version) || 0; })
-            .catch(function () { return 0; });
-        } catch (e) { return Promise.resolve(0); }
-      };
-      localBundle().then(function (v) { knownVer = +v || 0; paintContent(); });
-      setTimeout(paintContent, 3500);
     }
     var updBtn = document.getElementById("stUpd");
     if (updBtn) updBtn.addEventListener("click", function () {
@@ -1761,7 +1003,14 @@
     document.getElementById("stImport").addEventListener("change", importProgress);
     document.getElementById("stReset").addEventListener("click", function () {
       if (!confirm("هتمسح كل التقدم والعلامات والملاحظات من الجهاز. متأكد؟")) return;
-      try { localStorage.removeItem(LS); } catch (e) {}
+      SUPPRESS = true;
+      clearTimeout(saveT);
+      try {
+        localStorage.removeItem(LS);
+        localStorage.removeItem(LSB);
+      } catch (e) {}
+      /* بنمسح كمان مكان آخر وقوف وأي مفاتيح قديمة، وإلا الصفحة بترجع لنفس النقطة */
+      try { localStorage.removeItem("mzk.probe"); } catch (e) {}
       location.reload();
     });
   }
@@ -1774,6 +1023,76 @@
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  /* ملف التقدم بييجي من برّه الجهاز، فمينفعش نثق في شكله.
+     بنبني حالة نضيفة من الحقول المعروفة بس: أي مفتاح غريب بيتشال، النصوص بتتقص،
+     والمعرّفات بتتحقق — عشان الملف ما يقدرش يحقن HTML أو يخرّب الحالة. */
+  function safeStr(v, max) { return typeof v === "string" ? v.slice(0, max || 200) : ""; }
+  function safeId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{0,48}$/.test(v) ? v : ""; }
+  function safeNum(v, lo, hi, dflt) {
+    return (typeof v === "number" && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : dflt;
+  }
+  function safeObj(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : null; }
+
+  function sanitizeState(o) {
+    var out = JSON.parse(JSON.stringify(DEF));
+    o = safeObj(o);
+    if (!o) return out;
+    out.theme = o.theme === "light" ? "light" : "dark";
+    out.palette = safeId(o.palette) || DEF.palette;
+    out.fs = safeNum(o.fs, 12, 26, DEF.fs);
+    out.rate = safeNum(o.rate, 0.5, 2, DEF.rate);
+    out.zoom = safeNum(o.zoom, 0.8, 1.6, 1);
+    out.voice = safeStr(o.voice, 200);
+    out.mode = o.mode === "summary" ? "summary" : "full";
+    out.autoScroll = o.autoScroll !== false;
+    var last = safeObj(o.last);
+    if (last) out.last = { s: safeId(last.s), n: safeNum(last.n, 0, 999, 0), sec: safeId(last.sec) };
+    var prog = safeObj(o.prog);
+    if (prog) {
+      Object.keys(prog).slice(0, 200).forEach(function (sid) {
+        var id = safeId(sid), src = safeObj(prog[sid]);
+        if (!id || !src) return;
+        var p = { seen: {}, qa: {}, y: safeNum(src.y, 0, 200000, 0), apos: safeNum(src.apos, 0, 20000, 0),
+                  abid: safeId(src.abid), at: safeNum(src.at, 0, 4e12, 0) };
+        var seen = safeObj(src.seen);
+        if (seen) Object.keys(seen).slice(0, 500).forEach(function (k) { var kk = safeId(k); if (kk) p.seen[kk] = 1; });
+        var qa = safeObj(src.qa);
+        if (qa) Object.keys(qa).slice(0, 500).forEach(function (k) {
+          if (!/^\d{1,4}$/.test(k)) return;
+          var a = safeObj(qa[k]);
+          if (!a) return;
+          var v = a.v;
+          if (typeof v === "string") v = v.slice(0, 60);
+          else if (typeof v !== "number") v = null;
+          p.qa[k] = { v: v, ok: !!a.ok, revealed: !!a.revealed, at: safeNum(a.at, 0, 4e12, 0) };
+        });
+        out.prog[id] = p;
+      });
+    }
+    var tests = safeObj(o.tests);
+    if (tests) Object.keys(tests).slice(0, 200).forEach(function (sid) {
+      var id = safeId(sid), t = safeObj(tests[sid]);
+      if (!id || !t) return;
+      out.tests[id] = { best: safeNum(t.best, 0, 100, null), at: safeNum(t.at, 0, 4e12, 0) };
+    });
+    if (Array.isArray(o.bm)) out.bm = o.bm.slice(0, 500).map(function (b) {
+      b = safeObj(b) || {};
+      return { s: safeId(b.s), n: safeNum(b.n, 0, 999, 0), sec: safeId(b.sec),
+               title: safeStr(b.title, 200), sname: safeStr(b.sname, 120) };
+    }).filter(function (b) { return b.s && b.n; });
+    if (Array.isArray(o.notes)) out.notes = o.notes.slice(0, 500).map(function (n) {
+      n = safeObj(n) || {};
+      return { s: safeId(n.s), n: safeNum(n.n, 0, 999, 0), sec: safeId(n.sec),
+               text: safeStr(n.text, 4000), title: safeStr(n.title, 200), sname: safeStr(n.sname, 120) };
+    }).filter(function (n) { return n.text; });
+    var quick = safeObj(o.quick);
+    if (quick) Object.keys(quick).slice(0, 200).forEach(function (k) {
+      var id = safeId(k);
+      if (id) out.quick[id] = quick[k] ? 1 : 0;
+    });
+    return out;
+  }
+
   function importProgress(e) {
     var f = e.target.files && e.target.files[0];
     if (!f) return;
@@ -1781,10 +1100,16 @@
     r.onload = function () {
       try {
         var o = JSON.parse(r.result);
-        for (var k in DEF) if (k in o) state[k] = o[k];
+        if (!o || typeof o !== "object" || Array.isArray(o)) { alert("الملف مش ملف تقدم صالح."); return; }
+        var clean = sanitizeState(o);
+        if (!Object.keys(clean.prog).length && !clean.bm.length && !clean.notes.length && !Object.keys(clean.tests).length) {
+          alert("الملف مش ملف تقدم صالح.");
+          return;
+        }
+        state = clean;
         save(true);
         alert("تم استيراد التقدم.");
-        render();
+        location.reload();
       } catch (err) { alert("الملف مش صالح."); }
     };
     r.readAsText(f);
@@ -2143,42 +1468,11 @@
 
   /* ---------------- render ---------------- */
   var currentKey = null;
-  var lastRouteKey = null;
-  var renderIsNavigation = false;
-  function routeKey(r) {
-    return r.v + "|" + (r.s ? r.s.id : "") + "|" + (r.n == null ? "" : r.n) + "|" + (r.sec || "");
-  }
-  /* أي استثناء في الرسم مايقفلش الصفحة: بنطلع رسالة واضحة بدل شاشة فاضية،
-     وبنكتب الخطأ في الكونسول عشان يبقى معروف. */
-  function renderBroken(err) {
-    try { if (window.console && console.error) console.error("mzk render:", (err && err.stack) || err); } catch (e) {}
-    try {
-      view.innerHTML = '<section class="hero"><h1>أهلاً بيك</h1>' +
-        '<p>حصلت مشكلة في تحميل الصفحة.</p><div class="row">' +
-        '<a class="btn primary" href="#/" id="btnReload">حاول تاني</a></div></section>';
-      var b = document.getElementById("btnReload");
-      if (b) b.addEventListener("click", function (e) { e.preventDefault(); location.reload(); });
-    } catch (e) {}
-    try { renderSide(parse()); } catch (e) {}
-  }
-
   function render() {
-    try { renderInner(); }
-    catch (err) { renderBroken(err); }
-  }
-
-  function renderInner() {
     var r = parse();
     untrack();
-    dvCache = null;
-    stCache = null;
-    /* إعادة الرسم مش تنقّل: السكرول بيرجع لأوله لما المسار يتغير بس،
-       مش كل مرة الحاوية تبعت تقدّم أو الفهرس يوصل. */
-    var rk = routeKey(r);
-    var navigated = rk !== lastRouteKey;
-    lastRouteKey = rk;
-    renderIsNavigation = navigated;
-    if (navigated && r.v === "exam") instCache = {};   /* فحص جديد كل مرة يفتح الشاشة */
+    /* أي اختبار شغال بيتمسح مع الشاشة: المؤقت القديم مايفضلش شغال ويسلّم من جلسة متروكة */
+    if (window.QuizEngine && window.QuizEngine.destroyAll) window.QuizEngine.destroyAll();
 
     var key = r.v === "chapter" ? r.s.id + ":" + r.n : null;
     if (currentKey && key !== currentKey) window.AudioEngine.stop();
@@ -2188,27 +1482,8 @@
     document.body.classList.remove("quick");
     document.body.classList.remove("recall");
 
-    /* لينك مباشر لمحاضرة/شاشة مادة ملفاتها مش محقونة لسه: نفتحها زي صفحة المادة */
-    if (r.s && r.v !== "home" && r.v !== "versions" && window.PACKS) {
-      try {
-        if (!(r.s.lectures && r.s.lectures.length)) {
-          var pkv = dv(r.s.id);
-          var stv = window.PACKS.status(r.s.id, pkv);
-          if (stv && (stv.state === "present" || stv.state === "preparing")) {
-            var bk = r.s.id + "@" + pkv;
-            if (!vBusy[bk]) {
-              vBusy[bk] = { phase: "opening" };
-              window.PACKS.open(r.s.id, pkv).then(function () { vBusy[bk] = null; dvCache = null; })
-                .catch(function () { vBusy[bk] = { err: "النسخة دي ما فتحتش. جرّب تاني." }; });
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
     if (r.v === "home") view.innerHTML = vHome();
     else if (r.v === "subject") view.innerHTML = vSubject(r.s);
-    else if (r.v === "versions") view.innerHTML = vVersions(r.s);
     else if (r.v === "chapter") view.innerHTML = vChapter(r.s, r.n);
     else if (r.v === "exam") view.innerHTML = vExam(r.s);
     else if (r.v === "mistakes") view.innerHTML = vMistakes();
@@ -2217,13 +1492,11 @@
     else if (r.v === "notes") view.innerHTML = vNotes();
     else if (r.v === "settings") view.innerHTML = vSettings();
 
-    isolateRuns(view);
     renderSide(r);
 
     if (r.v === "chapter") {
       var L = lec(r.s, r.n);
       if (L) {
-        markOpened(r.s.id, activeVer(r.s.id));
         var content = document.getElementById("content");
         enhance(content);
         addSayButtons(content);
@@ -2256,15 +1529,15 @@
         fillVoiceSelect();
         wireChapterTools(r.s, L);
         mountQuiz(r.s, L);
+        /* مكان الوقوف بيتقرا قبل track(): track بيكتب p.y فورًا بقيمة السكرول الحالية (صفر)،
+           فكان «كمّل من مكانك» بيرجّع لأول الصفحة بدل المكان المحفوظ. */
+        var savedY = pendingResume ? (pget(r.s.id, r.n).y || 0) : 0;
         track(r.s, L);
-        restore(r.s, L, r.sec);
+        restore(r.s, L, r.sec, savedY);
       }
     } else if (r.v === "subject") {
       wireResistor();
       wirePack(r.s);
-      markOpened(r.s.id, activeVer(r.s.id));
-    } else if (r.v === "versions") {
-      wireVersions(r.s);
     } else if (r.v === "exam") {
       wireExam(r.s);
     } else if (r.v === "glossary") {
@@ -2273,37 +1546,32 @@
       wireSettings();
     }
     if (r.v !== "chapter" && readbar) readbar.style.width = "0%";
-    if (navigated && r.v !== "chapter") window.scrollTo(0, 0);
-    if (pendingScrollY != null) applyPendingScroll();
+    if (r.v !== "chapter") window.scrollTo(0, 0);
     updatePlayer();
   }
 
-  function restore(s, L, secId) {
+  function restore(s, L, secId, savedY) {
     var p = pget(s.id, L.n);
-    var nav = renderIsNavigation && !restoringScroll;
     if (secId && secId !== "quiz") {
       var el = document.getElementById(secId);
       if (el) {
-        if (nav) setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 60);
+        setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 60);
         if (pendingTerm) { markTerm(el, pendingTerm); pendingTerm = null; }
         return;
       }
     }
     if (secId === "quiz") {
       var q = document.getElementById("quiz");
-      if (q) { if (nav) setTimeout(function () { q.scrollIntoView({ block: "start" }); }, 60); return; }
+      if (q) { setTimeout(function () { q.scrollIntoView({ block: "start" }); }, 60); return; }
     }
-    /* إعادة رسم نفس المحاضرة مش تنقّل: مكانه بيفضل زي ما هو.
-       قبل كده كان أي رسم بيرجّعه لأول الصفحة (تحديث بيانات، باك، فهرس…). */
-    if (pendingResume && p.y) {
-      var y = p.y;
+    if (pendingResume && (savedY || p.y)) {
+      var y = savedY || p.y;
       setTimeout(function () { window.scrollTo(0, y); }, 80);
-    } else if (nav) {
+    } else {
       window.scrollTo(0, 0);
     }
     pendingResume = false;
   }
-  var restoringScroll = false;
   var pendingResume = false;
   var curSid = null, curLec = null, resumeAt = 0;
 
@@ -2413,27 +1681,15 @@
   function applyZoom(z) {
     if (ZOOM_STEPS.indexOf(z) === -1) z = 1;
     state.zoom = z;
-    var htmlEl = document.documentElement;
-    var host = view || document.querySelector(".main");
-    var sideEl = document.getElementById("side");
-    /* التكبير بيخص المحتوى بس. قبل كده كان zoom على <html> كله، فلما تصغّر
-       الصفحة بتبقى أقصر من الشاشة: القايمة والإطار بيقفوا في نص الشاشة ويفضل
-       فراغ تحت. دلوقتي الإطار (الهيدر، القايمة، المشغّل) بيفضل مقاس الشاشة
-       على أي نسبة، والمحتوى هو اللي بيكبر ويصغر جواه ويعيد ترتيب نفسه. */
-    if (htmlEl.style.zoom) htmlEl.style.zoom = "";
-    if (ZOOM_NATIVE && host) {
-      host.style.zoom = z === 1 ? "" : String(z);
-      /* القايمة الجانبية برّه المحتوى، فبتاخد نفس الزوم لوحدها عشان تصغر معاه،
-         وطولها في CSS = 100vh / --z فبتفضل واخدة الشاشة كلها. */
-      if (sideEl) {
-        sideEl.style.zoom = z === 1 ? "" : String(z);
-        sideEl.style.setProperty("--z", String(z));
-      }
-      htmlEl.style.removeProperty("--fs");
-      htmlEl.style.setProperty("--fs", (state.fs || 16) + "px");
+    /* تكبير حقيقي للـ layout: الصفحة كلها بتصغر وتكبر مع بعض، والهيدر والمشغّل
+       والقائمة بيكبروا معاها، والتصميم بيعيد ترتيب نفسه على العرض الجديد. */
+    if (ZOOM_NATIVE) {
+      document.documentElement.style.zoom = z === 1 ? "" : String(z);
+      document.documentElement.style.removeProperty("--fs");
+      document.documentElement.style.setProperty("--fs", (state.fs || 16) + "px");
     } else {
       /* متصفح قديم من غير zoom: بنكبر حجم الخط كحل بديل */
-      htmlEl.style.setProperty("--fs", Math.round((state.fs || 16) * z) + "px");
+      document.documentElement.style.setProperty("--fs", Math.round((state.fs || 16) * z) + "px");
     }
     var v = document.getElementById("zoomVal");
     if (v) v.textContent = Math.round(z * 100) + "%";
@@ -2538,71 +1794,6 @@
   }
 
   /* ---------------- boot ---------------- */
-  /* ---------------- مكان السكرول لو الصفحة اتحمّلت من الأول ----------------
-     أي إعادة تحميل (تحديث، تثبيت نسخة، موت العملية) كانت بترجّعه لأول الصفحة.
-     بنحفظ المسار والمكان، ولو الصفحة اتحمّلت reload بنرجّعه بالظبط. */
-  var SCROLL_KEY = "mzk.scroll";
-  var pendingScrollY = null;
-  var scrollMemoT = null;
-  function saveScrollMemo() {
-    try {
-      localStorage.setItem(SCROLL_KEY, JSON.stringify({
-        k: lastRouteKey, y: Math.round(window.scrollY || 0), t: Date.now()
-      }));
-    } catch (e) {}
-  }
-  function readScrollMemo() {
-    try {
-      var o = JSON.parse(localStorage.getItem(SCROLL_KEY) || "null");
-      if (o && o.k && typeof o.y === "number" && Date.now() - (o.t || 0) < 600000) return o;
-    } catch (e) {}
-    return null;
-  }
-  function navType() {
-    try {
-      var e = performance.getEntriesByType && performance.getEntriesByType("navigation");
-      if (e && e[0] && e[0].type) return e[0].type;
-    } catch (err) {}
-    try { return (performance.navigation && performance.navigation.type === 1) ? "reload" : "navigate"; } catch (err) {}
-    return "navigate";
-  }
-  function routeToHash(k) {
-    var p = String(k || "").split("|");
-    var v = p[0], id = p[1] || "", n = p[2] || "", sec = p[3] || "";
-    if (v === "chapter" && id && n) return "#/s/" + id + "/l/" + n + (sec ? "/" + sec : "");
-    if (v === "versions" && id) return "#/s/" + id + "/versions";
-    if (v === "subject" && id) return "#/s/" + id;
-    if (v === "exam") return "#/exam" + (id ? "/" + id : "");
-    if (v === "formulas") return "#/formulas" + (id ? "/" + id : "");
-    if (v === "glossary") return "#/glossary" + (id ? "/" + id : "");
-    if (v === "home") return "#/";
-    if (v === "notes" || v === "settings" || v === "mistakes") return "#/" + v;
-    return "";
-  }
-  var scrollChain = false;
-  function applyPendingScroll() {
-    if (pendingScrollY == null || scrollChain) return;
-    scrollChain = true;
-    var y = pendingScrollY, t0 = Date.now();
-    (function apply() {
-      window.scrollTo(0, y);
-      /* المحتوى ممكن يكون لسه بيطول (باكان بيتحقن، خط، صور): بنعيد المحاولة
-         لحد ما نوصل أو ٣ ثواني تعدّي، من غير ما نمسك المكان غلط لو الصفحة قصيرة. */
-      if (Math.abs(window.scrollY - y) <= 8 || Date.now() - t0 > 3000) {
-        pendingScrollY = null; scrollChain = false; restoringScroll = false;
-        return;
-      }
-      setTimeout(apply, 130);
-    })();
-  }
-  function wireScrollMemo() {
-    window.addEventListener("scroll", function () {
-      if (scrollMemoT) return;
-      scrollMemoT = setTimeout(function () { scrollMemoT = null; saveScrollMemo(); }, 250);
-    }, { passive: true });
-    window.addEventListener("pagehide", saveScrollMemo);
-  }
-
   function boot() {
     document.documentElement.setAttribute("data-theme", state.theme || "dark");
     applyFs(state.fs || 16);
@@ -2627,42 +1818,19 @@
     document.getElementById("btnTheme").addEventListener("click", function () {
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
-    /* العنوان من نفس المصدر، فمستحيل يفضل مكتوب فيه رقم مواد قديم */
-    try { document.title = APP_NAME; } catch (e) {}
-    /* محرك الاختبار بيعيد رسم الاختيارات والتفسير لوحده، فبنراقب ونعزل الجديد */
-    try {
-      if (window.MutationObserver && view) {
-        var bidiQueued = false;
-        var mo = new MutationObserver(function () {
-          if (bidiQueued) return;
-          bidiQueued = true;
-          (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
-            bidiQueued = false;
-            isolateRuns(view);
-          });
-        });
-        mo.observe(view, { childList: true, subtree: true, characterData: true });
-      }
-    } catch (e) {}
     document.getElementById("btnFs").addEventListener("click", cycleFs);
     applyZoom(state.zoom || 1);
     document.getElementById("btnZoomIn").addEventListener("click", function () { zoomStep(1); });
     document.getElementById("btnZoomOut").addEventListener("click", function () { zoomStep(-1); });
     if (P.restart) P.restart.addEventListener("click", function () {
       resumeAt = 0;
+      if (window.AudioEngine.clearResume) window.AudioEngine.clearResume();
       if (window.AudioEngine.hasFile()) { window.AudioEngine.fileSeek(0); }
     });
     document.getElementById("zoomVal").addEventListener("click", function () { applyZoom(1); });
     document.getElementById("btnFocus").addEventListener("click", function () {
       document.body.classList.toggle("focus");
       save();
-    });
-    /* رؤوس المؤسسات في القايمة وفي الرئيسية: مستمع واحد على المستند */
-    document.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-inst]") : null;
-      if (!b) return;
-      e.preventDefault();
-      toggleInst(b.getAttribute("data-inst"));
     });
     document.getElementById("btnMenu").addEventListener("click", function () {
       document.body.classList.toggle("drawer");
@@ -2703,6 +1871,8 @@
       },
       onPos: function (t) {
         if (!curLec || !curSid) return;
+        /* حدث بموضع صفر قبل ما الصوت يبدأ بيمسح مكان الوقوف المحفوظ */
+        if (!(t > 0) && resumeAt > 0) return;
         var ap = pget(curSid, curLec.n);
         /* خلص المحاضرة؟ نمسح المكان عشان المرة الجاية تبدأ من الأول */
         if (curLec.audio && curLec.audio.dur && t > curLec.audio.dur - 12) ap.apos = 0;
@@ -2727,65 +1897,16 @@
 
     window.addEventListener("resize", measurePlayer);
     window.addEventListener("hashchange", render);
-    /* فهرس النسخ بيوصل بعد الرسم (من الحاوية أو من الموقع): نعيد الرسم لما يوصل */
-    window.addEventListener("mzk-catalog", function () { dvCache = null; render(); });
-    window.addEventListener("mzk-pack", function () { dvCache = null; });
-    window.addEventListener("beforeunload", function () { save(true); });
+    window.addEventListener("beforeunload", function () { if (!SUPPRESS) save(true); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && window.AudioEngine.state() === "playing") window.AudioEngine.pause();
     });
-
-    wireScrollMemo();
-    /* الصفحة اتحمّلت من الأول؟ نرجّعه لنفس المحاضرة ونفس المكان */
-    try {
-      var memo = readScrollMemo();
-      if (memo) {
-        /* reload: نرجّع نفس المسار كمان لو الصفحة قامت على مسار تاني.
-           نفس الصفحة في أي حالة: نرجّع نفس المكان. */
-        if (navType() === "reload" && memo.k !== routeKey(parse())) {
-          var want = routeToHash(memo.k);
-          if (want && want !== (location.hash || "#/")) {
-            restoringScroll = true;
-            location.replace(want);
-          }
-        }
-        if (memo.k === routeKey(parse())) pendingScrollY = memo.y;
-      }
-    } catch (e) {}
-
-    /* رجّع النسخة اللي كان بيتذاكر منها، لو موجودة على الجهاز */
-    try {
-      Object.keys(state.ver || {}).forEach(function (id) {
-        var v = +state.ver[id];
-        if (!v || v === latestVer(id)) return;
-        var st = window.PACKS ? window.PACKS.status(id, v) : null;
-        if (st && st.state === "present") {
-          window.PACKS.open(id, v).then(function () { dvCache = null; render(); }).catch(function () {});
-        }
-      });
-    } catch (e) {}
 
     render();
   }
 
   /* ---------------- self test ---------------- */
-  /* الحاوية/طبقة الباكات بتنادي MZKRender كتير (تقدّم، فهرس، خلص). بنجمّعها في رسمة
-     واحدة لكل إطار، وبنمنع أي رسم متداخل. */
-  var renderQueued = false;
-  function scheduleRender() {
-    if (renderQueued) return;
-    renderQueued = true;
-    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-    raf(function () { renderQueued = false; render(); });
-  }
-  window.MZKRender = scheduleRender;
-  /* هل الشاشة الحالية بتعرض المادة دي؟ طبقة الباكات بتستخدمها عشان ما ترسمش
-     الصفحة كلها على أحداث مادة مش قدامه. */
-  window.MZKPackView = function (id) {
-    var r = parse();
-    if (!r.s || r.s.id !== id) return false;
-    return r.v === "subject" || r.v === "versions" || r.v === "chapter";
-  };
+  window.MZKRender = render;
   window.__selftest = function () {
     var out = [], ok = 0, bad = 0;
     function t(name, cond, extra) {
@@ -2885,6 +2006,5 @@
     });
   }
 
-  try { boot(); }
-  catch (err) { renderBroken(err); }
+  boot();
 })();
