@@ -5,8 +5,8 @@ window.PACKS_INDEX = {
   {
    "id": "electronics",
    "inst": "mansoura",
-   "version": 5,
-   "bytes": 14623253,
+   "version": 6,
+   "bytes": 14624018,
    "counts": {
     "lectures": 12,
     "sections": 146,
@@ -20,6 +20,25 @@ window.PACKS_INDEX = {
    "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
    "manifest": "packs/electronics/manifest.json",
    "versions": [
+    {
+     "version": 3,
+     "at": "2026-12-25",
+     "bytes": 14615249,
+     "counts": {
+      "lectures": 12,
+      "sections": 146,
+      "questions": 187,
+      "audio": 12
+     },
+     "notes": "الشرح الكامل",
+     "manifest": "packs/electronics/manifest.json",
+     "entry": [
+      "data/electronics.js",
+      "data/electronics-en.js",
+      "data/electronics-quiz-en.js",
+      "data/electronics-audio.js"
+     ]
+    },
     {
      "version": 5,
      "at": "2026-12-27",
@@ -40,16 +59,16 @@ window.PACKS_INDEX = {
      ]
     },
     {
-     "version": 3,
-     "at": "2026-12-25",
-     "bytes": 14615249,
+     "version": 6,
+     "at": "2026-12-28",
+     "bytes": 14624018,
      "counts": {
       "lectures": 12,
       "sections": 146,
       "questions": 187,
       "audio": 12
      },
-     "notes": "الشرح الكامل",
+     "notes": "تصحيحات محتوى",
      "manifest": "packs/electronics/manifest.json",
      "entry": [
       "data/electronics.js",
@@ -63,8 +82,8 @@ window.PACKS_INDEX = {
   {
    "id": "math",
    "inst": "mansoura",
-   "version": 1,
-   "bytes": 9529386,
+   "version": 2,
+   "bytes": 9529710,
    "counts": {
     "lectures": 9,
     "sections": 111,
@@ -94,14 +113,31 @@ window.PACKS_INDEX = {
       "data/math.js",
       "data/math-audio.js"
      ]
+    },
+    {
+     "version": 2,
+     "at": "2026-12-28",
+     "bytes": 9529710,
+     "counts": {
+      "lectures": 9,
+      "sections": 111,
+      "questions": 168,
+      "audio": 9
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/math/manifest.json",
+     "entry": [
+      "data/math.js",
+      "data/math-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "computing",
    "inst": "mansoura",
-   "version": 2,
-   "bytes": 10553178,
+   "version": 3,
+   "bytes": 10553745,
    "counts": {
     "lectures": 12,
     "sections": 148,
@@ -131,14 +167,31 @@ window.PACKS_INDEX = {
       "data/computing.js",
       "data/computing-audio.js"
      ]
+    },
+    {
+     "version": 3,
+     "at": "2026-12-28",
+     "bytes": 10553745,
+     "counts": {
+      "lectures": 12,
+      "sections": 148,
+      "questions": 224,
+      "audio": 12
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/computing/manifest.json",
+     "entry": [
+      "data/computing.js",
+      "data/computing-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "comm",
    "inst": "mansoura",
-   "version": 2,
-   "bytes": 18376517,
+   "version": 3,
+   "bytes": 18376529,
    "counts": {
     "lectures": 13,
     "sections": 154,
@@ -168,14 +221,31 @@ window.PACKS_INDEX = {
       "data/comm.js",
       "data/comm-audio.js"
      ]
+    },
+    {
+     "version": 3,
+     "at": "2026-12-28",
+     "bytes": 18376529,
+     "counts": {
+      "lectures": 13,
+      "sections": 154,
+      "questions": 322,
+      "audio": 154
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/comm/manifest.json",
+     "entry": [
+      "data/comm.js",
+      "data/comm-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "programming",
    "inst": "mansoura",
-   "version": 1,
-   "bytes": 17225979,
+   "version": 2,
+   "bytes": 17226517,
    "counts": {
     "lectures": 12,
     "sections": 137,
@@ -205,14 +275,31 @@ window.PACKS_INDEX = {
       "data/programming.js",
       "data/programming-audio.js"
      ]
+    },
+    {
+     "version": 2,
+     "at": "2026-12-28",
+     "bytes": 17226517,
+     "counts": {
+      "lectures": 12,
+      "sections": 137,
+      "questions": 300,
+      "audio": 137
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/programming/manifest.json",
+     "entry": [
+      "data/programming.js",
+      "data/programming-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "english",
    "inst": "mansoura",
-   "version": 1,
-   "bytes": 25334306,
+   "version": 2,
+   "bytes": 25335107,
    "counts": {
     "lectures": 9,
     "sections": 110,
@@ -237,6 +324,23 @@ window.PACKS_INDEX = {
       "audio": 110
      },
      "notes": "الشرح الكامل",
+     "manifest": "packs/english/manifest.json",
+     "entry": [
+      "data/english.js",
+      "data/english-audio.js"
+     ]
+    },
+    {
+     "version": 2,
+     "at": "2026-12-28",
+     "bytes": 25335107,
+     "counts": {
+      "lectures": 9,
+      "sections": 110,
+      "questions": 270,
+      "audio": 110
+     },
+     "notes": "تصحيحات محتوى",
      "manifest": "packs/english/manifest.json",
      "entry": [
       "data/english.js",

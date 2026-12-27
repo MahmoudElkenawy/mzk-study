@@ -3,6 +3,25 @@
  "id": "electronics",
  "versions": [
   {
+   "version": 3,
+   "at": "2026-12-25",
+   "bytes": 14615249,
+   "counts": {
+    "lectures": 12,
+    "sections": 146,
+    "questions": 187,
+    "audio": 12
+   },
+   "notes": "الشرح الكامل",
+   "manifest": "packs/electronics/manifest.json",
+   "entry": [
+    "data/electronics.js",
+    "data/electronics-en.js",
+    "data/electronics-quiz-en.js",
+    "data/electronics-audio.js"
+   ]
+  },
+  {
    "version": 5,
    "at": "2026-12-27",
    "bytes": 14623253,
@@ -22,16 +41,16 @@
    ]
   },
   {
-   "version": 3,
-   "at": "2026-12-25",
-   "bytes": 14615249,
+   "version": 6,
+   "at": "2026-12-28",
+   "bytes": 14624018,
    "counts": {
     "lectures": 12,
     "sections": 146,
     "questions": 187,
     "audio": 12
    },
-   "notes": "الشرح الكامل",
+   "notes": "تصحيحات محتوى",
    "manifest": "packs/electronics/manifest.json",
    "entry": [
     "data/electronics.js",

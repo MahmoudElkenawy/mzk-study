@@ -1,12 +1,12 @@
 {
  "id": "programming",
- "version": 1,
+ "version": 2,
  "name": "البرمجة",
  "en": "Programming (C#)",
  "short": "البرمجة",
  "color": "amber",
  "desc": "البرمجة بـ C#: مقدمة، بناء الجملة، أنواع البيانات، المعاملات، التفريغ، الحلقات، المصفوفات، الدوال، تتبّع الكود، تمارين وبنك أسئلة.",
- "bytes": 17225979,
+ "bytes": 17226517,
  "counts": {
   "lectures": 12,
   "sections": 137,
@@ -20,8 +20,8 @@
  "files": [
   {
    "path": "data/programming.js",
-   "bytes": 556294,
-   "sha256": "75246a68e0d6b9522496c5d06c92a94aaca7385f122cf5bdc6c9120b3ca03998"
+   "bytes": 556832,
+   "sha256": "7245a0b0bd4ca4fd1a7846c7668de3be286b001311353d0ec5383a1e742c1767"
   },
   {
    "path": "data/programming-audio.js",

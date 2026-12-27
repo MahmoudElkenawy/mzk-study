@@ -18,6 +18,23 @@
     "data/math.js",
     "data/math-audio.js"
    ]
+  },
+  {
+   "version": 2,
+   "at": "2026-12-28",
+   "bytes": 9529710,
+   "counts": {
+    "lectures": 9,
+    "sections": 111,
+    "questions": 168,
+    "audio": 9
+   },
+   "notes": "تصحيحات محتوى",
+   "manifest": "packs/math/manifest.json",
+   "entry": [
+    "data/math.js",
+    "data/math-audio.js"
+   ]
   }
  ]
 }
