@@ -1,6 +1,6 @@
 /* مذاكرة — service worker: cache-first، كل المسارات نسبية
    الملف ده مولّد من build/gen_sw.js — متعدّلش بالإيد. */
-var V = 'mzk-v26';
+var V = 'mzk-v27';
 var AUDIO_CACHE = 'mzk-audio-v1';
 /* قائمة الـprecache: مولّدة من الموقع الحقيقي (https://mahmoudelkenawy.github.io/mzk-study) ومتحققة بـHEAD. الأوديو مش هنا — بيتخزّن عند الطلب. */
 var SHELL = [
