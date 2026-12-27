@@ -455,6 +455,26 @@
     try { progress(payload); } catch (e) {}
   };
 
+  /* الحاوية بتحط سبب الفشل في problems[0] مش في message، فالكارت كان بيطلع
+     خطأ من غير سبب. بنرفعه هنا: نص زي ما هو، أو أول حقل مفيد لو كائن. */
+  function reasonOf(d) {
+    if (d.message) return String(d.message);
+    if (d.msg) return String(d.msg);
+    var p = d.problems;
+    if (p && p.length) {
+      var x = p[0];
+      if (typeof x === 'string') return x;
+      if (x && typeof x === 'object') {
+        var bits = [];
+        if (x.file || x.path) bits.push(String(x.file || x.path));
+        if (x.message || x.error || x.reason) bits.push(String(x.message || x.error || x.reason));
+        if (bits.length) return bits.join(' · ');
+        try { return JSON.stringify(x).slice(0, 200); } catch (e) { return ''; }
+      }
+    }
+    return '';
+  }
+
   /* الحاوية بتنادي window.MzkContentEvent(json) بنوع الحدث في type،
      والصفحة بتفهم phase. الجسر ده بيترجم بينهم وبيوصل نفس الحقول. */
   window.MzkContentEvent = function (payload) {
@@ -469,7 +489,7 @@
       phase: phase,
       id: d.id, version: d.version,
       done: d.done, total: d.total, pct: d.pct,
-      message: d.message || d.msg || ''
+      message: reasonOf(d)
     });
   };
 
