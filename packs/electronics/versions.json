@@ -22,25 +22,6 @@
    ]
   },
   {
-   "version": 4,
-   "at": "2026-12-27",
-   "bytes": 14619020,
-   "counts": {
-    "lectures": 12,
-    "sections": 146,
-    "questions": 187,
-    "audio": 12
-   },
-   "notes": "تصحيح نصوص التفسير: كل why بيسمّي الفكرة الغلط بدل ما يعيد التعريف",
-   "manifest": "packs/electronics/manifest.json",
-   "entry": [
-    "packs/electronics/v4/data/electronics.js",
-    "packs/electronics/v4/data/electronics-en.js",
-    "packs/electronics/v4/data/electronics-quiz-en.js",
-    "packs/electronics/v4/data/electronics-audio.js"
-   ]
-  },
-  {
    "version": 3,
    "at": "2026-12-25",
    "bytes": 14615249,
