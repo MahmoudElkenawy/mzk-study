@@ -1,16 +1,16 @@
 {
  "format": 1,
- "version": 41,
+ "version": 42,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 156689,
-   "sha256": "fd18c4ac60c32ead12d720ff442ac415331b2d4e1919c8d898b75639292e72c2"
+   "bytes": 163554,
+   "sha256": "aa0e42d5132ff6f3f67c90582ae3b897c11db331f222817e0ebdba084355c324"
   },
   {
    "path": "assets/audio-engine.js",
-   "bytes": 20118,
-   "sha256": "9a31590fde94b90fa74982f216b4292a40ecc31c4bb4ebfe701f9681264e3158"
+   "bytes": 21035,
+   "sha256": "ded9d52aa31fc8f4415a29fbfd748b22fb2dc5b23865fe711ca1737907b66d9b"
   },
   {
    "path": "assets/content.css",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 25656,
-   "sha256": "bdc9be4e5e65565b997bf6fe96d56109f025b8142b5ab6b93702c29a058b3001"
+   "bytes": 36092,
+   "sha256": "f3468e38a17d0cedacd56e9cd8febee63c06f156b0b584f2cafc3d9c334f73c7"
   },
   {
    "path": "assets/palettes.css",
@@ -54,8 +54,8 @@
   },
   {
    "path": "assets/update-ui.js",
-   "bytes": 12396,
-   "sha256": "6b349a99d4ad78e93f0b3b26e4731693ebaf28f554d8a1cc7505305a4f9b5983"
+   "bytes": 11007,
+   "sha256": "c2487e63d0e26c11171f67964681357a5a4621dddc7a59095957517b80e03730"
   },
   {
    "path": "assets/update.css",
@@ -65,7 +65,7 @@
   {
    "path": "assets/version.json",
    "bytes": 92,
-   "sha256": "50db9b4c09fe99253e7c3a12f26b108e2c1b1035591adf7b7b1d065536ada1b0"
+   "sha256": "ff09ce7e8956c1a6e4669e233a0b805c6d2a0deb2a74e66ecbacd2be27a51818"
   },
   {
    "path": "icons/icon-192.png",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "9b6bcd0508874eac7e768f0401b553fc6af0558ee66c8abd0f676905d3e77cbe"
+   "sha256": "3d532795ba92fbba158725669b23eaaeae6a47fefb7f1a4569d98f85da1c7407"
   },
   {
    "path": "manifest.webmanifest",
@@ -100,6 +100,20 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 42,
+   "versionName": "bundle-42",
+   "date": "2026-12-27",
+   "title": "التنزيل بقى شغال من مكان واضح",
+   "items": [
+    "المواد بقت في قايمة على الرئيسية: كل مادة وجنبها زرار «نزّل» بحجمها، من غير ما تدخل الإعدادات.",
+    "ضغطة التنزيل بقت بتطلب النسخة الصح من التطبيق (كانت بتطلب نسخة ١ اللي مش موجودة، فما كانش بيحصل حاجة).",
+    "لو التطبيق ما ردّش على التنزيل، الزرار يقولك جرّب تاني بدل ما يفضل ساكت.",
+    "جوه المادة: لو فيه نسخة أحدث من اللي على جهازك، بيظهر تنبيه ولينك على صفحة النسخ.",
+    "جنب اسم المادة بيظهر «تحديث جديد» لما يكون فيه نسخة أحدث.",
+    "صفحة النسخ بتفضل زي ما هي، والإعدادات مش الباب الوحيد للتنزيل."
+   ]
+  },
   {
    "versionCode": 41,
    "versionName": "bundle-41",

@@ -6,8 +6,10 @@
   'use strict';
 
   var MB = 1024 * 1024;
-  var action = null;   /* a file update can take over the button */
-  var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '', notes: null };
+  // مفتاح إيقاف: لو الحاوية عندها مشكلة في مسار التحديث، ده بيخلي الشاشة كلها تتجاهل التحديث
+  var OFF = false;
+  try { OFF = !!window.__mzkUpdOff || localStorage.getItem('mzk-upd-off') === '1'; } catch (e) {}
+  var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '' };
 
   function $(id) { return document.getElementById(id); }
   function num(n) { return (Math.round(n * 10) / 10).toFixed(1); }
@@ -19,7 +21,7 @@
   }
 
   function build() {
-    if ($('updCard')) return;
+    if (OFF || $('updCard')) return;
     var card = document.createElement('div');
     card.id = 'updCard';
     card.className = 'upd';
@@ -31,7 +33,6 @@
       '<div class="upd-bar"><i id="updFill"></i></div>' +
       '<div class="upd-meta"><span id="updSize">0 ميجا</span><span id="updPct">0%</span></div>' +
       '<div class="upd-msg" id="updMsg"></div>' +
-      '<div class="upd-notes" id="updNotes" hidden></div>' +
       '<div class="upd-actions">' +
       '<button type="button" class="upd-btn primary" id="updGo" hidden>تحديث الآن</button>' +
       '<button type="button" class="upd-btn primary" id="updRetry" hidden>إعادة المحاولة</button>' +
@@ -65,8 +66,6 @@
   }
 
   function startDownload() {
-    /* لو فيه تحديث ملفات، الزرار بينزّل الملفات بدل ما يثبّت نسخة */
-    try { if (action && action() === true) return; } catch (e) {}
     if (!call('download')) {
       // مفيش جسر: منقولش إننا بنزّل حاجة مش موجودة
       S.msg = 'التنزيل مش متاح في النسخة دي.';
@@ -85,16 +84,36 @@
     render();
   }
 
+  /* كل حالة ليها مؤقّت بيخرج منها. التثبيت مش حالة نهائية: لو حدث التثبيت
+     ما وصلش، الخانة كانت بتقعد على «بيتثبّت التحديث» من غير زرار واحد. */
+  var installT = null, moveT = null;
+  function armInstallWatch() {
+    clearTimeout(installT);
+    installT = setTimeout(function () {
+      if (S.phase !== 'installing') return;
+      S.phase = 'error';
+      S.msg = 'التثبيت مبداش. اقفل التطبيق وافتحه تاني، ولو التحديث لسه ما اشتغلش اضغط إعادة المحاولة.';
+      render();
+    }, 45000);
+  }
+  function armMoveWatch() {
+    clearTimeout(moveT);
+    moveT = setTimeout(function () {
+      if (S.phase !== 'start' && S.phase !== 'progress') return;
+      S.phase = 'error';
+      S.msg = 'التنزيل واقف من غير ما يتحرك. جرّب تاني.';
+      render();
+    }, 30000);
+  }
   function render() {
+    try { render2(); } catch (e) {}
+  }
+  function render2() {
+    if (OFF) { var c0 = $('updCard'), h0 = $('updChip'); if (c0) c0.hidden = true; if (h0) h0.hidden = true; return; }
     build();
     var card = $('updCard'), chip = $('updChip');
     var p = S.phase;
-    if (p === 'idle' || p === 'none') {
-      card.hidden = true; chip.hidden = true;
-      var nb = $('updNotes');
-      if (nb) { nb.hidden = true; nb.innerHTML = ''; }   /* مفيش تحديث يعني مفيش كلام قديم */
-      return;
-    }
+    if (p === 'idle' || p === 'none') { card.hidden = true; chip.hidden = true; return; }
 
     var pct = pctOf();
     var indet = (p === 'start' || p === 'progress') && pct < 0;
@@ -117,13 +136,12 @@
       else msg = 'حجم التحديث لسه مش معروف.';
     } else if (p === 'done') {
       title = 'خلص تنزيل التحديث';
-      /* a file update says what happens next; an APK update keeps the plain line */
-      msg = S.msg || (S.total > 0 ? 'تم تنزيل ' + mb(S.total) + ' بالكامل.' : 'التنزيل خلص.');
+      msg = S.total > 0 ? 'تم تنزيل ' + mb(S.total) + ' بالكامل.' : 'التنزيل خلص.';
       showHide = false; showClose = true;
     } else if (p === 'installing') {
       title = 'بيتثبّت التحديث';
       msg = 'سيب التطبيق مفتوح لحد ما التثبيت يخلص.';
-      showHide = false;
+      showHide = true;   /* لازم يبقى فيه مخرج ظاهر حتى لو التثبيت علّق */
     } else if (p === 'need_permission') {
       title = 'محتاج إذن التثبيت';
       msg = S.msg || 'التطبيق مش مسموح له يثبّت التحديث. افتح إعدادات الجهاز واسمح بالتثبيت للتطبيق ده، وبعدين اضغط إعادة المحاولة.';
@@ -142,7 +160,7 @@
     card.classList.toggle('indet', indet);
 
     $('updTitle').textContent = title;
-    $('updVer').innerHTML = S.ver ? rtlText('النسخة ' + S.ver) : '';
+    $('updVer').textContent = S.ver ? 'النسخة ' + S.ver : '';
     var fill = $('updFill');
     fill.style.width = (pct >= 0 ? pct : 35) + '%';
     if (finished) fill.style.width = '100%';
@@ -154,8 +172,7 @@
     if (p === 'available' && S.total > 0) size = num(S.total / MB) + ' ميجا';
     $('updSize').textContent = size;
     $('updPct').textContent = finished ? '100%' : (p === 'available' ? '—' : (pct >= 0 ? pct + '%' : '—'));
-    $('updMsg').innerHTML = rtlText(msg);
-    renderNotes();
+    $('updMsg').textContent = msg;
 
     $('updGo').hidden = !showGo;
     $('updRetry').hidden = !showRetry;
@@ -169,64 +186,11 @@
     chip.innerHTML = '<span class="dot"></span><span>التحديث' + tag + left + '</span>';
   }
 
-  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  /* النسخة جوه الجملة العربي بتتقلب: "6.2-p1" تطلع "p1-6.2".
-     كل رقم أو رقم نسخة بيتحط في مقطع لوحده اتجاهه شمال-يمين. */
-  function rtlText(s) {
-    s = String(s == null ? '' : s);
-    var out = '', last = 0, m;
-    var re = /\d+(?:\.\d+)*(?:-p\d+)?/g;
-    while ((m = re.exec(s))) {
-      out += esc(s.slice(last, m.index)) + '<bdi dir="ltr">' + esc(m[0]) + '</bdi>';
-      last = m.index + m[0].length;
-    }
-    return out + esc(s.slice(last));
-  }
-
-  function niceDate(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
-    if (!m) return '';
-    var mo = MONTHS[parseInt(m[2], 10) - 1];
-    return mo ? (parseInt(m[3], 10) + ' ' + mo) : '';
-  }
-
-  /* اللي اتغير من النسخة اللي عنده: نسخة نسخة، الأحدث فوق.
-     جاي من المانيفست، ومفيش نسخة أحدث يعني الخانة مابتظهرش. */
-  function renderNotes() {
-    var box = $('updNotes');
-    if (!box) return;
-    var list = S.notes || [];
-    if (!list.length) { box.hidden = true; box.innerHTML = ''; return; }
-    var html = '';
-    for (var i = 0; i < list.length; i++) {
-      var n = list[i] || {};
-      var meta = [n.versionName || '', niceDate(n.date)];
-      meta = meta.filter(function (x) { return !!x; }).join(' · ');
-      html += '<div class="upd-note">' +
-        '<div class="upd-note-h"><span class="upd-note-t">' + esc(n.title || '') + '</span>' +
-        (meta ? '<span class="upd-note-d">' + rtlText(meta) + '</span>' : '') + '</div>';
-      var items = n.items || [];
-      if (items.length) {
-        html += '<ul>';
-        for (var j = 0; j < items.length; j++) html += '<li>' + esc(items[j]) + '</li>';
-        html += '</ul>';
-      }
-      html += '</div>';
-    }
-    box.innerHTML = html;
-    box.hidden = false;
-  }
-
   // العقد مع الحاوية
   window.MzkUpdateProgress = function (payload) {
+    try { ingest(payload); } catch (e) {}
+  };
+  function ingest(payload) {
     var d = payload;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
     if (!d || typeof d !== 'object') return;
@@ -238,16 +202,16 @@
     if (d.version) S.ver = String(d.version);
     if (d.available || d.avail) S.avail = String(d.available || d.avail);
     if (d.message) S.msg = String(d.message);
-    if (d.notes && d.notes.length) S.notes = d.notes;
-    if (ph === 'none' || ph === 'idle') { S.done = 0; S.total = 0; S.pct = -1; S.msg = ''; S.notes = null; }
+    if (ph === 'none' || ph === 'idle') { S.done = 0; S.total = 0; S.pct = -1; S.msg = ''; }
     if (ph === 'start') { S.done = 0; S.msg = ''; }
     if (ph === 'done') { if (S.total > 0) S.done = S.total; S.pct = 100; }
     if (ph !== 'error' && ph !== 'need_permission') { if (d.message == null) S.msg = ''; }
-    if (ph === 'done' || ph === 'available' || ph === 'need_permission' || ph === 'error') {
-      // لو كان مخفي، الخانة تفضل مخفية لكن الزر يفضل ظاهر
-    }
+    if (ph === 'installing') armInstallWatch();
+    else clearTimeout(installT);
+    if (ph === 'start' || ph === 'progress') armMoveWatch();
+    else clearTimeout(moveT);
     render();
-  };
+  }
 
   // لو الصفحة اتعملها reload وإحنا في نص التنزيل، نفضل مخفيين
   try { if (sessionStorage.getItem('mzk-upd-hidden') === '1') S.hidden = true; } catch (e) {}
@@ -261,17 +225,17 @@
         else if (v) { S.ver = String(v); render(); }
       } catch (e) {}
     }
-    if (window.MzkUpdate && typeof window.MzkUpdate.check === 'function') {
-      setTimeout(function () { call('check'); }, 1200);
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.MZKUpdateUI = {
-    push: window.MzkUpdateProgress,
-    state: function () { return S; },
-    setAction: function (fn) { action = (typeof fn === 'function') ? fn : null; },
-    clearAction: function () { action = null; }
-  };
+  window.MZKUpdateUI = { push: window.MzkUpdateProgress, state: function () { return S; } };
+
+  // أي حدث وصَل من الحاوية قبل ما الملف ده يتحمّل بيتنفّذ دلوقتي بالترتيب
+  try {
+    var q = window.__mzkUpdQ || [];
+    window.__mzkUpdQ = [];
+    for (var qi = 0; qi < q.length; qi++) ingest(q[qi]);
+  } catch (e) {}
+
 })();
