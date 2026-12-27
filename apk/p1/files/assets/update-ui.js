@@ -10,6 +10,11 @@
   var OFF = false;
   try { OFF = !!window.__mzkUpdOff || localStorage.getItem('mzk-upd-off') === '1'; } catch (e) {}
   var S = { phase: 'idle', done: 0, total: 0, pct: -1, hidden: false, msg: '', ver: '', avail: '' };
+  /* الزرار الأساسي: ota.js بيحط هنا مسار الملفات (MzkBundle.apply). قبل كده
+     الكارت كان بينادي MzkUpdate.download اللي مالوش وجود في الحاوية دي،
+     فالضغطة كانت بتقفل الكارت وما تعملش حاجة. */
+  var action = null;
+  function hasVer(v) { return !!(v && v !== 'v0' && v !== '0' && v !== 'v'); }
 
   function $(id) { return document.getElementById(id); }
   function num(n) { return (Math.round(n * 10) / 10).toFixed(1); }
@@ -52,7 +57,7 @@
     card.addEventListener('click', function (e) { e.stopPropagation(); });
     $('updHide').addEventListener('click', function () { hide(); });
     $('updClose').addEventListener('click', function () { S.phase = 'idle'; render(); });
-    $('updGo').addEventListener('click', function () { startDownload(); });
+    $('updGo').addEventListener('click', function () { go(); });
     $('updRetry').addEventListener('click', function () { startDownload(); });
     chip.addEventListener('click', function () { show(); });
   }
@@ -69,6 +74,27 @@
     if (!call('download')) {
       // مفيش جسر: منقولش إننا بنزّل حاجة مش موجودة
       S.msg = 'التنزيل مش متاح في النسخة دي.';
+      render();
+      return false;
+    }
+    return true;
+  }
+
+  /* أي ضغطة على الزرار الأساسي لازم تبان: يا بتنزّل، يا بتقول ليه لأ. */
+  function go() {
+    var msg = $('updMsg');
+    if (typeof action === 'function') {
+      var ok = false;
+      try { ok = action(); } catch (e) { ok = false; }
+      if (ok === false) {
+        S.msg = 'التحديث ما بدأش. جرّب تاني بعد شوية.';
+        S.phase = 'error';
+        render();
+      }
+      return;
+    }
+    if (!startDownload()) {
+      S.msg = 'التحديث مش متاح في النسخة دي. جرّب من الإعدادات.';
       render();
     }
   }
@@ -96,14 +122,14 @@
       render();
     }, 45000);
   }
-  function armMoveWatch() {
+  function armMoveWatch(ms) {
     clearTimeout(moveT);
     moveT = setTimeout(function () {
       if (S.phase !== 'start' && S.phase !== 'progress') return;
       S.phase = 'error';
       S.msg = 'التنزيل واقف من غير ما يتحرك. جرّب تاني.';
       render();
-    }, 30000);
+    }, ms || 30000);
   }
   function render() {
     try { render2(); } catch (e) {}
@@ -125,7 +151,11 @@
     if (p === 'available') {
       title = 'فيه تحديث جديد';
       showGo = true;
-      if (S.total > 0) msg = 'الحجم ' + mb(S.total) + (S.avail ? ' · النسخة ' + S.avail : '');
+      if (!hasVer(S.ver)) {
+        /* تطبيق جديد ما اترّكبش عليه محتوى: مفيش «نسخة 0» نقارنها بحاجة */
+        msg = 'التطبيق لسه ما اترّكبش عليه محتوى' + (S.avail ? '. آخر نسخة ' + S.avail : '') +
+          (S.total > 0 ? ' · ' + mb(S.total) : '') + '.';
+      } else if (S.total > 0) msg = 'الحجم ' + mb(S.total) + (S.avail ? ' · النسخة ' + S.avail : '');
       else if (S.avail) msg = 'النسخة ' + S.avail + ' متاحة للتنزيل.';
     } else if (p === 'start') {
       title = 'بيبدأ التنزيل';
@@ -160,7 +190,7 @@
     card.classList.toggle('indet', indet);
 
     $('updTitle').textContent = title;
-    $('updVer').textContent = S.ver ? 'النسخة ' + S.ver : '';
+    $('updVer').textContent = hasVer(S.ver) ? 'النسخة ' + S.ver : '';
     var fill = $('updFill');
     fill.style.width = (pct >= 0 ? pct : 35) + '%';
     if (finished) fill.style.width = '100%';
@@ -195,6 +225,16 @@
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
     if (!d || typeof d !== 'object') return;
     var ph = String(d.phase || '').toLowerCase();
+    var prev = S.phase;
+    /* «مفيش» بعد ما إحنا كنا بنستنى تنزيل معناه إن التنزيل ما بدأش. قبل كده
+       كان الكارت بيختفي في صمت والبانر ما بيرجعش تاني. */
+    if ((ph === 'none' || ph === 'idle') &&
+        (prev === 'available' || prev === 'start' || prev === 'progress')) {
+      S.phase = 'error';
+      S.msg = 'التحديث ما بدأش. اضغط «إعادة المحاولة»، ولو كررت، اقفل التطبيق وافتحه تاني.';
+      render();
+      return;
+    }
     if (ph) S.phase = ph;
     if (typeof d.done === 'number' && isFinite(d.done)) S.done = Math.max(0, d.done);
     if (typeof d.total === 'number' && isFinite(d.total)) S.total = Math.max(0, d.total);
@@ -206,9 +246,16 @@
     if (ph === 'start') { S.done = 0; S.msg = ''; }
     if (ph === 'done') { if (S.total > 0) S.done = S.total; S.pct = 100; }
     if (ph !== 'error' && ph !== 'need_permission') { if (d.message == null) S.msg = ''; }
+    /* حالة التحديث بتغيّر شاشة الرئيسية كمان (سطر «لسه ما نزّلش المحتوى»)،
+       فبنطلب رسمة من التطبيق لما المرحلة تتغيّر — مش مع كل نبضة تقدّم. */
+    if (ph && ph !== prev) {
+      try { if (typeof window.MZKRender === 'function') setTimeout(window.MZKRender, 0); } catch (e) {}
+    }
     if (ph === 'installing') armInstallWatch();
     else clearTimeout(installT);
-    if (ph === 'start' || ph === 'progress') armMoveWatch();
+    /* «بيبدأ» مالوش أول بايت لسه: ٢٠ ثانية كفاية. «بيتم» عنده ٣٠. */
+    if (ph === 'start') armMoveWatch(20000);
+    else if (ph === 'progress') armMoveWatch(30000);
     else clearTimeout(moveT);
     render();
   }
@@ -229,7 +276,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.MZKUpdateUI = { push: window.MzkUpdateProgress, state: function () { return S; } };
+  window.MZKUpdateUI = {
+    push: window.MzkUpdateProgress,
+    state: function () { return S; },
+    setAction: function (f) { action = (typeof f === 'function') ? f : null; },
+    show: function () { S.hidden = false; try { sessionStorage.removeItem('mzk-upd-hidden'); } catch (e) {} render(); }
+  };
 
   // أي حدث وصَل من الحاوية قبل ما الملف ده يتحمّل بيتنفّذ دلوقتي بالترتيب
   try {

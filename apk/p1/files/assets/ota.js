@@ -9,6 +9,11 @@
   'use strict';
 
   var newer = null;   /* النسخة المنشورة لما تكون أحدث من اللي عندنا */
+  var gotInfo = false, lastCheckAt = 0, checkTimers = [];
+  var autoTries = 0, applyAt = 0, progressSeen = false, lastInfo = null;
+  /* الفواصل بتطول مع كل محاولة: الحاوية ممكن تكون لسه بتفتح، أو الشبكة لسه
+     ما قامتش. تطبيق جديد من غير محتوى بيحاول ٥ مرات في أول دقيقتين. */
+  var AUTO_DELAYS = [1500, 6000, 15000, 30000, 45000];
 
   function api() {
     try { return window.MzkBundle || null; } catch (e) { return null; }
@@ -35,7 +40,8 @@
     newer = info;
     var payload = {
       phase: 'available',
-      version: 'v' + (info.current || 0),
+      /* ٠ معناها «لسه ما اترّكبش محتوى»، مش نسخة رقم صفر */
+      version: (info.current > 0) ? ('v' + info.current) : '',
       available: 'v' + info.version,
       total: info.bytes || 0,
       notes: info.notes || []
@@ -46,15 +52,56 @@
         window.MZKUpdateUI.setAction(applyNow);
       }
     } catch (e) {}
+    /* تطبيق جديد مفيهوش أي محتوى: التحديث بيوصل لوحده بدل ما يستنى ضغطة
+       على زرار كان ما بيعملش حاجة. ولو المحاولة ما بدأتش، بيعيدها. */
+    if (info.current === 0) autoApply(info);
+  }
+
+  function applying() {
+    try {
+      var s = (window.MZKUpdateUI && window.MZKUpdateUI.state) ? window.MZKUpdateUI.state() : null;
+      return !!(s && (s.phase === 'start' || s.phase === 'progress' || s.phase === 'installing'));
+    } catch (e) { return false; }
+  }
+
+  /* تطبيق جديد: المحتوى هو التطبيق كله، فبنحاول لحد ما يبدأ فعلًا. */
+  function autoApply(info) {
+    if (autoTries >= AUTO_DELAYS.length) {
+      push({ phase: 'error',
+             message: 'التحديث ما بداش لوحده. اضغط «تحديث الآن»، ولو كررت، اقفل التطبيق وافتحه تاني.' });
+      return;
+    }
+    var delay = AUTO_DELAYS[autoTries];
+    autoTries++;
+    setTimeout(function () {
+      if (!newer) return;             /* اتطبق أو اتلغي */
+      if (applying()) return;         /* شغال فعلًا */
+      if (!applyNow()) autoApply(newer);
+    }, delay);
   }
 
   /* الحاوية بتبعت نتيجة الفحص */
   window.MzkBundleInfo = function (raw) {
     var info = raw;
-    if (typeof info === 'string') { try { info = JSON.parse(info); } catch (e) { return; } }
-    if (!info || info.error) return;
-    if (typeof info.version !== 'number' || typeof info.current !== 'number') return;
-    if (info.version <= info.current) return;
+    if (typeof info === 'string') { try { info = JSON.parse(info); } catch (e) { info = null; } }
+    gotInfo = true;
+    if (info && typeof info === 'object') lastInfo = info;
+    /* كل رد بيبان: الفحص اللي بيرجع فاضي كان بيخلي الضغطة على «تحقق من
+       التحديثات» من غير أي نتيجة، وده اللي خلّاه يقول إن الزرار ميّت. */
+    if (!info || typeof info !== 'object' || info.error) {
+      push({ phase: 'error', message: 'الفحص ما رجعش نتيجة. جرّب تاني بعد شوية.' });
+      return;
+    }
+    if (typeof info.version !== 'number' || typeof info.current !== 'number') {
+      push({ phase: 'error', message: 'رد الفحص مش مفهوم. جرّب تاني بعد شوية.' });
+      return;
+    }
+    if (info.version <= info.current) {
+      push({ phase: 'error', message: (info.version > 0)
+        ? ('إنت على آخر نسخة (v' + info.version + '). مفيش تحديث.')
+        : 'خدمة التحديث ما عرفتش آخر نسخة منشورة. جرّب تاني بعد شوية.' });
+      return;
+    }
     if (cardBusy()) return;
     showAvailable(info);
   };
@@ -64,6 +111,7 @@
     var d = raw;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
     if (!d || !d.phase) return;
+    if (d.phase === 'progress' || d.phase === 'start' || d.phase === 'done') progressSeen = true;
 
     if (d.phase === 'progress') {
       push({ phase: 'progress', done: d.done || 0, total: d.total || 0, pct: d.pct });
@@ -90,19 +138,50 @@
   function applyNow() {
     var a = api();
     if (!a || typeof a.apply !== 'function') return false;
+    applyAt = Date.now();
+    progressSeen = false;
     push({ phase: 'start', total: newer ? (newer.bytes || 0) : 0 });
     try { a.apply(); } catch (e) { return false; }
+    /* لو الحاوية قبلت الطلب وما بعتتش أي تقدّم، الشاشة لازم تقول كده بدل
+       ما تفضل على «بيبدأ التنزيل» للأبد. */
+    setTimeout(function () {
+      if (progressSeen || !newer) return;
+      push({ phase: 'error',
+             message: 'التنزيل ما بداش. اضغط «إعادة المحاولة»، ولو كررت، اقفل التطبيق وافتحه تاني.' });
+    }, 20000);
     return true;
   }
 
   function check() {
     var a = api();
-    if (!a || typeof a.check !== 'function') return;   /* نسخة ماعندهاش النظام ده */
-    try { a.check(); } catch (e) {}
+    if (!a || typeof a.check !== 'function') return false;   /* نسخة ماعندهاش النظام ده */
+    gotInfo = false;
+    lastCheckAt = Date.now();
+    try { a.check(); } catch (e) { return false; }
+    return true;
   }
 
-  window.MZK_OTA_CHECK = check;
-  setTimeout(check, 2600);
+  /* الفحص بيتبعت تاني لو الحاوية ما ردّتش: تطبيق جديد كان بيقعد من غير
+     محتوى للأبد لأن المحاولة الوحيدة ضاعت. */
+  function checkWithRetry() {
+    check();   /* حتى لو الجسر لسه ما ظهرش: بنعيد على أي حال */
+    [8000, 20000, 45000, 90000].forEach(function (ms) {
+      checkTimers.push(setTimeout(function () {
+        if (!gotInfo) { check(); return; }
+        /* الجسر رد إن مفيش محتوى خالص (٠): لسه محتاجين نسخة، بنسأل تاني */
+        if (lastInfo && lastInfo.current === 0 && !newer && !applying()) check();
+      }, ms));
+    });
+  }
+
+  window.MZK_OTA_CHECK = checkWithRetry;
+  window.MZK_OTA_STATE = function () {
+    return { checked: gotInfo, attempts: autoTries, applying: applying(),
+             newer: newer ? { version: newer.version, current: newer.current, bytes: newer.bytes } : null,
+             last: lastInfo ? { version: lastInfo.version, current: lastInfo.current } : null,
+             at: lastCheckAt };
+  };
+  setTimeout(checkWithRetry, 2600);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') setTimeout(check, 500);
   });

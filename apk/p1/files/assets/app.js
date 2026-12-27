@@ -744,6 +744,40 @@
      فالربط هنا اتشال عشان الضغطة الواحدة ما تطلبش التنزيل مرتين. */
   function wirePackDoor() {}
 
+  /* تطبيق لسه ما اترّكبش عليه محتوى: الشاشة ما ينفعش تبان مكسورة. بنقول
+     الخطوة الوحيدة اللي محتاجة تحصل، وبنخليها بضغطة واحدة. */
+  function firstRunNote() {
+    try {
+      if (!(window.MzkBundle || window.MzkContent || window.MzkPacks)) return "";
+      var st = (typeof window.MZK_OTA_STATE === "function") ? window.MZK_OTA_STATE() : null;
+      var card = (window.MZKUpdateUI && window.MZKUpdateUI.state) ? window.MZKUpdateUI.state() : null;
+      /* «بينزّل» غير «فيه تحديث»: الأولى سطر مطمئن، والتانية زرار بيعمل حاجة. */
+      var moving = !!(card && (card.phase === "start" || card.phase === "progress" || card.phase === "installing"));
+      var none = !!(st && ((st.newer && st.newer.current === 0) || (st.last && st.last.current === 0)));
+      if (!none && !moving) return "";
+      return '<div class="vnote" id="firstRun">' + ico("alert") + '<span>' +
+        (moving
+          ? 'المحتوى لسه بينزّل. سيب التطبيق مفتوح لحد ما يخلص، وبعدها كل المواد هتفتح.'
+          : 'التطبيق لسه ما نزّلش المحتوى، وده اللي بيخلي المواد تبان مقفولة. الخطوة كلها مرة واحدة.') +
+        '</span>' + (moving ? '' : ' <button class="btn sm primary" id="frGo">تحديث الآن</button>') + '</div>';
+    } catch (e) { return ""; }
+  }
+  function wireFirstRun() {
+    var b = document.getElementById("frGo");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      b.textContent = "بنحدّث…";
+      try { if (window.MZKUpdateUI && window.MZKUpdateUI.show) window.MZKUpdateUI.show(); } catch (e) {}
+      try { if (typeof window.MZK_OTA_CHECK === "function") window.MZK_OTA_CHECK(); } catch (e) {}
+      setTimeout(function () {
+        if (!document.body.contains(b)) return;
+        b.disabled = false;
+        b.textContent = "تحديث الآن";
+      }, 3000);
+    });
+  }
+
   function vHome() {
     var nLec = 0, nQ = 0, nSec = 0, nAudio = 0;
     S.subjects.forEach(function (s) {
@@ -759,7 +793,7 @@
       }
     });
     var last = lastPlace();
-    var h = '<section class="hero"><h1>أهلاً بيك</h1>' +
+    var h = firstRunNote() + '<section class="hero"><h1>أهلاً بيك</h1>' +
       '<p>' + APP_NAME + ': شرح كامل لكل محاضرة، أسئلة بتصحيح وتفسير، ' +
       'وقراءة صوتية بتظليل الفقرة اللي بتتقال. كل حاجة بتتحفظ على جهازك وبتشتغل أوفلاين.</p>' +
       '<div class="row">' +
@@ -1823,8 +1857,10 @@
           } catch (e) {}
         }
         if (!knownVer) {
+          /* ٠ معناها «ما اترّكبش محتوى»، مش نسخة رقم صفر */
           contentEl.textContent = (latest
-            ? "نسخة المحتوى: آخر نسخة منشورة " + iso("v" + latest) + " — نسخة الويب بتتحدث مع الصفحة."
+            ? "نسخة المحتوى: لسه ما اترّكبش أي محتوى. آخر نسخة منشورة " + iso("v" + latest) +
+              " — هتنزل لوحدها، أو اضغط «تحقق من التحديثات»."
             : "نسخة المحتوى: مش معروفة في النسخة دي — التطبيق بيقولك لو فيه تحديث لما تفتحه.") +
             (webVer ? " · نسخة الويب " + webVer : "");
           return;
@@ -1901,6 +1937,12 @@
         if (ph === "need_permission") return s2.msg || "محتاج إذن التثبيت من إعدادات الجهاز.";
         return null;
       };
+      /* فحص الملفات (MzkBundle) له حالة تانية غير حالة نسخة الغلاف: بنقراها
+         كمان، عشان «تحقق» ما يفضلش ساكت لما التحديث يكون تحديث محتوى. */
+      var readOta = function () {
+        try { return (typeof window.MZK_OTA_STATE === "function") ? window.MZK_OTA_STATE() : null; }
+        catch (e) { return null; }
+      };
       var ph0 = String((readSt() || {}).phase || "").toLowerCase();
       var done = false, t0 = Date.now();
       var watch = null;
@@ -1916,9 +1958,17 @@
         var ph = String((s2 && s2.phase) || "").toLowerCase();
         var quiet = (!ph) || (ph === ph0 && (ph === "idle" || ph === "none"));
         if (!quiet) { var t = report(s2); if (t) { finish(t); return; } }
+        var o2 = readOta();
+        if (o2 && o2.newer) {
+          finish("فيه محتوى جديد: النسخة " + iso("v" + o2.newer.version) +
+            " (اللي عندك " + iso("v" + (o2.newer.current || 0)) + "). نزّله من خانة التحديث فوق.");
+          return;
+        }
         if (Date.now() - t0 > 8000) finish("مفيش رد من خدمة التحديث. جرّب تاني بعد شوية.");
       }, 400);
       try {
+        /* «تحقق» بيسأل الاتنين: نسخة الغلاف والملفات */
+        try { if (typeof window.MZK_OTA_CHECK === "function") window.MZK_OTA_CHECK(); } catch (e) {}
         var r = api.check();
         if (r && typeof r.then === "function") {
           r.then(function (res) {
@@ -2523,7 +2573,7 @@
       } catch (e) {}
     }
 
-    if (r.v === "home") { view.innerHTML = vHome(); try { wirePackDoor(); } catch (e) {} }
+    if (r.v === "home") { view.innerHTML = vHome(); try { wirePackDoor(); } catch (e) {} try { wireFirstRun(); } catch (e) {} }
     else if (r.v === "subject") view.innerHTML = vSubject(r.s);
     else if (r.v === "versions") view.innerHTML = vVersions(r.s);
     else if (r.v === "chapter") view.innerHTML = vChapter(r.s, r.n);

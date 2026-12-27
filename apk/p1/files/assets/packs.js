@@ -308,7 +308,16 @@
       };
     }
 
-    /* مفيش حاوية: إحنا على الموقع، وملفات النسخة متاحة على السيرفر */
+    /* فيه حاوية بس ما رجّعتش رد مفهوم: ده مش موقع، ده عطل. الفرع اللي تحت
+       كان بيقول «إحنا على الموقع» وبيعرض «افتح النسخة»، فالزرار كان يحاول
+       يحقن ملفات من الشبكة جوه تطبيق ويعمل حاجة غير مرئية. */
+    if (b) {
+      return { state: 'error', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
+        canDownload: typeof b.download === 'function', canDelete: false, canLoad: false,
+        msg: 'التطبيق ما ردّش على طلب حالة النسخة. اضغط «حاول تاني»، ولو كررت، اقفل التطبيق وافتحه.',
+        message: 'التطبيق ما ردّش على طلب حالة النسخة. اضغط «حاول تاني»، ولو كررت، اقفل التطبيق وافتحه.' };
+    }
+    /* مفيش حاوية خالص: إحنا على الموقع، وملفات النسخة متاحة على السيرفر */
     return { state: 'absent', version: v, bytes: bytes, done: 0, total: bytes, pct: -1,
       canDownload: false, canDelete: false, canLoad: true, reason: 'web', message: '' };
   }
