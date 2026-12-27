@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 40,
+ "version": 41,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 152067,
-   "sha256": "0fa71812ae5db4f2fa6685ee72c65f1c1e3cabff101bf49e9329379e1f1d2a85"
+   "bytes": 156689,
+   "sha256": "fd18c4ac60c32ead12d720ff442ac415331b2d4e1919c8d898b75639292e72c2"
   },
   {
    "path": "assets/audio-engine.js",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 24440,
-   "sha256": "b8dd9f7a4965e5abd17998ab590bae00b5a4d4173bcea59aa4916f213f0a84b9"
+   "bytes": 25656,
+   "sha256": "bdc9be4e5e65565b997bf6fe96d56109f025b8142b5ab6b93702c29a058b3001"
   },
   {
    "path": "assets/palettes.css",
@@ -65,7 +65,7 @@
   {
    "path": "assets/version.json",
    "bytes": 92,
-   "sha256": "7c009ff5b1bf16eec48f12de676a5ab436c98daf9c2bb4f86b316b366dd72df7"
+   "sha256": "50db9b4c09fe99253e7c3a12f26b108e2c1b1035591adf7b7b1d065536ada1b0"
   },
   {
    "path": "icons/icon-192.png",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "f4cd8b9f515fc12f6d208c78bfbd4a7b8e650299a35232507f60a06aafd5d449"
+   "sha256": "9b6bcd0508874eac7e768f0401b553fc6af0558ee66c8abd0f676905d3e77cbe"
   },
   {
    "path": "manifest.webmanifest",
@@ -100,6 +100,20 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 41,
+   "versionName": "bundle-41",
+   "date": "2026-12-27",
+   "title": "التنزيل بقى شغال من مكان واضح",
+   "items": [
+    "المواد بقت في قايمة على الرئيسية: كل مادة وجنبها زرار «نزّل» بحجمها، من غير ما تدخل الإعدادات.",
+    "ضغطة التنزيل بقت بتطلب النسخة الصح من التطبيق (كانت بتطلب نسخة ١ اللي مش موجودة، فما كانش بيحصل حاجة).",
+    "لو التطبيق ما ردّش على التنزيل، الزرار يقولك جرّب تاني بدل ما يفضل ساكت.",
+    "جوه المادة: لو فيه نسخة أحدث من اللي على جهازك، بيظهر تنبيه ولينك على صفحة النسخ.",
+    "جنب اسم المادة بيظهر «تحديث جديد» لما يكون فيه نسخة أحدث.",
+    "صفحة النسخ بتفضل زي ما هي، والإعدادات مش الباب الوحيد للتنزيل."
+   ]
+  },
   {
    "versionCode": 40,
    "versionName": "bundle-40",
