@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 38,
+ "version": 40,
  "files": [
   {
    "path": "assets/app.js",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 21299,
-   "sha256": "83debbadb932192ba1219bd54092a12afaaf80619e50a1e4ede42399bddf57eb"
+   "bytes": 24440,
+   "sha256": "b8dd9f7a4965e5abd17998ab590bae00b5a4d4173bcea59aa4916f213f0a84b9"
   },
   {
    "path": "assets/palettes.css",
@@ -64,8 +64,8 @@
   },
   {
    "path": "assets/version.json",
-   "bytes": 103,
-   "sha256": "29321cb3aca4cdfc1780d201c65990c335043b5ecaef8b5f920a0c3ac8a0f0eb"
+   "bytes": 92,
+   "sha256": "7c009ff5b1bf16eec48f12de676a5ab436c98daf9c2bb4f86b316b366dd72df7"
   },
   {
    "path": "icons/icon-192.png",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "793a854843db4a24735f8f0555bdcceec286b9ff85bc11dc4d6c173dbc0ac39b"
+   "sha256": "f4cd8b9f515fc12f6d208c78bfbd4a7b8e650299a35232507f60a06aafd5d449"
   },
   {
    "path": "manifest.webmanifest",
@@ -100,6 +100,19 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 40,
+   "versionName": "bundle-40",
+   "date": "2026-12-27",
+   "title": "تنزيل المواد بقى شغال",
+   "items": [
+    "زرار تنزيل المادة بقى بيشتغل فعلًا: التطبيق بقى بيكلم الحاوية بالاسم الصح، فالتنزيل بيبدأ وبيوريك التقدم.",
+    "قبل كده الزرار كان بيعدّي من غير أي رسالة، والمادة كانت بتفضل «مش منزّلة» رغم إن الفهرس بيقول فيه نسخة.",
+    "حذف نسخة قديمة بقى شغال كمان بنفس الطريقة.",
+    "لو حصل خطأ في التنزيل، بيظهر على الشاشة بالعربي بدل ما يفضل ساكت.",
+    "لو التنزيل فشل، سبب الفشل بيظهر على الكارت (اسم الملف والسبب) بدل خطأ من غير تفسير."
+   ]
+  },
   {
    "versionCode": 38,
    "versionName": "bundle-38",
