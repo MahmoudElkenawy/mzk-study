@@ -204,6 +204,10 @@
     $('updPct').textContent = finished ? '100%' : (p === 'available' ? '—' : (pct >= 0 ? pct + '%' : '—'));
     $('updMsg').textContent = msg;
 
+    /* «إخفاء» مش إلغاء: التنزيل بيكمل في الخلفية. بنقولها على الزرار نفسه
+       عشان محدش يفتكر إنه وقّف حاجة. */
+    $('updHide').textContent = (p === 'start' || p === 'progress' || p === 'installing')
+      ? 'إخفاء (التنزيل بيكمل)' : 'إخفاء';
     $('updGo').hidden = !showGo;
     $('updRetry').hidden = !showRetry;
     $('updHide').hidden = !showHide;
@@ -228,7 +232,7 @@
     var prev = S.phase;
     /* «مفيش» بعد ما إحنا كنا بنستنى تنزيل معناه إن التنزيل ما بدأش. قبل كده
        كان الكارت بيختفي في صمت والبانر ما بيرجعش تاني. */
-    if ((ph === 'none' || ph === 'idle') &&
+    if ((ph === 'none' || ph === 'idle') && !d.quiet &&
         (prev === 'available' || prev === 'start' || prev === 'progress')) {
       S.phase = 'error';
       S.msg = 'التحديث ما بدأش. اضغط «إعادة المحاولة»، ولو كررت، اقفل التطبيق وافتحه تاني.';

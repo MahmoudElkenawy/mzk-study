@@ -1,11 +1,11 @@
 {
  "format": 1,
- "version": 44,
+ "version": 47,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 166834,
-   "sha256": "3ad5f93e0187d0bc3d1add78815e195a01114f65a5f207f8444356319daa30f6"
+   "bytes": 167046,
+   "sha256": "b2cd4c8368ce4a8ff6f05d9a475b423df0961e1542075a8631ff407189a39efa"
   },
   {
    "path": "assets/audio-engine.js",
@@ -19,8 +19,8 @@
   },
   {
    "path": "assets/ota.js",
-   "bytes": 8357,
-   "sha256": "9466e59d2659f78d5e7766a246922e35b74ad50f45fca9f823898945b54b9c1d"
+   "bytes": 9047,
+   "sha256": "4d7e35551ae99a29ab2e44683b77d1a06fee2cd2d76f3f90ed497f6ffda1a8b8"
   },
   {
    "path": "assets/packs-index.js",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 37009,
-   "sha256": "349bb63905bfc1413970cf4ef414e3cb10d114b906c921f7d63197232a5af943"
+   "bytes": 45228,
+   "sha256": "9339d6a6565e7b1dcb50253204f16f730441081023310996ed915a72b211c941"
   },
   {
    "path": "assets/palettes.css",
@@ -54,8 +54,8 @@
   },
   {
    "path": "assets/update-ui.js",
-   "bytes": 13791,
-   "sha256": "a5c5b3255818b1bc86f4dc7ac0dc9f0357d09d3778b400cfea8b6670bf915005"
+   "bytes": 14152,
+   "sha256": "60c6e776fc1b73bc8e7aa5df4fd132e594e2efb4ece342b17c3c12c1266f3f92"
   },
   {
    "path": "assets/update.css",
@@ -65,7 +65,7 @@
   {
    "path": "assets/version.json",
    "bytes": 92,
-   "sha256": "b20be8054537798cd4f0be45b594d9e46f318ffb28f56c9879610cf0c463d45e"
+   "sha256": "e5d8f59df19ebab4a95ed22ec848e040174e913fd91ee0c53e30d0cebcd72139"
   },
   {
    "path": "icons/icon-192.png",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "044844b87ff7f04826cdd74bcd414386d65f6d2d3a846d3e3492aa2d43750437"
+   "sha256": "54e873d6d1546d6d2a3e0309ed0f322b0f55f65c97f97a1a4e28b8aeb11fe68e"
   },
   {
    "path": "manifest.webmanifest",
@@ -100,6 +100,20 @@
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 47,
+   "versionName": "bundle-47",
+   "date": "2026-12-27",
+   "title": "التنزيل بقى شغال من مكان واضح",
+   "items": [
+    "المواد بقت في قايمة على الرئيسية: كل مادة وجنبها زرار «نزّل» بحجمها، من غير ما تدخل الإعدادات.",
+    "ضغطة التنزيل بقت بتطلب النسخة الصح من التطبيق (كانت بتطلب نسخة ١ اللي مش موجودة، فما كانش بيحصل حاجة).",
+    "لو التطبيق ما ردّش على التنزيل، الزرار يقولك جرّب تاني بدل ما يفضل ساكت.",
+    "جوه المادة: لو فيه نسخة أحدث من اللي على جهازك، بيظهر تنبيه ولينك على صفحة النسخ.",
+    "جنب اسم المادة بيظهر «تحديث جديد» لما يكون فيه نسخة أحدث.",
+    "صفحة النسخ بتفضل زي ما هي، والإعدادات مش الباب الوحيد للتنزيل."
+   ]
+  },
   {
    "versionCode": 44,
    "versionName": "bundle-44",

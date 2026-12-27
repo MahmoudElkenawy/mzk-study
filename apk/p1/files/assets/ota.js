@@ -85,6 +85,7 @@
     var info = raw;
     if (typeof info === 'string') { try { info = JSON.parse(info); } catch (e) { info = null; } }
     gotInfo = true;
+    log('check reply', JSON.stringify(info));
     if (info && typeof info === 'object') lastInfo = info;
     /* كل رد بيبان: الفحص اللي بيرجع فاضي كان بيخلي الضغطة على «تحقق من
        التحديثات» من غير أي نتيجة، وده اللي خلّاه يقول إن الزرار ميّت. */
@@ -97,9 +98,11 @@
       return;
     }
     if (info.version <= info.current) {
-      push({ phase: 'error', message: (info.version > 0)
-        ? ('إنت على آخر نسخة (v' + info.version + '). مفيش تحديث.')
-        : 'خدمة التحديث ما عرفتش آخر نسخة منشورة. جرّب تاني بعد شوية.' });
+      /* «إنت على آخر نسخة» مش حالة يعملها حاجة: السطح كله بيختفي في صمت -
+         لا كارت، لا سطر، لا شيب. قبل كده كانت بتطلع كارت «التحديث وقف»
+         بزرار إعادة محاولة، فالطبيعي كان بيبان كأنه عطل. */
+      newer = null;
+      push({ phase: 'none', quiet: true });
       return;
     }
     if (cardBusy()) return;
@@ -111,6 +114,9 @@
     var d = raw;
     if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
     if (!d || !d.phase) return;
+    /* سطر لكل حدث: بكده نقدر نقول من الـlog إذا كانت الحاوية بتبعت تقدّم
+       أصلًا ولا لأ، بدل ما نخمّن من شاشة واقفة على ٠٪. */
+    log('progress', d.phase, d.done || 0, d.total || 0, d.pct);
     if (d.phase === 'progress' || d.phase === 'start' || d.phase === 'done') progressSeen = true;
 
     if (d.phase === 'progress') {
@@ -135,8 +141,13 @@
   };
 
   /* الزرار: بينزّل الملفات اللي اتغيرت بس، ومش بيثبّت أي حاجة */
+  function log() {
+    try { if (window.console && console.log) console.log.apply(console, ['[mzk-bundle]'].concat([].slice.call(arguments))); } catch (e) {}
+  }
+
   function applyNow() {
     var a = api();
+    log('apply requested', !!a, a && typeof a.apply);
     if (!a || typeof a.apply !== 'function') return false;
     applyAt = Date.now();
     progressSeen = false;

@@ -1058,7 +1058,9 @@
           ? '<button class="btn primary" id="pkGo">' + ico("down") + ' ' + label + '</button>'
           : '<span class="note-sm">' + (pk.reason === "container"
               ? "النسخ القديمة محتاجة تحديث التطبيق. النسخة الأخيرة بس هي المتاحة هنا."
-              : "التنزيل بيتعمل من جوه التطبيق.") + '</span>') + '</div>';
+              : ((window.MzkContent || window.MzkPacks)
+                  ? "التطبيق اللي إنت فيه مش بيعرف ينزّل النسخة دي. حدّث التطبيق وجرّب تاني."
+                  : "التنزيل بيتعمل من جوه التطبيق.")) + '</span>') + '</div>';
       h += '<p class="note-sm" id="pkMsg" style="margin-top:8px"></p>';
     }
     h += '<p style="margin-top:16px"><a class="btn ghost sm" href="#/">رجوع للرئيسية</a></p></div>';
