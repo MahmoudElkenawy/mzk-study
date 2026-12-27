@@ -5,8 +5,8 @@ window.PACKS_INDEX = {
   {
    "id": "electronics",
    "inst": "mansoura",
-   "version": 3,
-   "bytes": 14615249,
+   "version": 5,
+   "bytes": 14623253,
    "counts": {
     "lectures": 12,
     "sections": 146,
@@ -20,6 +20,25 @@ window.PACKS_INDEX = {
    "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
    "manifest": "packs/electronics/manifest.json",
    "versions": [
+    {
+     "version": 5,
+     "at": "2026-12-27",
+     "bytes": 14623253,
+     "counts": {
+      "lectures": 12,
+      "sections": 146,
+      "questions": 187,
+      "audio": 12
+     },
+     "notes": "تصحيح نصوص التفسير (عربي وإنجليزي): كل why بيسمّي الفكرة الغلط بدل ما يعيد التعريف",
+     "manifest": "packs/electronics/manifest.json",
+     "entry": [
+      "packs/electronics/v5/data/electronics.js",
+      "packs/electronics/v5/data/electronics-en.js",
+      "packs/electronics/v5/data/electronics-quiz-en.js",
+      "packs/electronics/v5/data/electronics-audio.js"
+     ]
+    },
     {
      "version": 3,
      "at": "2026-12-25",

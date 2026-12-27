@@ -30,8 +30,11 @@ window.QuizEngine = (function () {
     var head = saved.ok ? "✅ <b>صح.</b> " : (q.type === "num"
       ? "❌ <b>الإجابة الصح: " + arNum(q.a) + " " + esc(q.unit || "") + ".</b> "
       : "❌ <b>الإجابة الصح هي اللي بالأخضر.</b> ");
-    var w = head + fixBidi(q.why || "");
-    if (q.whyAr) w += '<div class="qar">' + fixBidi(q.whyAr) + '</div>';
+    /* العربي هو التفسير الأساسي، والإنجليزي سطر مساند تحته.
+       قبل كده كان العكس: الطالب بيقرا تفسير إنجليزي وأصله العربي صغير تحته. */
+    var w = head;
+    if (q.whyAr) w += fixBidi(q.whyAr) + (q.why ? '<div class="qar en2">' + fixBidi(q.why) + '</div>' : '');
+    else w += fixBidi(q.why || "");
     return w;
   }
 
@@ -48,8 +51,8 @@ window.QuizEngine = (function () {
   function qHTML(q, idx, saved, tag, reveal, jumps) {
     var h = '<div class="q" data-q="' + idx + '">' +
       '<div class="qt">' + (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') +
-      '<span class="qn">' + arNum(idx + 1) + '.</span>' + fixBidi(q.q) +
-      (q.qAr ? '<div class="qar">' + fixBidi(q.qAr) + '</div>' : '') + '</div>';
+      '<span class="qn">' + arNum(idx + 1) + '.</span>' +
+      (q.qAr ? fixBidi(q.qAr) + (q.q ? '<div class="qar en2">' + fixBidi(q.q) + '</div>' : '') : fixBidi(q.q)) + '</div>';
     if (q.type === "num") {
       var v = saved && saved.v != null ? saved.v : "";
       h += '<div class="num-in"><input type="text" inputmode="decimal" placeholder="اكتب الرقم" value="' + esc(v) + '"' +
