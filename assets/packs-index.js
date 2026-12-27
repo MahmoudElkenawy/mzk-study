@@ -5,8 +5,8 @@ window.PACKS_INDEX = {
   {
    "id": "electronics",
    "inst": "mansoura",
-   "version": 6,
-   "bytes": 14624018,
+   "version": 7,
+   "bytes": 14625386,
    "counts": {
     "lectures": 12,
     "sections": 146,
@@ -76,14 +76,33 @@ window.PACKS_INDEX = {
       "data/electronics-quiz-en.js",
       "data/electronics-audio.js"
      ]
+    },
+    {
+     "version": 7,
+     "at": "2026-12-28",
+     "bytes": 14625386,
+     "counts": {
+      "lectures": 12,
+      "sections": 146,
+      "questions": 187,
+      "audio": 12
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/electronics/manifest.json",
+     "entry": [
+      "data/electronics.js",
+      "data/electronics-en.js",
+      "data/electronics-quiz-en.js",
+      "data/electronics-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "math",
    "inst": "mansoura",
-   "version": 2,
-   "bytes": 9529710,
+   "version": 3,
+   "bytes": 9529755,
    "counts": {
     "lectures": 9,
     "sections": 111,
@@ -130,14 +149,31 @@ window.PACKS_INDEX = {
       "data/math.js",
       "data/math-audio.js"
      ]
+    },
+    {
+     "version": 3,
+     "at": "2026-12-28",
+     "bytes": 9529755,
+     "counts": {
+      "lectures": 9,
+      "sections": 111,
+      "questions": 168,
+      "audio": 9
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/math/manifest.json",
+     "entry": [
+      "data/math.js",
+      "data/math-audio.js"
+     ]
     }
    ]
   },
   {
    "id": "computing",
    "inst": "mansoura",
-   "version": 3,
-   "bytes": 10553745,
+   "version": 4,
+   "bytes": 10554543,
    "counts": {
     "lectures": 12,
     "sections": 148,
@@ -172,6 +208,23 @@ window.PACKS_INDEX = {
      "version": 3,
      "at": "2026-12-28",
      "bytes": 10553745,
+     "counts": {
+      "lectures": 12,
+      "sections": 148,
+      "questions": 224,
+      "audio": 12
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/computing/manifest.json",
+     "entry": [
+      "data/computing.js",
+      "data/computing-audio.js"
+     ]
+    },
+    {
+     "version": 4,
+     "at": "2026-12-28",
+     "bytes": 10554543,
      "counts": {
       "lectures": 12,
       "sections": 148,
