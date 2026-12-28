@@ -1,21 +1,21 @@
 {
  "id": "eng",
- "version": 4,
  "name": "مهارات الإنجليزية للحاسبات",
  "en": "Study Skills in English for IT",
  "short": "إنجليزي الحاسبات",
  "color": "teal",
  "desc": "مهارات اللغة الإنجليزية العملية لطالب الحاسبات: العروض التقديمية من الستة P إلى لغة العرض والأسئلة، ومقابلات العمل وأسلوب STAR، والتفاوض ومراحله ولغته، والاجتماعات وأدوارها ومحاضرها، والكتابة التقنية من إيميلات العمل لتقرير المختبر، ومصطلحات الحاسبات الأساسية — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
- "bytes": 81951,
+ "version": 5,
+ "bytes": 6807121,
  "counts": {
   "lectures": 7,
   "sections": 42,
   "questions": 91,
-  "audio": 0
+  "audio": 7
  },
  "entry": [
-  "packs/eng/v4/data/eng.js",
-  "packs/eng/v4/data/eng-audio.js"
+  "packs/eng/v5/data/eng.js",
+  "packs/eng/v5/data/eng-audio.js"
  ],
  "files": [
   {
@@ -25,8 +25,43 @@
   },
   {
    "path": "data/eng-audio.js",
-   "bytes": 199,
-   "sha256": "bba5f2915a69afb7be3fbd7685bad343cc645b1cf404211d1c9b2d5233da83ca"
+   "bytes": 3329,
+   "sha256": "aa5e45a981e7aaff402c6c08b862e20b0786a3299a24deabfc475cb254c9a8bd"
+  },
+  {
+   "path": "audio/eng-l01.ogg",
+   "bytes": 1085720,
+   "sha256": "cd3aaf9a3581bad6226f8ce028ae2f75bf6408f3ba737ad2c3e4ca3ec2698b42"
+  },
+  {
+   "path": "audio/eng-l02.ogg",
+   "bytes": 836976,
+   "sha256": "600e0bde7be8e892fbab68c24e43d1ab3500ca9fa6427fbf633a7f84677998fb"
+  },
+  {
+   "path": "audio/eng-l03.ogg",
+   "bytes": 923585,
+   "sha256": "862a8f547bd07f7e202dd01bb28ba423e0a0fff499aa2e16d4bfc409fb4593d1"
+  },
+  {
+   "path": "audio/eng-l04.ogg",
+   "bytes": 953709,
+   "sha256": "17339ede29792a143119a514769a4c6bc701dffd82a3d49cf5026af963b0ce88"
+  },
+  {
+   "path": "audio/eng-l05.ogg",
+   "bytes": 941402,
+   "sha256": "db88125dc51e2c749eb4132ccc1fd77a3d580252a3028634832b1d06f757f37b"
+  },
+  {
+   "path": "audio/eng-l06.ogg",
+   "bytes": 976493,
+   "sha256": "d169785fd0606f42f2920b84b1db32236d3d6d6db9da0bd42c5fb9a4a0bf0f7e"
+  },
+  {
+   "path": "audio/eng-l07.ogg",
+   "bytes": 1004155,
+   "sha256": "5d7c73e2d97c828995d996d11f264067c32bb8b241aff3e1f72fced4733655a1"
   }
  ],
  "inst": "future"

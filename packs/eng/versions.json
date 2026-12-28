@@ -18,6 +18,23 @@
     "packs/eng/v4/data/eng.js",
     "packs/eng/v4/data/eng-audio.js"
    ]
+  },
+  {
+   "version": 5,
+   "at": "2026-12-28",
+   "bytes": 6807121,
+   "counts": {
+    "lectures": 7,
+    "sections": 42,
+    "questions": 91,
+    "audio": 7
+   },
+   "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+   "manifest": "packs/eng/manifest.json",
+   "entry": [
+    "packs/eng/v5/data/eng.js",
+    "packs/eng/v5/data/eng-audio.js"
+   ]
   }
  ]
 }
