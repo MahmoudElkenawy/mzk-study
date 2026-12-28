@@ -616,13 +616,13 @@ window.PACKS_INDEX = {
   {
    "id": "math0",
    "inst": "mansoura",
-   "version": 11,
-   "bytes": 17046672,
+   "version": 12,
+   "bytes": 18688531,
    "counts": {
     "lectures": 8,
     "sections": 56,
     "questions": 335,
-    "audio": 7
+    "audio": 8
    },
    "name": "رياضة صفر",
    "en": "Math 0 (Preparatory Mathematics)",
@@ -731,6 +731,23 @@ window.PACKS_INDEX = {
      "entry": [
       "packs/math0/v11/data/math0.js",
       "packs/math0/v11/data/math0-audio.js"
+     ]
+    },
+    {
+     "version": 12,
+     "at": "2026-12-28",
+     "bytes": 18688531,
+     "counts": {
+      "lectures": 8,
+      "sections": 56,
+      "questions": 335,
+      "audio": 8
+     },
+     "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+     "manifest": "packs/math0/manifest.json",
+     "entry": [
+      "packs/math0/v12/data/math0.js",
+      "packs/math0/v12/data/math0-audio.js"
      ]
     }
    ]
