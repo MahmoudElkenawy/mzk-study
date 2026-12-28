@@ -2601,6 +2601,10 @@
         curLec = L;
         var lp = pget(r.s.id, L.n);
         resumeAt = 0;
+        /* خريطة عناوين الصوت بتملاها packs.js. في التطبيق بتملا وقت الحقن قبل
+           الرندر، وعلى الموقع البيانات بتحمّل من index.html فممكن الرندر يسبقها —
+           فبنملأها هنا قبل ما المحرك ياخد المسار. */
+        try { if (typeof window.MZK_FILL_AUDIO === 'function') window.MZK_FILL_AUDIO(); } catch (e) {}
         if (L.audio && L.audio.clips && L.audio.clips.length) {
           var ci = 0, cat = 0;
           if (lp.apos > 10 && L.audio.dur && lp.apos < L.audio.dur - 5) {

@@ -360,14 +360,21 @@
     var ok = false, r = null;
     try { r = b.download(id, v); ok = (r !== false); } catch (e) { ok = false; r = null; }
     if (r && typeof r.then === 'function') {
-      r.then(null, function (err) {
+      var stopWith = function (msg) {
         var kk = key(id, v);
         var rec = dl[kk] || (dl[kk] = { done: 0, total: 0 });
         rec.phase = 'error';
-        rec.message = (err && err.message) ? String(err.message)
-          : 'التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.';
+        rec.message = msg;
         stopPoll(id, v);
         notifyPack(id);
+      };
+      r.then(function (res) {
+        /* وعد رجع false: الحاوية رفضت الطلب بهدوء. قبل كده كنا بنسيب السجل
+           على start لحد ما حراسة الوقوف تقولها بعد ٨ ثواني. */
+        if (res === false) stopWith('التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.');
+      }, function (err) {
+        stopWith((err && err.message) ? String(err.message)
+          : 'التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.');
       });
     }
     if (ok) {
@@ -388,17 +395,23 @@
        صريحة، ولو رجع Promise واترفض، بنرجّع العلامة اللي حطّيناها — قبل كده
        النسخة كانت تختفي من القايمة وهي لسه على الجهاز. */
     var ok = false, r = null;
+    var prevLoaded = loaded[id];   /* بنفكره عشان نرجّعه لو المسح فشل */
     try { r = b.remove(id, v); ok = (r !== false); } catch (e) { ok = false; r = null; }
+    var undo = function () {
+      delete gone[key(id, v)];
+      if (prevLoaded) loaded[id] = prevLoaded;
+      var rec = dl[key(id, v)];
+      if (rec) { rec.phase = 'error'; rec.message = 'المسح ما نجحش. جرّب تاني.'; }
+      notifyPack(id);
+    };
     if (ok) {
       gone[key(id, v)] = 1;
       if (loaded[id] === +v) loaded[id] = 0;   /* الملفات اتشالت: الحالة بقت «مش على الجهاز» */
       if (r && typeof r.then === 'function') {
-        r.then(null, function () {
-          delete gone[key(id, v)];
-          var rec = dl[key(id, v)];
-          if (rec) { rec.phase = 'error'; rec.message = 'المسح ما نجحش. جرّب تاني.'; }
-          notifyPack(id);
-        });
+        /* وعد ممكن يرفض أو يرجّع false. الاتنين معناهم إن النسخة لسه على
+           الجهاز، فلازم loaded[id] يرجع زي ما كان — قبل كده كان بيفضل صفر،
+           فالمادة تبان مش منزّلة ومحتواها موجود. */
+        r.then(function (res) { if (res === false) undo(); }, undo);
       }
     }
     return ok;
@@ -453,6 +466,7 @@
     for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { oldIdx = i; oldObj = arr[i]; break; }
     /* صور من الخرايط التلاتة قبل المسح: لو سكربت فشل في النص، المادة كانت
        بتفضل فاضية لحد ما التطبيق يتقفل ويتفتح. */
+    var beforeSubs = subs().slice();   /* مين كان موجود قبل المحاولة دي */
     var snap = {};
     [window.STUDY_EN, window.STUDY_EN_QUIZ, window.STUDY_EN_TITLES].forEach(function (m2, ix) {
       if (!m2) return;
@@ -471,10 +485,17 @@
     };
     resetMaps(id);
     var entry = (m && m.entry) || [];
+    var audioBase = packBase(id, v, m, entry);
     return entry.reduce(function (p, src) {
       return p.then(function () { return injectScript(src); });
     }, Promise.resolve()).catch(function (err) {
       restore();          /* السكربت فشل: المادة ترجع زي ما كانت، مش فاضية */
+      /* والسكربت اللي وقع ممكن يكون دفع كائن مادة جديد قبل ما يفشل: بنشيله،
+         وإلا المادة تبقى مكرّرة مرتين بنفس المعرف. */
+      var now2 = subs();
+      for (var j = now2.length - 1; j >= 0; j--) {
+        if (now2[j] && now2[j].id === id && beforeSubs.indexOf(now2[j]) < 0) now2.splice(j, 1);
+      }
       throw err;
     }).then(function () {
       /* السكربتات بتحط المادة الجديدة في آخر المصفوفة: بنرجّعها لمكانها
@@ -503,10 +524,83 @@
           if (!fresh.pack.counts && oldObj.pack.counts) fresh.pack.counts = oldObj.pack.counts;
         }
       }
+      /* عناوين الصوت: البيانات بتشاور على «audio/x.ogg» نسبةً للمستند، والمستند
+         في التطبيق هو ملف الحزمة — فالصوت كان بيطلب مسار مش موجود ويقف ساكت.
+         بنحوّل كل مصدر لمسار الحزمة الكامل وقت الحقن، من القاعدة اللي الحاوية
+         بتبعتها (مطلقة) أو من packs/<id>/v<N>/ على الموقع. */
+      try { fillAudio(fresh || findSubj(id), audioBase); } catch (e) {}
       try { if (typeof window.MZKMergeQuizEn === 'function') window.MZKMergeQuizEn(); } catch (e) {}
       return true;
     });
   }
+
+  /* ---------------- عناوين الصوت المطلقة ----------------
+     محرك الصوت بيدوّر على window.AUDIO_DATA[src] قبل ما يستخدم src زي ما هو.
+     الحاجة دي كانت موجودة في المحرك ومحدش كان بيملاها، فكل مسار صوت كان
+     بيتحسب نسبةً للمستند: على الموقع بيصادف /audio/*.ogg، وفي التطبيق بيصادف
+     مجلد الحزمة اللي مافيهوش صوت خالص. */
+  function absUrl(u) {
+    try {
+      var a = document.createElement('a');
+      a.href = u;
+      return a.href || u;
+    } catch (e) { return u; }
+  }
+  /* قاعدة الحزمة: من أول مسار في المانيفست.
+     - الحاوية بتسلّم مسارات مطلقة (base + packs/<id>/v<N>/data/…) → بنشيل جزء
+       المسار النسبي من آخر العنوان وناخد اللي قبله.
+     - الموقع بيسلّمها نسبةً لجذر الموقع → packs/<id>/v<N>/. */
+  function packBase(id, v, m, entry) {
+    var e0 = (entry && entry[0]) || '';
+    if (typeof e0 !== 'string') e0 = '';
+    var files = (m && m.files) || [];
+    var rel = '';
+    for (var i = 0; i < files.length; i++) {
+      var fp = files[i] && files[i].path;
+      if (fp && e0.length > fp.length && e0.slice(-fp.length) === fp) { rel = fp; break; }
+    }
+    if (rel) return absUrl(e0.slice(0, e0.length - rel.length));
+    if (/^[a-z][a-z0-9+.-]*:/i.test(e0) || e0.charAt(0) === '/') {
+      return absUrl(e0.replace(/[^\/]*$/, '').replace(/[^\/]*\/$/, ''));
+    }
+    return absUrl('packs/' + id + '/' + (v ? 'v' + v + '/' : ''));
+  }
+  /* بتملا الخريطة لكل محاضرة ليها صوت، وللمقاطع كمان لو الحزمة مقسّمة مقاطع */
+  function fillAudio(subj, base) {
+    if (!subj || !base || !subj.lectures || !subj.lectures.length) return 0;
+    var A = window.AUDIO_DATA || (window.AUDIO_DATA = {});
+    var n = 0, i, j;
+    for (i = 0; i < subj.lectures.length; i++) {
+      var au = subj.lectures[i] && subj.lectures[i].audio;
+      if (!au) continue;
+      if (au.clips && au.clips.length) {
+        for (j = 0; j < au.clips.length; j++) {
+          var c = au.clips[j];
+          if (c && c.src) { A[c.src] = absUrl(base + c.src); n++; }
+        }
+        continue;
+      }
+      if (au.src) { A[au.src] = absUrl(base + au.src); n++; }
+    }
+    return n;
+  }
+  /* المواد اللي محتواها محمّل أصلًا (الموقع: سكربتات data/*.js من index.html)
+     مش بتعدّي على injectAll، فبنملأها مرة واحدة بعد ما الصفحة تحمّل. */
+  function fillAllAudio() {
+    var arr = subs();
+    for (var i = 0; i < arr.length; i++) {
+      var s = arr[i];
+      if (!s || !s.id || !s.lectures || !s.lectures.length) continue;
+      var v = loadedVer(s.id) || latestOf(s.id);
+      var mm = manifests[key(s.id, v)];
+      try { fillAudio(s, packBase(s.id, v, mm, (mm && mm.entry) || null)); } catch (e) {}
+    }
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fillAllAudio, 0); });
+    else setTimeout(fillAllAudio, 0);
+  } catch (e) {}
+  window.MZK_FILL_AUDIO = fillAllAudio;
 
   function load(id, v) {
     var latest = latestOf(id);
@@ -712,10 +806,13 @@
     rec.t0 = Date.now();
     rec.lastMove = Date.now();
     notifyPack(id);
-    var rmOk = false;
-    try { rmOk = (typeof b.remove === 'function') ? (b.remove(id, v) !== false) : true; } catch (e) { rmOk = false; }
+    var rmOk = false, rmR = null;
+    try {
+      rmR = (typeof b.remove === 'function') ? b.remove(id, v) : null;
+      rmOk = (rmR !== false);
+    } catch (e) { rmOk = false; rmR = null; }
     if (!rmOk) return fail('المسح ما نجحش. جرّب تاني بعد شوية.');
-    setTimeout(function () {
+    var thenDownload = function () {
       var dlOk = false;
       try { dlOk = (typeof b.download === 'function') ? (b.download(id, v) !== false) : false; } catch (e) { dlOk = false; }
       if (!dlOk) { fail('التنزيل ما بدأش بعد المسح. جرّب تاني بعد شوية.'); return; }
@@ -726,7 +823,17 @@
       rec.lastMove = Date.now();
       startPoll(id, v);
       notifyPack(id);
-    }, 400);
+    };
+    /* المسح ممكن يكون وعد: لو بدأنا التنزيل قبل ما يخلص، المسح يمكن يوصل
+       بعد الملفات الجديدة ويمسحها. بنستنى النتيجة. */
+    if (rmR && typeof rmR.then === 'function') {
+      rmR.then(function (res) {
+        if (res === false) { fail('المسح ما نجحش. جرّب تاني بعد شوية.'); return; }
+        thenDownload();
+      }, function () { fail('المسح ما نجحش. جرّب تاني بعد شوية.'); });
+    } else {
+      setTimeout(thenDownload, 400);
+    }
     return true;
   }
 
