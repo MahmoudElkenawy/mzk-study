@@ -96,6 +96,25 @@
     "data/electronics-quiz-en.js",
     "data/electronics-audio.js"
    ]
+  },
+  {
+   "version": 9,
+   "at": "2026-12-28",
+   "bytes": 14625755,
+   "counts": {
+    "lectures": 12,
+    "sections": 146,
+    "questions": 187,
+    "audio": 12
+   },
+   "notes": "تصحيحات محتوى",
+   "manifest": "packs/electronics/manifest.json",
+   "entry": [
+    "data/electronics.js",
+    "data/electronics-en.js",
+    "data/electronics-quiz-en.js",
+    "data/electronics-audio.js"
+   ]
   }
  ]
 }

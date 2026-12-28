@@ -1,12 +1,12 @@
 {
  "id": "electronics",
- "version": 8,
+ "version": 9,
  "name": "الإلكترونيات والدوائر الكهربية",
  "en": "Electronics & Electrical Circuits",
  "short": "الإلكترونيات",
  "color": "cyan",
  "desc": "أساسيات الإلكترونيات والدوائر الكهربية: الكميات، المكونات، القوانين، تحليل الدوائر، أشباه الموصلات والدايود والمكبّر التشغيلي.",
- "bytes": 14625792,
+ "bytes": 14625755,
  "counts": {
   "lectures": 12,
   "sections": 146,
@@ -22,13 +22,13 @@
  "files": [
   {
    "path": "data/electronics.js",
-   "bytes": 807808,
-   "sha256": "931122d086cb2756a28b88640e6b3d932b186e2cafe84e978313703ed78a2312"
+   "bytes": 807774,
+   "sha256": "9fed641600987d8793531d1953ccc7844520f69a018de89a940bf4affa2c7d08"
   },
   {
    "path": "data/electronics-en.js",
-   "bytes": 600508,
-   "sha256": "5767d4d7840da1cf19eababd5af6a5537e3146d12d9db7800d9e9e2cc4a44e12"
+   "bytes": 600505,
+   "sha256": "d073d4f1783e5ce1075e86d05a41e81f31eca967ba808eef8e6ba463bcd58719"
   },
   {
    "path": "data/electronics-quiz-en.js",
