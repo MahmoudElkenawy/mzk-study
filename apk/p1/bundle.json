@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 50,
+ "version": 51,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 30613,
-   "sha256": "836e956117abb247448de8753a996160c39f9a54b3b15401ef097a94988898d0"
+   "bytes": 31238,
+   "sha256": "cf26d39fddd3ba31b5d025674f9ce9fb5c1714d2e35b6ddaf1136610ea9da8b1"
   },
   {
    "path": "assets/packs.js",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "fea048a4e1e450f0fd1ebfe6e8247a8efe55c1326cea83e8640dd00d16683eb4"
+   "sha256": "b75801c3b2ad68698f98004ff0e18b8d1c3de765ad7622c72f2d9647ec5e9630"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "c0e95c3482aa369ad3969869b95158ef10d50d2b0976a3dc8d01b2796358d030"
+   "sha256": "cf2175f26c69d43d81d7fed340fac13bb9531873ceda3c3e9337da1646894427"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 51,
+   "versionName": "bundle-51",
+   "date": "2026-12-28",
+   "title": "التعليق الصوتي — مقدمة علوم الحاسب",
+   "items": [
+    "السبع محاضرات بصوت مدرّس، شرح مسموع لكل قسم على حدة.",
+    "كل محاضرة ملف صوتي واحد، والقسم بيتظلل وهو بيتقرا.",
+    "شرح بالعربي والمصطلحات بالإنجليزي، بنفس ترتيب الأقسام."
+   ]
+  },
   {
    "versionCode": 50,
    "versionName": "bundle-50",
