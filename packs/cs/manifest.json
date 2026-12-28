@@ -1,21 +1,21 @@
 {
  "id": "cs",
- "version": 10,
  "name": "مقدمة في علوم الحاسب",
  "en": "Introduction to Computer Science",
  "short": "علوم الحاسب",
  "color": "blue",
  "desc": "مقدمة في علوم الحاسب: علم الحاسب والتفكير الحسابي والخوارزميات والـ pseudocode، والبتات والثنائي والست عشري وتمثيل النصوص والصور والصوت والضغط، وأنظمة الحاسب والمعالج ودورة التنفيذ والذاكرة ونظام التشغيل والملفات والنسخ الاحتياطي والأداء، والبرمجة بلغة Python من المتغيرات والشروط والتكرار والدوال، والخوارزميات وهياكل البيانات والاختبار وقواعد البيانات و SQL والشبكات والأمن السيبراني والذكاء الاصطناعي والاستخدام المسؤول — أربع محاضرات، شرح كامل وأسئلة بعد كل درس.",
- "bytes": 112088,
+ "version": 11,
+ "bytes": 9160161,
  "counts": {
   "lectures": 7,
   "sections": 48,
   "questions": 144,
-  "audio": 0
+  "audio": 7
  },
  "entry": [
-  "packs/cs/v10/data/cs.js",
-  "packs/cs/v10/data/cs-audio.js"
+  "packs/cs/v11/data/cs.js",
+  "packs/cs/v11/data/cs-audio.js"
  ],
  "files": [
   {
@@ -25,8 +25,43 @@
   },
   {
    "path": "data/cs-audio.js",
-   "bytes": 184,
-   "sha256": "5b755e0cc96ca19b6180b9921113fff221b1eb34ab0bbbd15b0208d910afbbc7"
+   "bytes": 3634,
+   "sha256": "f4cdc52fb931561b7696f8fed3b699e6532de7e0825fa46a7d972d319549e875"
+  },
+  {
+   "path": "audio/cs-l01.ogg",
+   "bytes": 1612095,
+   "sha256": "35f1f3c7ae7176618187b3a7e02b54f56225ed8a0dd8d46b347f11aedc903cba"
+  },
+  {
+   "path": "audio/cs-l02.ogg",
+   "bytes": 1411303,
+   "sha256": "ecdcc71876fc55689d50c6bf4bcaa05e403f2fbcdb181d8f876a595d34575504"
+  },
+  {
+   "path": "audio/cs-l03.ogg",
+   "bytes": 1537675,
+   "sha256": "39c5951d62d9a65ab7128e3db60b06f10f6c2a56d0366dd21f3f538e325fd5b8"
+  },
+  {
+   "path": "audio/cs-l04.ogg",
+   "bytes": 1269761,
+   "sha256": "948f74f5fb14c66a927b2b9c69e53d980ccaf16a0dbd56b80025c3ca75235f26"
+  },
+  {
+   "path": "audio/cs-l05.ogg",
+   "bytes": 1039117,
+   "sha256": "c180c97723832bd95c365a34662b1e2ce46dc2b1919c2c5a6f65dd8c4be9453b"
+  },
+  {
+   "path": "audio/cs-l06.ogg",
+   "bytes": 1122388,
+   "sha256": "a9309fd8616297ae1ccdd3872f5db8d4ee5b279bfd4ce021d7543c485cbc3e93"
+  },
+  {
+   "path": "audio/cs-l07.ogg",
+   "bytes": 1052284,
+   "sha256": "ea5f710e71d56458bcd84ad2737dc934f280a3ed4acc79dccce3898424a36992"
   }
  ],
  "inst": "future"
