@@ -1,16 +1,16 @@
 {
  "format": 1,
- "version": 47,
+ "version": 49,
  "files": [
   {
    "path": "assets/app.js",
-   "bytes": 167046,
-   "sha256": "b2cd4c8368ce4a8ff6f05d9a475b423df0961e1542075a8631ff407189a39efa"
+   "bytes": 167497,
+   "sha256": "602a76cd67a772c37c00085575615a842e35cf5a09d0490f68e9b910cad10972"
   },
   {
    "path": "assets/audio-engine.js",
-   "bytes": 21035,
-   "sha256": "ded9d52aa31fc8f4415a29fbfd748b22fb2dc5b23865fe711ca1737907b66d9b"
+   "bytes": 22554,
+   "sha256": "bf70a7aca206978e9e85003246d89bb268c34a968f4ab4eddefb57cec0c7d482"
   },
   {
    "path": "assets/content.css",
@@ -29,8 +29,8 @@
   },
   {
    "path": "assets/packs.js",
-   "bytes": 45228,
-   "sha256": "9339d6a6565e7b1dcb50253204f16f730441081023310996ed915a72b211c941"
+   "bytes": 51239,
+   "sha256": "869ad741c62504545ce95f3d7575ec68c1bafd70b26d241326b42b28ab983b72"
   },
   {
    "path": "assets/palettes.css",
@@ -65,7 +65,7 @@
   {
    "path": "assets/version.json",
    "bytes": 92,
-   "sha256": "e5d8f59df19ebab4a95ed22ec848e040174e913fd91ee0c53e30d0cebcd72139"
+   "sha256": "5b28de6ec374fff42e4ecb6c70014311aaf95a694b9f168b4099a12b4599c93d"
   },
   {
    "path": "icons/icon-192.png",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "54e873d6d1546d6d2a3e0309ed0f322b0f55f65c97f97a1a4e28b8aeb11fe68e"
+   "sha256": "477911ba9cacec239f5b170568317aa53d610a7e2721640a4c2041628b11fc8b"
   },
   {
    "path": "manifest.webmanifest",
@@ -404,6 +404,18 @@
    "items": [
     "لما تزوّم آوت، الإطار والقايمة بيفضلوا واخدين الشاشة كلها.",
     "المحتوى هو اللي بيصغر جواهم، مش الصفحة كلها."
+   ]
+  },
+  {
+   "versionCode": 49,
+   "versionName": "bundle-49",
+   "date": "2026-12-28",
+   "title": "الصوت شغال في كل مادة",
+   "items": [
+    "الصوت المسجّل بيشتغل في التطبيق: مساره بقى كامل لجوه الحزمة بدل ما يتقاس على ملف الصفحة.",
+    "لو الملف الصوتي مش موجود أو مش مقروء، بتيجي رسالة واضحة بدل زرار واقف على صفر ثانية.",
+    "محاضرة من غير تسجيل مابتفضلش شايلة صوت المحاضرة اللي قبلها.",
+    "كمان فيه إصلاحات النسخة ٤٨: مسح النسخة بيرجّع المادة زي ما كانت، والحقن اللي بيفشل مابيسيبش مادة مكرّرة."
    ]
   }
  ]
