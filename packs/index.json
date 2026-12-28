@@ -1024,24 +1024,24 @@
   {
    "id": "eng",
    "inst": "future",
-   "version": 4,
-   "bytes": 81951,
+   "version": 5,
+   "bytes": 6807121,
    "counts": {
     "lectures": 7,
     "sections": 42,
     "questions": 91,
-    "audio": 0
+    "audio": 7
    },
    "name": "مهارات الإنجليزية للحاسبات",
    "en": "Study Skills in English for IT",
    "short": "إنجليزي الحاسبات",
    "color": "teal",
-   "desc": "مهارات الإنجليزية للحاسبات: هيكل العرض التقديمي ولغة العرض والتوصيل، ومقابلات العمل، والتفاوض، والاجتماعات، والكتابة التقنية والتقارير، ومصطلحات الحاسبات — سبع محاضرات بالشرح بالعربي والعبارات الإنجليزية جاهزة، وأسئلة بعد كل درس.",
+   "desc": "مهارات اللغة الإنجليزية العملية لطالب الحاسبات: العروض التقديمية من الستة P إلى لغة العرض والأسئلة، ومقابلات العمل وأسلوب STAR، والتفاوض ومراحله ولغته، والاجتماعات وأدوارها ومحاضرها، والكتابة التقنية من إيميلات العمل لتقرير المختبر، ومصطلحات الحاسبات الأساسية — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
    "manifest": "packs/eng/manifest.json",
    "versions": [
     {
      "version": 4,
-     "at": "2026-12-26",
+     "at": "2026-12-25",
      "bytes": 81951,
      "counts": {
       "lectures": 7,
@@ -1052,8 +1052,25 @@
      "notes": "الشرح الكامل",
      "manifest": "packs/eng/manifest.json",
      "entry": [
-      "data/eng.js",
-      "data/eng-audio.js"
+      "packs/eng/v4/data/eng.js",
+      "packs/eng/v4/data/eng-audio.js"
+     ]
+    },
+    {
+     "version": 5,
+     "at": "2026-12-28",
+     "bytes": 6807121,
+     "counts": {
+      "lectures": 7,
+      "sections": 42,
+      "questions": 91,
+      "audio": 7
+     },
+     "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+     "manifest": "packs/eng/manifest.json",
+     "entry": [
+      "packs/eng/v5/data/eng.js",
+      "packs/eng/v5/data/eng-audio.js"
      ]
     }
    ]
