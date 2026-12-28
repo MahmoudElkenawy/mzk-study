@@ -1,0 +1,67 @@
+{
+ "id": "ml",
+ "name": "تعلم الآلة",
+ "en": "Machine Learning",
+ "short": "تعلم الآلة",
+ "color": "violet",
+ "desc": "تعلم الآلة بشكل مبسط: الفرق بين البرمجة التقليدية والتعلم من البيانات، والطرق التلاتة (بإشراف، وبدون إشراف، وتعزيزي)، والتصنيف مقابل الانحدار، والخطوات العشر لبناء موديل supervised من تحميل الداتا لتقسيم train و test للتدريب والتنبؤ وحساب الدقة، وتقييم الموديل وأخطاؤه، ومشروع عملي كامل — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+ "version": 3,
+ "bytes": 8688238,
+ "counts": {
+  "lectures": 7,
+  "sections": 35,
+  "questions": 70,
+  "audio": 7
+ },
+ "entry": [
+  "packs/ml/v3/data/ml.js",
+  "packs/ml/v3/data/ml-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/ml.js",
+   "bytes": 58215,
+   "sha256": "482d7e95517921b0616a9f8e383d6227703d795c5b88b21507b2840afec5effd"
+  },
+  {
+   "path": "data/ml-audio.js",
+   "bytes": 2864,
+   "sha256": "ce5fa5e028a7a3f2f952cfca0bdd31f7abda1b2fa438b9e27ba2ff24f7830902"
+  },
+  {
+   "path": "audio/ml-l01.ogg",
+   "bytes": 1208635,
+   "sha256": "7ea21028f96ab7a97088ca5d3d420028026813349e5352727f3eca2e820f8aeb"
+  },
+  {
+   "path": "audio/ml-l02.ogg",
+   "bytes": 1336252,
+   "sha256": "d45fdc78f00c89e2a7cb55fbf3994d3d747f0fcc2fefd067ba7e5ef6bbc33868"
+  },
+  {
+   "path": "audio/ml-l03.ogg",
+   "bytes": 1233042,
+   "sha256": "c41d79a0e1a07fb26e30760a2469608b4c67d1d499d50fdaf0cc53da533e3029"
+  },
+  {
+   "path": "audio/ml-l04.ogg",
+   "bytes": 1309627,
+   "sha256": "ba768549a3d5580895192452e5062a02cb15f4d239bb2cbf5ce6565b0ac8ea04"
+  },
+  {
+   "path": "audio/ml-l05.ogg",
+   "bytes": 1163843,
+   "sha256": "c3b4a3a96db0b401bc7ad64be529c7ba580bcc2d07a7c05b95df018daf3d16d4"
+  },
+  {
+   "path": "audio/ml-l06.ogg",
+   "bytes": 1143066,
+   "sha256": "6a5603ae58746a5e5da8d790a7896b61f8a88fe506bad83250a909b60f904a4a"
+  },
+  {
+   "path": "audio/ml-l07.ogg",
+   "bytes": 1232694,
+   "sha256": "c019ecf08407607f36f7d542d47fcdc4ec7322f8b4d3f11dfd133a9964be2806"
+  }
+ ]
+}

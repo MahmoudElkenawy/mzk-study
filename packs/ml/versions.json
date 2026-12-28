@@ -18,6 +18,23 @@
     "packs/ml/v2/data/ml.js",
     "packs/ml/v2/data/ml-audio.js"
    ]
+  },
+  {
+   "version": 3,
+   "at": "2026-12-28",
+   "bytes": 8688238,
+   "counts": {
+    "lectures": 7,
+    "sections": 35,
+    "questions": 70,
+    "audio": 7
+   },
+   "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+   "manifest": "packs/ml/manifest.json",
+   "entry": [
+    "packs/ml/v3/data/ml.js",
+    "packs/ml/v3/data/ml-audio.js"
+   ]
   }
  ]
 }
