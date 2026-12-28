@@ -778,15 +778,15 @@
    "short": "برمجة C++",
    "inst": "future",
    "color": "violet",
-   "version": 2,
-   "bytes": 101762,
+   "version": 3,
+   "bytes": 9338624,
    "counts": {
     "lectures": 6,
     "sections": 39,
     "questions": 109,
-    "audio": 0
+    "audio": 6
    },
-   "desc": "البرمجة بلغة C++ من أول أساسيات الكمبيوتر وتمثيل البيانات، مرورًا بالمصفوفات والشروط والحلقات والدوال والمؤشرات والكائنات، وصولًا إلى بنك أسئلة كامل — مبني على ملاحظات محمود بخط إيده، وكل غلطة فيها مصححة ومشروحة.",
+   "desc": "مقدمة البرمجة بلغة C++: أساسيات الكمبيوتر وتمثيل البيانات، المصفوفات، الشروط والحلقات، الدوال والنصوص والمؤشرات، والكائنات والمكتبة القياسية — شرح كامل بالعربي مع المصطلحات بالإنجليزي وأسئلة بعد كل درس.",
    "manifest": "packs/prog/manifest.json",
    "versions": [
     {
@@ -800,6 +800,23 @@
       "audio": 0
      },
      "notes": "الشرح الكامل",
+     "manifest": "packs/prog/manifest.json",
+     "entry": [
+      "data/prog.js",
+      "data/prog-audio.js"
+     ]
+    },
+    {
+     "version": 3,
+     "at": "2026-12-28",
+     "bytes": 9338624,
+     "counts": {
+      "lectures": 6,
+      "sections": 39,
+      "questions": 109,
+      "audio": 6
+     },
+     "notes": "التعليق الصوتي: ست محاضرات بصوت مدرّس مع تزامن الأقسام",
      "manifest": "packs/prog/manifest.json",
      "entry": [
       "data/prog.js",
