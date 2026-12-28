@@ -360,14 +360,21 @@
     var ok = false, r = null;
     try { r = b.download(id, v); ok = (r !== false); } catch (e) { ok = false; r = null; }
     if (r && typeof r.then === 'function') {
-      r.then(null, function (err) {
+      var stopWith = function (msg) {
         var kk = key(id, v);
         var rec = dl[kk] || (dl[kk] = { done: 0, total: 0 });
         rec.phase = 'error';
-        rec.message = (err && err.message) ? String(err.message)
-          : 'التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.';
+        rec.message = msg;
         stopPoll(id, v);
         notifyPack(id);
+      };
+      r.then(function (res) {
+        /* وعد رجع false: الحاوية رفضت الطلب بهدوء. قبل كده كنا بنسيب السجل
+           على start لحد ما حراسة الوقوف تقولها بعد ٨ ثواني. */
+        if (res === false) stopWith('التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.');
+      }, function (err) {
+        stopWith((err && err.message) ? String(err.message)
+          : 'التنزيل ما بدأش في التطبيق. جرّب تاني بعد شوية.');
       });
     }
     if (ok) {
@@ -388,17 +395,23 @@
        صريحة، ولو رجع Promise واترفض، بنرجّع العلامة اللي حطّيناها — قبل كده
        النسخة كانت تختفي من القايمة وهي لسه على الجهاز. */
     var ok = false, r = null;
+    var prevLoaded = loaded[id];   /* بنفكره عشان نرجّعه لو المسح فشل */
     try { r = b.remove(id, v); ok = (r !== false); } catch (e) { ok = false; r = null; }
+    var undo = function () {
+      delete gone[key(id, v)];
+      if (prevLoaded) loaded[id] = prevLoaded;
+      var rec = dl[key(id, v)];
+      if (rec) { rec.phase = 'error'; rec.message = 'المسح ما نجحش. جرّب تاني.'; }
+      notifyPack(id);
+    };
     if (ok) {
       gone[key(id, v)] = 1;
       if (loaded[id] === +v) loaded[id] = 0;   /* الملفات اتشالت: الحالة بقت «مش على الجهاز» */
       if (r && typeof r.then === 'function') {
-        r.then(null, function () {
-          delete gone[key(id, v)];
-          var rec = dl[key(id, v)];
-          if (rec) { rec.phase = 'error'; rec.message = 'المسح ما نجحش. جرّب تاني.'; }
-          notifyPack(id);
-        });
+        /* وعد ممكن يرفض أو يرجّع false. الاتنين معناهم إن النسخة لسه على
+           الجهاز، فلازم loaded[id] يرجع زي ما كان — قبل كده كان بيفضل صفر،
+           فالمادة تبان مش منزّلة ومحتواها موجود. */
+        r.then(function (res) { if (res === false) undo(); }, undo);
       }
     }
     return ok;
@@ -453,6 +466,7 @@
     for (var i = 0; i < arr.length; i++) if (arr[i].id === id) { oldIdx = i; oldObj = arr[i]; break; }
     /* صور من الخرايط التلاتة قبل المسح: لو سكربت فشل في النص، المادة كانت
        بتفضل فاضية لحد ما التطبيق يتقفل ويتفتح. */
+    var beforeSubs = subs().slice();   /* مين كان موجود قبل المحاولة دي */
     var snap = {};
     [window.STUDY_EN, window.STUDY_EN_QUIZ, window.STUDY_EN_TITLES].forEach(function (m2, ix) {
       if (!m2) return;
@@ -475,6 +489,12 @@
       return p.then(function () { return injectScript(src); });
     }, Promise.resolve()).catch(function (err) {
       restore();          /* السكربت فشل: المادة ترجع زي ما كانت، مش فاضية */
+      /* والسكربت اللي وقع ممكن يكون دفع كائن مادة جديد قبل ما يفشل: بنشيله،
+         وإلا المادة تبقى مكرّرة مرتين بنفس المعرف. */
+      var now2 = subs();
+      for (var j = now2.length - 1; j >= 0; j--) {
+        if (now2[j] && now2[j].id === id && beforeSubs.indexOf(now2[j]) < 0) now2.splice(j, 1);
+      }
       throw err;
     }).then(function () {
       /* السكربتات بتحط المادة الجديدة في آخر المصفوفة: بنرجّعها لمكانها
@@ -712,10 +732,13 @@
     rec.t0 = Date.now();
     rec.lastMove = Date.now();
     notifyPack(id);
-    var rmOk = false;
-    try { rmOk = (typeof b.remove === 'function') ? (b.remove(id, v) !== false) : true; } catch (e) { rmOk = false; }
+    var rmOk = false, rmR = null;
+    try {
+      rmR = (typeof b.remove === 'function') ? b.remove(id, v) : null;
+      rmOk = (rmR !== false);
+    } catch (e) { rmOk = false; rmR = null; }
     if (!rmOk) return fail('المسح ما نجحش. جرّب تاني بعد شوية.');
-    setTimeout(function () {
+    var thenDownload = function () {
       var dlOk = false;
       try { dlOk = (typeof b.download === 'function') ? (b.download(id, v) !== false) : false; } catch (e) { dlOk = false; }
       if (!dlOk) { fail('التنزيل ما بدأش بعد المسح. جرّب تاني بعد شوية.'); return; }
@@ -726,7 +749,17 @@
       rec.lastMove = Date.now();
       startPoll(id, v);
       notifyPack(id);
-    }, 400);
+    };
+    /* المسح ممكن يكون وعد: لو بدأنا التنزيل قبل ما يخلص، المسح يمكن يوصل
+       بعد الملفات الجديدة ويمسحها. بنستنى النتيجة. */
+    if (rmR && typeof rmR.then === 'function') {
+      rmR.then(function (res) {
+        if (res === false) { fail('المسح ما نجحش. جرّب تاني بعد شوية.'); return; }
+        thenDownload();
+      }, function () { fail('المسح ما نجحش. جرّب تاني بعد شوية.'); });
+    } else {
+      setTimeout(thenDownload, 400);
+    }
     return true;
   }
 
