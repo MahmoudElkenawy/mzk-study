@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 52,
+ "version": 53,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 31836,
-   "sha256": "5f3c1eae659d510aa2c3bbb3e85e7fda9b4a14bf887a4ecdf2bcc2ebbdf8f260"
+   "bytes": 32424,
+   "sha256": "7fe1af99fd830392ca1fa856a4d6a2aa7bc4d5015d943838f91464198351d32f"
   },
   {
    "path": "assets/packs.js",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "20a3ab1397f9e7a8754d83ff29f16c70cb426af3f80808aa43fc1f51d87ea0e5"
+   "sha256": "b21405d4f20f744ecb13c5aae69aeaafdda71e444823433a29759e70785733f3"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "523bacbfea2f8a7b26ec59ac3167f45896f4f2f028710bec8d1999f087e1d9a6"
+   "sha256": "d9fdf3e50c20542b6587dd64517001514d184577fcba5ed7b6349d8b07211b30"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 53,
+   "versionName": "bundle-53",
+   "date": "2026-12-28",
+   "title": "التعليق الصوتي — تعلم الآلة",
+   "items": [
+    "السبع محاضرات بصوت مدرّس، شرح مسموع لكل قسم على حدة.",
+    "كل محاضرة ملف صوتي واحد، والقسم بيتظلل وهو بيتقرا.",
+    "شرح بالعربي والمصطلحات بالإنجليزي، بنفس ترتيب الأقسام."
+   ]
+  },
   {
    "versionCode": 52,
    "versionName": "bundle-52",
