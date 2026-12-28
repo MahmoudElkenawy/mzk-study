@@ -142,14 +142,20 @@ def main():
         if s2 == s:
             sys.exit('mzk-bundle meta not found in %s' % ip)
         open(ip, 'w', encoding='utf-8').write(s2)
-    swp = os.path.join(REPO, 'sw.js')
-    s = open(swp, encoding='utf-8').read()
-    m = re.search(r"var V = 'mzk-v(\d+)'", s)
-    nv = int(m.group(1)) + 1
-    for f in (swp, os.path.join(BUNDLE_FILES, 'sw.js')):
+    # each service worker is bumped from ITS OWN current cache name: the site worker and the
+    # bundle worker are separate files on separate counters, so one must never be stamped with
+    # the other's number (that silently pushed the bundle worker backwards once).
+    bumped = {}
+    for f in (os.path.join(REPO, 'sw.js'), os.path.join(BUNDLE_FILES, 'sw.js')):
         t = open(f, encoding='utf-8').read()
+        m = re.search(r"var V = 'mzk-v(\d+)'", t)
+        if not m:
+            sys.exit('no cache name found in %s' % f)
+        nv = int(m.group(1)) + 1
         open(f, 'w', encoding='utf-8').write(re.sub(r"var V = 'mzk-v\d+'", "var V = 'mzk-v%d'" % nv, t))
-    print('bundle %d, meta %d, cache mzk-v%d' % (nb, nb, nv))
+        bumped[f] = nv
+    print('bundle %d, meta %d, site cache mzk-v%d, bundle cache mzk-v%d'
+          % (nb, nb, bumped[os.path.join(REPO, 'sw.js')], bumped[os.path.join(BUNDLE_FILES, 'sw.js')]))
 
     # 9. bundle.json
     files = []
