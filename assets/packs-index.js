@@ -208,8 +208,8 @@ window.PACKS_INDEX = {
   {
    "id": "computing",
    "inst": "mansoura",
-   "version": 5,
-   "bytes": 10554512,
+   "version": 6,
+   "bytes": 10554524,
    "counts": {
     "lectures": 12,
     "sections": 148,
@@ -278,6 +278,23 @@ window.PACKS_INDEX = {
      "version": 5,
      "at": "2026-12-28",
      "bytes": 10554512,
+     "counts": {
+      "lectures": 12,
+      "sections": 148,
+      "questions": 224,
+      "audio": 12
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/computing/manifest.json",
+     "entry": [
+      "data/computing.js",
+      "data/computing-audio.js"
+     ]
+    },
+    {
+     "version": 6,
+     "at": "2026-12-28",
+     "bytes": 10554524,
      "counts": {
       "lectures": 12,
       "sections": 148,
@@ -367,8 +384,8 @@ window.PACKS_INDEX = {
   {
    "id": "programming",
    "inst": "mansoura",
-   "version": 3,
-   "bytes": 17227416,
+   "version": 4,
+   "bytes": 17227783,
    "counts": {
     "lectures": 12,
     "sections": 137,
@@ -420,6 +437,23 @@ window.PACKS_INDEX = {
      "version": 3,
      "at": "2026-12-28",
      "bytes": 17227416,
+     "counts": {
+      "lectures": 12,
+      "sections": 137,
+      "questions": 300,
+      "audio": 137
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/programming/manifest.json",
+     "entry": [
+      "data/programming.js",
+      "data/programming-audio.js"
+     ]
+    },
+    {
+     "version": 4,
+     "at": "2026-12-28",
+     "bytes": 17227783,
      "counts": {
       "lectures": 12,
       "sections": 137,
