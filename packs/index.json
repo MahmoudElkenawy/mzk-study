@@ -226,8 +226,8 @@
   {
    "id": "computing",
    "inst": "mansoura",
-   "version": 5,
-   "bytes": 10554512,
+   "version": 6,
+   "bytes": 10554524,
    "counts": {
     "lectures": 12,
     "sections": 148,
@@ -296,6 +296,23 @@
      "version": 5,
      "at": "2026-12-28",
      "bytes": 10554512,
+     "counts": {
+      "lectures": 12,
+      "sections": 148,
+      "questions": 224,
+      "audio": 12
+     },
+     "notes": "تصحيحات محتوى",
+     "manifest": "packs/computing/manifest.json",
+     "entry": [
+      "data/computing.js",
+      "data/computing-audio.js"
+     ]
+    },
+    {
+     "version": 6,
+     "at": "2026-12-28",
+     "bytes": 10554524,
      "counts": {
       "lectures": 12,
       "sections": 148,
