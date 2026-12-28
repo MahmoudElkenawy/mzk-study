@@ -866,13 +866,13 @@ window.PACKS_INDEX = {
   {
    "id": "math1",
    "inst": "future",
-   "version": 15,
-   "bytes": 7247910,
+   "version": 16,
+   "bytes": 15049690,
    "counts": {
     "lectures": 10,
     "sections": 65,
     "questions": 184,
-    "audio": 7
+    "audio": 10
    },
    "name": "تفاضل وتكامل",
    "en": "Calculus",
@@ -964,6 +964,23 @@ window.PACKS_INDEX = {
      "entry": [
       "packs/math1/v15/data/math1.js",
       "packs/math1/v15/data/math1-audio.js"
+     ]
+    },
+    {
+     "version": 16,
+     "at": "2026-12-28",
+     "bytes": 15049690,
+     "counts": {
+      "lectures": 10,
+      "sections": 65,
+      "questions": 184,
+      "audio": 10
+     },
+     "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+     "manifest": "packs/math1/manifest.json",
+     "entry": [
+      "data/math1.js",
+      "data/math1-audio.js"
      ]
     }
    ]
