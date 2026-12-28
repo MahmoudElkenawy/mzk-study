@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 53,
+ "version": 54,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 32424,
-   "sha256": "7fe1af99fd830392ca1fa856a4d6a2aa7bc4d5015d943838f91464198351d32f"
+   "bytes": 32854,
+   "sha256": "55f7361844e040c66aad57e68512a8951aa2b99eb61c07f331b0f22aec3da5d5"
   },
   {
    "path": "assets/packs.js",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "b21405d4f20f744ecb13c5aae69aeaafdda71e444823433a29759e70785733f3"
+   "sha256": "aaac62e8b6a54e3c1d9be5a386b33f757e788f20d58c215e5a859865533c4474"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "d9fdf3e50c20542b6587dd64517001514d184577fcba5ed7b6349d8b07211b30"
+   "sha256": "7e198cb37f93a45a65faff174ad278680dab6887be84e0420b480793b15ae87d"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 54,
+   "versionName": "bundle-54",
+   "date": "2026-12-28",
+   "title": "التعليق الصوتي — التفاضل والتكامل: التكامل",
+   "items": [
+    "المحاضرات 8 و9 و10 اتضاف لها صوت: التكامل غير المحدود، والتكامل بالملاحظة، والتمارين الشاملة.",
+    "كل محاضرة ملف صوتي واحد، والقسم بيتظلل وهو بيتقرا.",
+    "القوانين بتتقرا بالكلام، والمصطلحات بالإنجليزي."
+   ]
+  },
   {
    "versionCode": 53,
    "versionName": "bundle-53",
