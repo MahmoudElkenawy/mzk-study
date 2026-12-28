@@ -485,6 +485,7 @@
     };
     resetMaps(id);
     var entry = (m && m.entry) || [];
+    var audioBase = packBase(id, v, m, entry);
     return entry.reduce(function (p, src) {
       return p.then(function () { return injectScript(src); });
     }, Promise.resolve()).catch(function (err) {
@@ -523,10 +524,83 @@
           if (!fresh.pack.counts && oldObj.pack.counts) fresh.pack.counts = oldObj.pack.counts;
         }
       }
+      /* عناوين الصوت: البيانات بتشاور على «audio/x.ogg» نسبةً للمستند، والمستند
+         في التطبيق هو ملف الحزمة — فالصوت كان بيطلب مسار مش موجود ويقف ساكت.
+         بنحوّل كل مصدر لمسار الحزمة الكامل وقت الحقن، من القاعدة اللي الحاوية
+         بتبعتها (مطلقة) أو من packs/<id>/v<N>/ على الموقع. */
+      try { fillAudio(fresh || findSubj(id), audioBase); } catch (e) {}
       try { if (typeof window.MZKMergeQuizEn === 'function') window.MZKMergeQuizEn(); } catch (e) {}
       return true;
     });
   }
+
+  /* ---------------- عناوين الصوت المطلقة ----------------
+     محرك الصوت بيدوّر على window.AUDIO_DATA[src] قبل ما يستخدم src زي ما هو.
+     الحاجة دي كانت موجودة في المحرك ومحدش كان بيملاها، فكل مسار صوت كان
+     بيتحسب نسبةً للمستند: على الموقع بيصادف /audio/*.ogg، وفي التطبيق بيصادف
+     مجلد الحزمة اللي مافيهوش صوت خالص. */
+  function absUrl(u) {
+    try {
+      var a = document.createElement('a');
+      a.href = u;
+      return a.href || u;
+    } catch (e) { return u; }
+  }
+  /* قاعدة الحزمة: من أول مسار في المانيفست.
+     - الحاوية بتسلّم مسارات مطلقة (base + packs/<id>/v<N>/data/…) → بنشيل جزء
+       المسار النسبي من آخر العنوان وناخد اللي قبله.
+     - الموقع بيسلّمها نسبةً لجذر الموقع → packs/<id>/v<N>/. */
+  function packBase(id, v, m, entry) {
+    var e0 = (entry && entry[0]) || '';
+    if (typeof e0 !== 'string') e0 = '';
+    var files = (m && m.files) || [];
+    var rel = '';
+    for (var i = 0; i < files.length; i++) {
+      var fp = files[i] && files[i].path;
+      if (fp && e0.length > fp.length && e0.slice(-fp.length) === fp) { rel = fp; break; }
+    }
+    if (rel) return absUrl(e0.slice(0, e0.length - rel.length));
+    if (/^[a-z][a-z0-9+.-]*:/i.test(e0) || e0.charAt(0) === '/') {
+      return absUrl(e0.replace(/[^\/]*$/, '').replace(/[^\/]*\/$/, ''));
+    }
+    return absUrl('packs/' + id + '/' + (v ? 'v' + v + '/' : ''));
+  }
+  /* بتملا الخريطة لكل محاضرة ليها صوت، وللمقاطع كمان لو الحزمة مقسّمة مقاطع */
+  function fillAudio(subj, base) {
+    if (!subj || !base || !subj.lectures || !subj.lectures.length) return 0;
+    var A = window.AUDIO_DATA || (window.AUDIO_DATA = {});
+    var n = 0, i, j;
+    for (i = 0; i < subj.lectures.length; i++) {
+      var au = subj.lectures[i] && subj.lectures[i].audio;
+      if (!au) continue;
+      if (au.clips && au.clips.length) {
+        for (j = 0; j < au.clips.length; j++) {
+          var c = au.clips[j];
+          if (c && c.src) { A[c.src] = absUrl(base + c.src); n++; }
+        }
+        continue;
+      }
+      if (au.src) { A[au.src] = absUrl(base + au.src); n++; }
+    }
+    return n;
+  }
+  /* المواد اللي محتواها محمّل أصلًا (الموقع: سكربتات data/*.js من index.html)
+     مش بتعدّي على injectAll، فبنملأها مرة واحدة بعد ما الصفحة تحمّل. */
+  function fillAllAudio() {
+    var arr = subs();
+    for (var i = 0; i < arr.length; i++) {
+      var s = arr[i];
+      if (!s || !s.id || !s.lectures || !s.lectures.length) continue;
+      var v = loadedVer(s.id) || latestOf(s.id);
+      var mm = manifests[key(s.id, v)];
+      try { fillAudio(s, packBase(s.id, v, mm, (mm && mm.entry) || null)); } catch (e) {}
+    }
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(fillAllAudio, 0); });
+    else setTimeout(fillAllAudio, 0);
+  } catch (e) {}
+  window.MZK_FILL_AUDIO = fillAllAudio;
 
   function load(id, v) {
     var latest = latestOf(id);

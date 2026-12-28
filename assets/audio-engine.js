@@ -283,19 +283,33 @@ window.AudioEngine = (function () {
   /* تشغيل الملف: الحالة بتتكتب، والوعد هو اللي بيصحّحها. لو المستخدم داس
      وقف والملف لسه ساكت، الوعد لما ينجح بيلاقي want=paused فيوقف نفسه فورًا
      (قبل كده كان الصوت يبدأ والحالة تقول متوقف، أو العكس). */
+  /* فشل حقيقي في تشغيل الملف: الحالة ترجع «واقف» والرسالة تظهر.
+     قبل كده st كانت تفضل "playing" فالزرار يقول شغّال والصوت صفر ثانية،
+     ولا رسالة ولا سبب — أقرب حاجة لكلمة «الصوت مش شغال». */
+  function fileFail(msg) {
+    want = "idle";
+    st = "idle";
+    hooks.onState({ warn: msg || "الصوت ما اشتغلش. جرّب تاني، ولو فضل واقف نزّل المحاضرة تاني من خانة التحديث." });
+  }
+
   function filePlay(el) {
     want = "playing";
     st = "playing";
     hooks.onState({});
-    var p = null;
-    try { p = el.play(); } catch (err) { p = null; }
-    if (!p || typeof p.then !== "function") return;
+    var p = null, threw = false;
+    try { p = el.play(); } catch (err) { threw = true; }
+    /* play() بترمي استثناء متزامن لما الملف مش موجود أو مش مقروء، ومش كل
+       المتصفحات بترجّع وعد. الاتنين كانوا بيتبلّعوا ويسيبوا الزرار على «شغّال». */
+    if (threw) { fileFail(); return; }
+    if (!p || typeof p.then !== "function") {
+      if (el.error || el.readyState === 0) fileFail();
+      return;
+    }
     p.then(function () {
       if (want !== "playing") { try { el.pause(); } catch (e2) {} st = "paused"; hooks.onState({}); }
     }, function () {
       if (want !== "playing") return;
-      st = "paused";
-      hooks.onState({ warn: "الصوت ما اشتغلش. اضغط تشغيل تاني." });
+      fileFail();
     });
   }
 
@@ -400,9 +414,14 @@ window.AudioEngine = (function () {
       file.on = false;
       file.blocks = [];
       file.idx = -1;
-      if (file.el) {
-        try { file.el.pause(); file.el.removeAttribute("src"); file.el.load(); } catch (e) {}
+      /* attach() بيشتغل قبلنا وبيصفّر file.el، فلو اعتمدنا عليه هو بس، الملف
+         القديم يفضل مربوط بالعنصر: محاضرة من غير تسجيل كانت بتفضل شايلة مسار
+         المحاضرة اللي قبلها. بنجيب العنصر بالمعرّف كمان. */
+      var dead = file.el || document.getElementById("lec-audio");
+      if (dead) {
+        try { dead.pause(); dead.removeAttribute("src"); dead.load(); } catch (e) {}
       }
+      file.el = null;
       hooks.onState({});
       return 0;
     }
@@ -446,6 +465,8 @@ window.AudioEngine = (function () {
     a.onplay = function () { if (want === "playing") { st = "playing"; hooks.onState({}); } };
     a.onpause = function () { if (st === "playing") { st = "paused"; hooks.onState({}); } };
     file.el = a;
+    /* حدث خطأ من العنصر نفسه (404، تلف، صيغة مش مدعومة) لازم يبان */
+    a.onerror = function () { if (file.on && file.el === a && want === "playing") fileFail(); };
     /* الاستكمال داخل أول مقطع (startIndex = 0 وstartAt > 0) كان بيتجاهَل
        لأن الشرط كان startIndex > 0 بس، فالتشغيل بيرجع للثانية صفر. */
     if (file.clips && ((cfg.startIndex || 0) > 0 || (cfg.startAt || 0) > 0)) {
