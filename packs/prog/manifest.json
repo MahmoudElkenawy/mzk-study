@@ -1,17 +1,17 @@
 {
  "id": "prog",
- "version": 2,
  "name": "البرمجة (C++)",
  "en": "Programming Fundamentals (C++)",
  "short": "برمجة C++",
  "color": "violet",
  "desc": "مقدمة البرمجة بلغة C++: أساسيات الكمبيوتر وتمثيل البيانات، المصفوفات، الشروط والحلقات، الدوال والنصوص والمؤشرات، والكائنات والمكتبة القياسية — شرح كامل بالعربي مع المصطلحات بالإنجليزي وأسئلة بعد كل درس.",
- "bytes": 101762,
+ "version": 3,
+ "bytes": 9338624,
  "counts": {
   "lectures": 6,
   "sections": 39,
   "questions": 109,
-  "audio": 0
+  "audio": 6
  },
  "entry": [
   "data/prog.js",
@@ -25,8 +25,38 @@
   },
   {
    "path": "data/prog-audio.js",
-   "bytes": 171,
-   "sha256": "fc0aa4aa5e20ba5adc8d1480fa3a990a6de6f594d241e12cbec34701a0180720"
+   "bytes": 3085,
+   "sha256": "67ed340a1fb7f34d90e0d901c846c65d9a9c0a0e05125affd52667e2918e27c8"
+  },
+  {
+   "path": "audio/prog-l01.ogg",
+   "bytes": 1956766,
+   "sha256": "927e551ea6c72cd22dd8bbc8417ee6da6d3eb00f94dd2b5afeee4b25a34a3e49"
+  },
+  {
+   "path": "audio/prog-l02.ogg",
+   "bytes": 1889904,
+   "sha256": "e42b92c24d1be1bd5d7271b6710899fd7e073fa144dc14bc27947d4d534fe03e"
+  },
+  {
+   "path": "audio/prog-l03.ogg",
+   "bytes": 1442899,
+   "sha256": "881c2a0ea27c3f06f75abfdc30769aaccc025a9de2f177cd2a7f516055aa97f4"
+  },
+  {
+   "path": "audio/prog-l04.ogg",
+   "bytes": 1362205,
+   "sha256": "eab3e1840bcec7a912fd883a9e7cfa051e664b7c619fce987bdfd42896ed7da6"
+  },
+  {
+   "path": "audio/prog-l05.ogg",
+   "bytes": 1295536,
+   "sha256": "21fee19b1b46ee0f92319611fa0edbd7666379a834b71914455301c91547d235"
+  },
+  {
+   "path": "audio/prog-l06.ogg",
+   "bytes": 1286638,
+   "sha256": "ee29a58abbd6d6e9d86e1a3c6457c052347587150761961f057256208f0b7832"
   }
  ],
  "inst": "future"

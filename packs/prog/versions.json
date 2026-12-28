@@ -18,6 +18,23 @@
     "data/prog.js",
     "data/prog-audio.js"
    ]
+  },
+  {
+   "version": 3,
+   "at": "2026-12-28",
+   "bytes": 9338624,
+   "counts": {
+    "lectures": 6,
+    "sections": 39,
+    "questions": 109,
+    "audio": 6
+   },
+   "notes": "التعليق الصوتي: ست محاضرات بصوت مدرّس مع تزامن الأقسام",
+   "manifest": "packs/prog/manifest.json",
+   "entry": [
+    "data/prog.js",
+    "data/prog-audio.js"
+   ]
   }
  ]
 }
