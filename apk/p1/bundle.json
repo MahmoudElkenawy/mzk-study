@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 51,
+ "version": 52,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 31238,
-   "sha256": "cf26d39fddd3ba31b5d025674f9ce9fb5c1714d2e35b6ddaf1136610ea9da8b1"
+   "bytes": 31836,
+   "sha256": "5f3c1eae659d510aa2c3bbb3e85e7fda9b4a14bf887a4ecdf2bcc2ebbdf8f260"
   },
   {
    "path": "assets/packs.js",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "b75801c3b2ad68698f98004ff0e18b8d1c3de765ad7622c72f2d9647ec5e9630"
+   "sha256": "20a3ab1397f9e7a8754d83ff29f16c70cb426af3f80808aa43fc1f51d87ea0e5"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "cf2175f26c69d43d81d7fed340fac13bb9531873ceda3c3e9337da1646894427"
+   "sha256": "523bacbfea2f8a7b26ec59ac3167f45896f4f2f028710bec8d1999f087e1d9a6"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 52,
+   "versionName": "bundle-52",
+   "date": "2026-12-28",
+   "title": "التعليق الصوتي — مهارات الدراسة بالإنجليزي",
+   "items": [
+    "السبع محاضرات بصوت مدرّس، شرح مسموع لكل قسم على حدة.",
+    "العبارات الإنجليزية بتتقال بالإنجليزي جوه الشرح العربي.",
+    "كل محاضرة ملف صوتي واحد، والقسم بيتظلل وهو بيتقرا."
+   ]
+  },
   {
    "versionCode": 51,
    "versionName": "bundle-51",
