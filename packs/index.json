@@ -1078,24 +1078,24 @@
   {
    "id": "ml",
    "inst": "future",
-   "version": 2,
-   "bytes": 58381,
+   "version": 3,
+   "bytes": 8688238,
    "counts": {
     "lectures": 7,
     "sections": 35,
     "questions": 70,
-    "audio": 0
+    "audio": 7
    },
    "name": "تعلم الآلة",
    "en": "Machine Learning",
    "short": "تعلم الآلة",
    "color": "violet",
-   "desc": "تعلم الآلة: إيه هو ولماذا، والطرق الثلاثة للتعلم (بإشراف، بدون إشراف، تعزيزي)، والتصنيف والانحدار، وخطوات بناء الموديل من قراءة الداتا لحد predict، وتقييم الموديل والإفراط في التعلم وتسريب الداتا، ومشروع عملي كامل — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
+   "desc": "تعلم الآلة بشكل مبسط: الفرق بين البرمجة التقليدية والتعلم من البيانات، والطرق التلاتة (بإشراف، وبدون إشراف، وتعزيزي)، والتصنيف مقابل الانحدار، والخطوات العشر لبناء موديل supervised من تحميل الداتا لتقسيم train و test للتدريب والتنبؤ وحساب الدقة، وتقييم الموديل وأخطاؤه، ومشروع عملي كامل — سبع محاضرات، شرح كامل وأسئلة بعد كل درس.",
    "manifest": "packs/ml/manifest.json",
    "versions": [
     {
      "version": 2,
-     "at": "2026-12-26",
+     "at": "2026-12-25",
      "bytes": 58381,
      "counts": {
       "lectures": 7,
@@ -1106,8 +1106,25 @@
      "notes": "الشرح الكامل",
      "manifest": "packs/ml/manifest.json",
      "entry": [
-      "data/ml.js",
-      "data/ml-audio.js"
+      "packs/ml/v2/data/ml.js",
+      "packs/ml/v2/data/ml-audio.js"
+     ]
+    },
+    {
+     "version": 3,
+     "at": "2026-12-28",
+     "bytes": 8688238,
+     "counts": {
+      "lectures": 7,
+      "sections": 35,
+      "questions": 70,
+      "audio": 7
+     },
+     "notes": "التعليق الصوتي: صوت مدرّس لكل محاضرة مع تزامن الأقسام",
+     "manifest": "packs/ml/manifest.json",
+     "entry": [
+      "packs/ml/v3/data/ml.js",
+      "packs/ml/v3/data/ml-audio.js"
      ]
     }
    ]
