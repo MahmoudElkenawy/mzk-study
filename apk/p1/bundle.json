@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 49,
+ "version": 50,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,8 +24,8 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 22979,
-   "sha256": "9703d56549eec8e2364c0256eb8d512e655aafe8c23504a755de1bfa2444a6a6"
+   "bytes": 30613,
+   "sha256": "836e956117abb247448de8753a996160c39f9a54b3b15401ef097a94988898d0"
   },
   {
    "path": "assets/packs.js",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "477911ba9cacec239f5b170568317aa53d610a7e2721640a4c2041628b11fc8b"
+   "sha256": "fea048a4e1e450f0fd1ebfe6e8247a8efe55c1326cea83e8640dd00d16683eb4"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "b397d40810f3a2a98b46c4371fb639084402ed8ed345a104463910a2a9b1b351"
+   "sha256": "c0e95c3482aa369ad3969869b95158ef10d50d2b0976a3dc8d01b2796358d030"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 50,
+   "versionName": "bundle-50",
+   "date": "2026-12-28",
+   "title": "التعليق الصوتي — مادة البرمجة (C++)",
+   "items": [
+    "الست محاضرات بصوت مدرّس، شرح مسموع لكل قسم على حدة.",
+    "كل محاضرة ملف صوتي واحد، والقسم بيتظلل وهو بيتقرا.",
+    "شرح بالعربي والمصطلحات بالإنجليزي، بنفس ترتيب الأقسام في المادة."
+   ]
+  },
   {
    "versionCode": 47,
    "versionName": "bundle-47",
