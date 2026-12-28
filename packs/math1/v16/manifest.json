@@ -1,0 +1,82 @@
+{
+ "id": "math1",
+ "name": "تفاضل وتكامل",
+ "en": "Calculus",
+ "short": "تفاضل وتكامل",
+ "color": "green",
+ "desc": "تفاضل وتكامل في مادة واحدة: الأعداد والمتباينات والقيمة المطلقة وكثيرات الحدود والدوال الكسرية والقوى والجذور، والدوال والمجال والمدى والدوال الزوجية والفردية، والنهايات وشروط وجودها وقوانينها، والمشتقة وتعريفها وقواعد الاشتقاق وتطبيقات القيم العظمى والصغرى، ثم التكامل غير المحدود والتكامل بطريقة الملاحظة وتمارين شاملة — عشر محاضرات، شرح كامل وأسئلة بعد كل درس.",
+ "version": 16,
+ "bytes": 15049690,
+ "counts": {
+  "lectures": 10,
+  "sections": 65,
+  "questions": 184,
+  "audio": 10
+ },
+ "entry": [
+  "data/math1.js",
+  "data/math1-audio.js"
+ ],
+ "files": [
+  {
+   "path": "data/math1.js",
+   "bytes": 157056,
+   "sha256": "8f818b639d970c9ba9b70e151746740e3967772932a20ee2e16f4f8778f0f255"
+  },
+  {
+   "path": "data/math1-audio.js",
+   "bytes": 4924,
+   "sha256": "08a923ac5e0b394d7636f230833b9c80e5c24d4cacd102f6a1114358c65dc289"
+  },
+  {
+   "path": "audio/math1-l01.ogg",
+   "bytes": 983293,
+   "sha256": "dfde00e4c4e318e923630c3e6365129f1d1c2aa222fc212d1da96946dab39d6d"
+  },
+  {
+   "path": "audio/math1-l02.ogg",
+   "bytes": 1016283,
+   "sha256": "d893bdca4877f726e24ca1f0aee14cc40f738f8b16abd724ed8aad8cd4d42753"
+  },
+  {
+   "path": "audio/math1-l03.ogg",
+   "bytes": 1099055,
+   "sha256": "61e1f916168ae28e073238108183e51a89ae06575c09892c3f0412abcb605b7a"
+  },
+  {
+   "path": "audio/math1-l04.ogg",
+   "bytes": 889858,
+   "sha256": "819d4145d61d60c399b3c26b8612424eaa74e61bb1753a51ce1c6b087701c13e"
+  },
+  {
+   "path": "audio/math1-l05.ogg",
+   "bytes": 930267,
+   "sha256": "ebad8ec2faf462694fcfe5a65bb436b7cfd3204d4b55ddad18bb8afaf72c7617"
+  },
+  {
+   "path": "audio/math1-l06.ogg",
+   "bytes": 1137845,
+   "sha256": "a010e6f8020d8e6d18ae0b3c7801a547d6c99280a47a73a3bacef3f3857c5535"
+  },
+  {
+   "path": "audio/math1-l07.ogg",
+   "bytes": 1031984,
+   "sha256": "70614b5fed0e0c6189d356f297e0a76b42a9fcf87e39f0340720567c8c42ad43"
+  },
+  {
+   "path": "audio/math1-l08.ogg",
+   "bytes": 2371304,
+   "sha256": "b4bcb37e099ba5b697464ff1f77f5ea42e5be87403533b42f997af9676603db0"
+  },
+  {
+   "path": "audio/math1-l09.ogg",
+   "bytes": 2863128,
+   "sha256": "6825e4781cb51f0ab591153dafa4a19f0d7a4bb046b67827145b7dcdb47ed94e"
+  },
+  {
+   "path": "audio/math1-l10.ogg",
+   "bytes": 2564693,
+   "sha256": "d727ccccb0879dad6be5fdb794a0285d683d8c9031529667dd085da94579148f"
+  }
+ ]
+}
