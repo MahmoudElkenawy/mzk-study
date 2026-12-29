@@ -1,8 +1,8 @@
 {
- "versionCode": 35,
- "versionName": "7.5-native",
- "url": "https://mahmoudelkenawy.github.io/mzk-study/apk/p1native/FCIS-Study-7.5-native.apk",
- "sha256": "e131df1a692e919e013281d32fa0cb2f73dcad6d31fb7d2becc48c53d98b5b92",
- "size": 78457,
- "notes": "شريط علوي ثابت، لوحة صوت من صفين، فهرس وأزرار المحاضرة، بنك أسئلة وقوانين ومصطلحات وأخطاء، تكبير للصفحة كلها، وتحديث من جوه التطبيق"
+ "versionCode": 37,
+ "versionName": "7.7-native",
+ "url": "https://mahmoudelkenawy.github.io/mzk-study/apk/p1native/FCIS-Study-7.7-native.apk",
+ "sha256": "d316b45576b51e5dad19b6667a27d75d436c06f293f937ce7f7b97cef5b9076b",
+ "size": 82553,
+ "notes": "شريط ثابت، لوحة صوت، فهرس وأزرار، بنك أسئلة وقوانين ومصطلحات وأخطاء وعلامات وملاحظات، النسخ والرجوع لنسخة قديمة، حاسبة المقاومة، وتكبير للصفحة كلها"
 }
