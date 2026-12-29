@@ -755,8 +755,8 @@ window.PACKS_INDEX = {
   {
    "id": "infosys",
    "inst": "future",
-   "version": 3,
-   "bytes": 6277764,
+   "version": 4,
+   "bytes": 6278051,
    "counts": {
     "lectures": 4,
     "sections": 32,
@@ -785,6 +785,23 @@ window.PACKS_INDEX = {
      "entry": [
       "data/infosys.js",
       "data/infosys-audio.js"
+     ]
+    },
+    {
+     "version": 4,
+     "at": "2026-12-29",
+     "bytes": 6278051,
+     "counts": {
+      "lectures": 4,
+      "sections": 32,
+      "questions": 121,
+      "audio": 4
+     },
+     "notes": "إصلاح الصوت: خريطة الصوت بقت متوصّلة بالمحاضرات",
+     "manifest": "packs/infosys/manifest.json",
+     "entry": [
+      "packs/infosys/v4/data/infosys.js",
+      "packs/infosys/v4/data/infosys-audio.js"
      ]
     }
    ]
@@ -850,8 +867,8 @@ window.PACKS_INDEX = {
    "short": "البيئة",
    "inst": "future",
    "color": "green",
-   "version": 3,
-   "bytes": 8047967,
+   "version": 4,
+   "bytes": 8048242,
    "counts": {
     "lectures": 7,
     "sections": 43,
@@ -876,6 +893,23 @@ window.PACKS_INDEX = {
      "entry": [
       "data/eco.js",
       "data/eco-audio.js"
+     ]
+    },
+    {
+     "version": 4,
+     "at": "2026-12-29",
+     "bytes": 8048242,
+     "counts": {
+      "lectures": 7,
+      "sections": 43,
+      "questions": 141,
+      "audio": 7
+     },
+     "notes": "إصلاح الصوت: خريطة الصوت بقت متوصّلة بالمحاضرات",
+     "manifest": "packs/eco/manifest.json",
+     "entry": [
+      "packs/eco/v4/data/eco.js",
+      "packs/eco/v4/data/eco-audio.js"
      ]
     }
    ]

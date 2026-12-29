@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": 55,
+ "version": 56,
  "files": [
   {
    "path": "assets/app.js",
@@ -24,13 +24,13 @@
   },
   {
    "path": "assets/packs-index.js",
-   "bytes": 33312,
-   "sha256": "e0d983a62c6be830d4032ce157074912ae84b6acc733d87c0f20169122341d78"
+   "bytes": 34200,
+   "sha256": "98cb9ca831188cfd49e5e78d292b02f81ed29bf20c2c7b20e78f545c57614359"
   },
   {
    "path": "assets/packs.js",
-   "bytes": 51239,
-   "sha256": "869ad741c62504545ce95f3d7575ec68c1bafd70b26d241326b42b28ab983b72"
+   "bytes": 51465,
+   "sha256": "99e4a3c205fa25875b63f938aca0b4dfb42fc781888ecbcf9b6aeb6fa038d0b2"
   },
   {
    "path": "assets/palettes.css",
@@ -85,7 +85,7 @@
   {
    "path": "index.html",
    "bytes": 9705,
-   "sha256": "f89ea18d4c5266d11a2f135891e7fe29e9d6bb0f59dde2a2f945b73e3aa9b58b"
+   "sha256": "78a6fa961601afd33199340ab274d714f8f423d4d524328cd69912ac5fef45ed"
   },
   {
    "path": "manifest.webmanifest",
@@ -95,11 +95,22 @@
   {
    "path": "sw.js",
    "bytes": 13353,
-   "sha256": "f947c5df06ab85a7656fce2bd8ada2265948c8505e8a43d1cf8370c67b54e7f2"
+   "sha256": "1c942337df874eeac3359a633f225c41644131f45520ff032c7ceea2d52cad12"
   }
  ],
  "removed": [],
  "notes": [
+  {
+   "versionCode": 56,
+   "versionName": "bundle-56",
+   "date": "2026-12-29",
+   "title": "الصوت شغال في كل مادة",
+   "items": [
+    "مسار ملف الصوت بقى بيتقاس من مجلد الحزمة بدل مجلد الصفحة — ده اللي كان بيمنع الصوت في ١١ مادة من ١٥.",
+    "مادتين (نظم المعلومات والبيئة) خريطة الصوت بتاعتهم كانت متسجّلة بس مش متوصّلة بالمحاضرات: ٤ محاضرات و٧ محاضرات بقى ليهم صوت.",
+    "لو الملف الصوتي مش موجود، بتظهر رسالة واضحة بدل زرار واقف على صفر."
+   ]
+  },
   {
    "versionCode": 55,
    "versionName": "bundle-55",

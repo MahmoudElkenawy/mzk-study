@@ -18,6 +18,23 @@
     "data/eco.js",
     "data/eco-audio.js"
    ]
+  },
+  {
+   "version": 4,
+   "at": "2026-12-29",
+   "bytes": 8048242,
+   "counts": {
+    "lectures": 7,
+    "sections": 43,
+    "questions": 141,
+    "audio": 7
+   },
+   "notes": "إصلاح الصوت: خريطة الصوت بقت متوصّلة بالمحاضرات",
+   "manifest": "packs/eco/manifest.json",
+   "entry": [
+    "packs/eco/v4/data/eco.js",
+    "packs/eco/v4/data/eco-audio.js"
+   ]
   }
  ]
 }

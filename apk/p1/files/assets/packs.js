@@ -559,7 +559,12 @@
       var fp = files[i] && files[i].path;
       if (fp && e0.length > fp.length && e0.slice(-fp.length) === fp) { rel = fp; break; }
     }
-    if (rel) return absUrl(e0.slice(0, e0.length - rel.length));
+    if (rel) {
+      var cut = e0.slice(0, e0.length - rel.length);
+      if (/^[a-z][a-z0-9+.-]*:/i.test(cut) || cut.charAt(0) === '/') return absUrl(cut);
+      if (/^packs\//i.test(cut)) return absUrl(cut);
+      return absUrl('packs/' + id + '/' + (v ? 'v' + v + '/' : '') + cut);
+    }
     if (/^[a-z][a-z0-9+.-]*:/i.test(e0) || e0.charAt(0) === '/') {
       return absUrl(e0.replace(/[^\/]*$/, '').replace(/[^\/]*\/$/, ''));
     }

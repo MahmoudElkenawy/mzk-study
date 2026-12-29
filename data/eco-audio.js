@@ -259,4 +259,9 @@
   ]
  }
 };
+  var S = window.STUDY || { subjects: [] };
+  var subj = null;
+  S.subjects.forEach(function (s) { if (s.id === 'eco') subj = s; });
+  if (!subj || !subj.lectures) return;
+  subj.lectures.forEach(function (L) { if (window.ECO_AUDIO[L.n]) L.audio = window.ECO_AUDIO[L.n]; });
 })();
