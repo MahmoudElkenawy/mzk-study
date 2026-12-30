@@ -6,7 +6,7 @@ const SUBJECTS = [
   {id:'electronics', name:'الإلكترونيكس',    en:'Electronics', color:'cyan', lectures:[
     {n:1, title:'مقدمة · الكميات والمكونات', file:'lectures/electronics/L01.html'},
     {n:2, title:'المفاهيم الأساسية', file:'lectures/electronics/L02.html'},
-    {n:3, title:'القوانين الأساسية', soon:true},
+    {n:3, title:'القوانين الأساسية', file:'lectures/electronics/L03.html'},
     {n:4, title:'القوانين الأساسية · كيرشوف', file:'lectures/electronics/L04.html'},
     {n:5, title:'التحويلات · دلتا وواي', file:'lectures/electronics/L05.html'},
     {n:6, title:'تحليل العُقد', file:'lectures/electronics/L06.html'}
