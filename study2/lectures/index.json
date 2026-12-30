@@ -262,6 +262,39 @@
      "audio_bytes": 0,
      "audio_sha256": null,
      "minutes": 11.8
+    },
+    {
+     "n": 10,
+     "title": "التشفير: الإبدال والنقل والمفاتيح",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L10-4135c89e.html",
+     "bytes": 3987606,
+     "sha256": "1f316a70759958ff4b9a29e6737398846573a652cdcdf35da53fe24df59ae03d",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 10.0
+    },
+    {
+     "n": 11,
+     "title": "أخلاقيات الذكاء الاصطناعي",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L11-0aad8b3e.html",
+     "bytes": 3491312,
+     "sha256": "d01984f6ed9b58bbc771c33f050b21ed07ae3852fd62424479879e7f33b0d0d6",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 8.7
+    },
+    {
+     "n": 12,
+     "title": "أخلاقيات الطائرات بدون طيار",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L12-85359f4a.html",
+     "bytes": 3307448,
+     "sha256": "2a3dd8ef0bb83f37330270cff28e9e95c7dd21f0925a482bc038532bee8dc53e",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 8.3
     }
    ]
   }
