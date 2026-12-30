@@ -37,12 +37,12 @@ a{color:inherit;text-decoration:none}
 .sub{color:var(--ink2);font-size:13px;margin:2px 0 18px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.cards{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:block;
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 40px;display:block;
   box-shadow:var(--shadow);position:relative;overflow:hidden}
 .card .k{font-size:12px;color:var(--ink3);margin-bottom:6px}
 .card h2{font-size:17px;margin:0 0 6px}
 .card .d{font-size:12px;color:var(--ink2)}
-.card .st{position:absolute;inset-inline-start:14px;bottom:12px;font-size:11px;padding:3px 10px;border-radius:20px;
+.card .st{position:absolute;inset-inline-start:14px;bottom:10px;font-size:11px;padding:3px 10px;border-radius:20px;
   background:var(--panel2);color:var(--ink2);border:1px solid var(--line)}
 .card.live{border-color:rgba(var(--cyan-rgb),.55)}
 .card.live .st{background:rgba(var(--cyan-rgb),.14);color:var(--cyan);border-color:rgba(var(--cyan-rgb),.45)}
