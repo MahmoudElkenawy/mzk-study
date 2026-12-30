@@ -198,16 +198,40 @@ function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in a
 
 /* ---- render one chunk's scene into a <g> ---- */
 function renderScene(ch){
+  const NARROW=(window.innerWidth||1200)<=640;
   const g=el("g",{class:"scene","data-id":ch.id});
   const flows=[];
+  /* ---- narrow (phone) reflow: stack the text in one column and fit each line
+     to the 390-wide board, instead of drawing a desktop canvas that overflows ---- */
+  let plan=null;
+  if(NARROW){
+    const texts=(ch.scene||[]).filter(o=>o.t==="h"||o.t==="en"||o.t==="txt");
+    const Hs=texts.filter(o=>o.t==="h"), Es=texts.filter(o=>o.t==="en"), Ts=texts.filter(o=>o.t==="txt");
+    Ts.sort((a,b)=>((a.y||0)-(b.y||0))||((b.x||0)-(a.x||0)));
+    const fit=(s,mx)=>Math.max(12,Math.min(mx,Math.floor(350/(0.52*Math.max(1,(s||"").length)))));
+    plan=new Map();
+    if(Hs[0]) plan.set(Hs[0],{x:195,y:80,fs:Math.min(30,fit(Hs[0].s,30))});
+    if(Es[0]) plan.set(Es[0],{x:195,y:122,fs:Math.min(17,fit(Es[0].s,17))});
+    const startY=196, bottom=628, n=Ts.length;
+    const step=n?Math.min(46,(bottom-startY)/n):46;
+    const fs=Math.max(11,Math.min(24,step/1.45));
+    Ts.forEach((o,i)=>{ plan.set(o,{x:195,y:Math.round(startY+i*step+fs*0.8),fs:Math.round(fs)}); });
+  }
   (ch.scene||[]).forEach(op=>{
     const at=op.at||0;
     let node=null;
+    if(NARROW && !(op.t==="h"||op.t==="en"||op.t==="txt")) return;
     if(op.t==="h"||op.t==="en"||op.t==="txt"){
-      node=el("text",{x:op.x,y:op.y,class:"op "+(op.t==="h"?"h":op.t==="en"?"en":("t "+(op.cls||""))),
+      const p=plan&&plan.get(op);
+      node=el("text",{x:(p?p.x:op.x),y:(p?p.y:op.y),class:"op "+(op.t==="h"?"h":op.t==="en"?"en":("t "+(op.cls||""))),
         "text-anchor":op.anchor||"middle","data-at":at});
       node.textContent=op.s;
       node.style.direction=(/[\u0600-\u06FF]/.test(op.s)?"rtl":"ltr");
+      if(p) node.style.fontSize=p.fs+"px";
+      if(NARROW && p){
+        const est=(op.s||"").length*p.fs*0.55;
+        if(est>344){ node.setAttribute("textLength","344"); node.setAttribute("lengthAdjust","spacingAndGlyphs"); }
+      }
     } else if(op.t==="line"){
       node=el("line",{x1:op.x1,y1:op.y1,x2:op.x2,y2:op.y2,class:"line op draw "+(op.cls?("cls-"+op.cls):""),
         "stroke-width":op.w||3,"data-at":at});
@@ -270,6 +294,8 @@ function renderScene(ch){
 const waves=[];
 
 /* ---- build scenes ---- */
+const NARROW_MODE=(window.innerWidth||1200)<=640;
+if(NARROW_MODE) board.setAttribute("viewBox","0 0 390 675");
 const scenes=chunks.map(ch=>{const g=renderScene(ch);board.appendChild(g);return g;});
 const defs=el("defs",{});
 defs.innerHTML=`<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -485,7 +511,7 @@ document.getElementById("theme").onclick=e=>{
   document.body.classList.toggle("light");
   e.target.textContent=document.body.classList.contains("light")?"☀":"☾";
 };
-let zoom=(window.innerWidth<760?1.9:1);
+let zoom=1;
 function applyZoom(){
   document.documentElement.style.setProperty("--zoom",zoom);
   const w=document.querySelector(".boardwrap");
