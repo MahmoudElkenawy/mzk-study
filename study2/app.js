@@ -4,7 +4,11 @@ const SUBJECTS = [
   {id:'computing',   name:'مقدمة الحاسب',    en:'Introduction to Computing', color:'blue', lectures:[]},
   {id:'qadaya',      name:'القضايا المجتمعية', en:'Community Issues', color:'amber', lectures:[
     {n:1, title:'الزيادة السكانية والصحة الإنجابية', file:'lectures/qadaya/L01.html'},
-    {n:2, title:'حقوق الإنسان', file:'lectures/qadaya/L02.html'}
+    {n:2, title:'حقوق الإنسان', file:'lectures/qadaya/L02.html'},
+    {n:3, title:'الشفافية ومكافحة الفساد', file:'lectures/qadaya/soc-L03-2f77b975%20(2).html'},
+    {n:5, title:'التربية الإعلامية الرقمية', file:'lectures/qadaya/soc-L05-25a034be.html'},
+    {n:6, title:'مصر القديمة والمتحف المصري الكبير', file:'lectures/qadaya/soc-L06-539074df.html'},
+    {n:7, title:'حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية', file:'lectures/qadaya/soc-L07-91f3ba90.html'}
   ]},
   {id:'electronics', name:'الإلكترونيكس',    en:'Electronics', color:'cyan', lectures:[
     {n:1, title:'مقدمة · الكميات والمكونات', file:'lectures/electronics/L01.html'},
