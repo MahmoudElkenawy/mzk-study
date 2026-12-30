@@ -29,6 +29,7 @@ const SUBJECTS = [
     {n:6, title:'سياسات أخلاقيات الحاسوب', file:'lectures/comm/comm-L06-5d852205.html'},
     {n:7, title:'الحاسوب والمجتمع', file:'lectures/comm/comm-L07-115c7418%20(2).html'},
     {n:8, title:'جرائم الحاسوب', file:'lectures/comm/comm-L08-4211a25a.html'},
+    {n:9, title:'تحليل الجريمة والتنقيب في النصوص', file:'lectures/comm/L09.html'},
     {n:10, title:'التشفير: الإبدال والنقل والمفاتيح', file:'lectures/comm/comm-L10-4135c89e.html'},
     {n:11, title:'أخلاقيات الذكاء الاصطناعي', file:'lectures/comm/comm-L11-0aad8b3e.html'},
     {n:12, title:'أخلاقيات الطائرات بدون طيار', file:'lectures/comm/comm-L12-85359f4a.html'}
