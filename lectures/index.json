@@ -1,0 +1,44 @@
+{
+ "generated": "2026-12-30T02:15:00Z",
+ "subjects": [
+  {
+   "id": "electronics",
+   "title": "الإلكترونيات",
+   "lectures": [
+    {
+     "n": 1,
+     "title": "مقدمة · الكميات والمكونات",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/electronics/L01.html",
+     "bytes": 54922,
+     "sha256": "b8b738655ac65a50c08b0be8fe676b401221cec509cbb708f4fc4469a0f70092",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/packs/electronics/v9/audio/el-l01.ogg",
+     "audio_bytes": 1094296,
+     "audio_sha256": "bb15da8400c77bc3422d49d1b34fe961a669d48fb8e5bc2342558448c94daa57",
+     "minutes": 11.6
+    },
+    {
+     "n": 2,
+     "title": "المفاهيم الأساسية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/electronics/L02.html",
+     "bytes": 74078,
+     "sha256": "02c055af5931f60c05cbb2f75d4b99598997fa613220f100d875b1f497ff324d",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/packs/electronics/v9/audio/el-l02.ogg",
+     "audio_bytes": 1139471,
+     "audio_sha256": "3551235374ce5c6f5f36fda86f936907663366641e5c337f8ba2535af1368241",
+     "minutes": 12.0
+    },
+    {
+     "n": 3,
+     "title": "القوانين الأساسية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/electronics/L03.html",
+     "bytes": 53072,
+     "sha256": "4a37015a71cb1a67e469afc5496d0c580eafd0a5c8d83c7b22bdc444b4fde9da",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/packs/electronics/v9/audio/el-l03.ogg",
+     "audio_bytes": 963529,
+     "audio_sha256": "83b7ab53cfd10d2c6a7b7627234cbeec2ed22301b332c75d1a1de59faebb73c1",
+     "minutes": 10.2
+    }
+   ]
+  }
+ ]
+}
