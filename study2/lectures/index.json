@@ -49,6 +49,17 @@
      "minutes": 15.8
     },
     {
+     "n": 4,
+     "title": "سماحة الأديان وآداب الحوار",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/L04.html",
+     "bytes": 113799,
+     "sha256": "2d2e3e5350b9aa9f44ab38e2e652d8d2181d8d84e66370c943a381890925e26a",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L04-sent-51298dd4.ogg",
+     "audio_bytes": 9018240,
+     "audio_sha256": "0076bdf4ea9cce387bb75ad42ba2c841199b5a00b1416c659fa58109cafa4538",
+     "minutes": 25.4
+    },
+    {
      "n": 5,
      "title": "التربية الإعلامية الرقمية",
      "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L05-25a034be.html",
@@ -218,6 +229,28 @@
      "audio_bytes": 3228705,
      "audio_sha256": "70e1e238a752a62703d4c5f4a36476ac410fd4e6597c60dedd9707c68c897e6c",
      "minutes": 10.8
+    },
+    {
+     "n": 7,
+     "title": "الحاسوب والمجتمع",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L07-115c7418%20(2).html",
+     "bytes": 5033163,
+     "sha256": "05577a61de1518e39db61b3497ca1980f7b9a8884e59df0dc646ffa17eb01158",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 12.6
+    },
+    {
+     "n": 8,
+     "title": "جرائم الحاسوب",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L08-4211a25a.html",
+     "bytes": 4698475,
+     "sha256": "d9ee0650df75d7b0b0680fea41f42d5eff387b2f4b7eadbd59832843d0282eda",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 11.8
     }
    ]
   }
