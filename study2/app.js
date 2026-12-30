@@ -7,9 +7,9 @@ const SUBJECTS = [
     {n:2, title:'حقوق الإنسان', file:'lectures/qadaya/L02.html'},
     {n:3, title:'الشفافية ومكافحة الفساد', file:'lectures/qadaya/soc-L03-2f77b975%20(2).html'},
     {n:4, title:'سماحة الأديان وآداب الحوار', file:'lectures/qadaya/L04.html'},
-    {n:5, title:'التربية الإعلامية الرقمية', file:'lectures/qadaya/soc-L05-25a034be.html'},
-    {n:6, title:'مصر القديمة والمتحف المصري الكبير', file:'lectures/qadaya/soc-L06-539074df.html'},
-    {n:7, title:'حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية', file:'lectures/qadaya/soc-L07-91f3ba90.html'}
+    {n:5, title:'التربية الإعلامية الرقمية', file:'lectures/qadaya/soc-L05-3262615e.html'},
+    {n:6, title:'مصر القديمة والمتحف المصري الكبير', file:'lectures/qadaya/soc-L06-004315e5.html'},
+    {n:7, title:'حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية', file:'lectures/qadaya/soc-L07-c564b05c.html'}
   ]},
   {id:'electronics', name:'الإلكترونيكس',    en:'Electronics', color:'cyan', lectures:[
     {n:1, title:'مقدمة · الكميات والمكونات', file:'lectures/electronics/L01.html'},
@@ -27,12 +27,12 @@ const SUBJECTS = [
     {n:4, title:'أخلاقيات الحاسوب', file:'lectures/comm/L04.html'},
     {n:5, title:'أهمية أخلاقيات الحاسوب', file:'lectures/comm/L05.html'},
     {n:6, title:'سياسات أخلاقيات الحاسوب', file:'lectures/comm/comm-L06-5d852205.html'},
-    {n:7, title:'الحاسوب والمجتمع', file:'lectures/comm/comm-L07-115c7418%20(2).html'},
-    {n:8, title:'جرائم الحاسوب', file:'lectures/comm/comm-L08-4211a25a.html'},
-    {n:9, title:'تحليل الجريمة والتنقيب في النصوص', file:'lectures/comm/L09.html'},
-    {n:10, title:'التشفير: الإبدال والنقل والمفاتيح', file:'lectures/comm/comm-L10-4135c89e.html'},
-    {n:11, title:'أخلاقيات الذكاء الاصطناعي', file:'lectures/comm/comm-L11-0aad8b3e.html'},
-    {n:12, title:'أخلاقيات الطائرات بدون طيار', file:'lectures/comm/comm-L12-85359f4a.html'}
+    {n:7, title:'الحاسوب والمجتمع', file:'lectures/comm/comm-L07-70ad085f.html'},
+    {n:8, title:'جرائم الحاسوب', file:'lectures/comm/comm-L08-e0c8b710.html'},
+    {n:9, title:'تحليل الجريمة والتنقيب في النصوص', file:'lectures/comm/comm-L09-b7930cc7.html'},
+    {n:10, title:'التشفير: الإبدال والنقل والمفاتيح', file:'lectures/comm/comm-L10-1d2d6916.html'},
+    {n:11, title:'أخلاقيات الذكاء الاصطناعي', file:'lectures/comm/comm-L11-3eb39343.html'},
+    {n:12, title:'أخلاقيات الطائرات بدون طيار', file:'lectures/comm/comm-L12-69b627ad.html'}
   ]}
 ];
 
