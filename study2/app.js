@@ -28,13 +28,12 @@ function setTheme(t){
 
 function home(){
   const rows = SUBJECTS.map(s => {
-    const n = live(s);
+    const n = live(s), total = s.lectures.length;
+    const line = n ? `${n} من ${total} محاضرات جاهزة` : 'قيد الإنشاء';
     return `<a class="card ${n ? 'live' : ''}" href="#/s/${s.id}">
       <div class="k">${esc(s.en)}</div>
       <h2>${esc(s.name)}</h2>
-      <div class="d">${n ? n + ' محاضرات جاهزة' : 'قيد الإنشاء'}</div>
-      <span class="st">${n ? 'متاح' : 'قيد الإنشاء'}</span>
-      <span class="go">${n ? '›' : '·'}</span>
+      <div class="d">${line}</div>
     </a>`;
   }).join('');
   app.innerHTML = `<div class="sub">المناهج الجديدة · كلية الحاسبات والمعلومات · جامعة المنصورة</div>
@@ -57,7 +56,7 @@ function subject(id){
   ).join('');
   app.innerHTML = `<a class="back" href="#/">‹ رجوع</a>
     <h1 class="title">${esc(s.name)}</h1>
-    <div class="sub">${esc(s.en)} · ${live(s)} من ${s.lectures.length} جاهزة</div>
+    <div class="sub">${esc(s.en)} · ${live(s)} من ${s.lectures.length} محاضرات جاهزة</div>
     ${rows}`;
 }
 
