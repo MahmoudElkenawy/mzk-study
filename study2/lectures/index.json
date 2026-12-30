@@ -36,6 +36,50 @@
      "audio_bytes": 5361345,
      "audio_sha256": "f5c8f70a120be41a3cfc033325b0bd438fadc9c563d3d3672b6bf008e30c9d90",
      "minutes": 17.9
+    },
+    {
+     "n": 3,
+     "title": "الشفافية ومكافحة الفساد",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L03-2f77b975%20(2).html",
+     "bytes": 6398929,
+     "sha256": "00731cb8681f1b612f3b9f85b6bb043e556ba412ac836dea1f1314ba5be65f98",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 15.8
+    },
+    {
+     "n": 5,
+     "title": "التربية الإعلامية الرقمية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L05-25a034be.html",
+     "bytes": 6629301,
+     "sha256": "e20544622c9b5e652b94e7de75050392c324fb50f64b279b421cb0ae44c17a3f",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 16.6
+    },
+    {
+     "n": 6,
+     "title": "مصر القديمة والمتحف المصري الكبير",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L06-539074df.html",
+     "bytes": 6369339,
+     "sha256": "e9b542f878a9fc909696d25adac3920d9c5c86188ecb7c376208684ab9d2f2cd",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 15.9
+    },
+    {
+     "n": 7,
+     "title": "حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L07-91f3ba90.html",
+     "bytes": 5627667,
+     "sha256": "7497a294c757472619bde91d74493b9e228ada8416c44d0129b31701da7017e4",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 14.0
     }
    ]
   },
