@@ -1,0 +1,91 @@
+{
+ "generated": "2026-12-30T02:43:00Z",
+ "subjects": [
+  {
+   "id": "programming",
+   "title": "البرمجة سي شارب",
+   "lectures": []
+  },
+  {
+   "id": "computing",
+   "title": "مقدمة الحاسب",
+   "lectures": []
+  },
+  {
+   "id": "qadaya",
+   "title": "القضايا المجتمعية",
+   "lectures": []
+  },
+  {
+   "id": "electronics",
+   "title": "الإلكترونيكس",
+   "lectures": [
+    {
+     "n": 1,
+     "title": "مقدمة · الكميات والمكونات",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L01.html",
+     "bytes": 81239,
+     "sha256": "fc5bb6c709dc3d6f6951d2104e57487c395335dcde2d77f1da17fe6865961188",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l01.ogg",
+     "audio_bytes": 4633210,
+     "audio_sha256": "b5878bc4693c0cf4bf27cc537fe2ae7f0b9b532805bd32cc5402e2ac665d06e8",
+     "minutes": 14.9
+    },
+    {
+     "n": 2,
+     "title": "المفاهيم الأساسية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L02.html",
+     "bytes": 84805,
+     "sha256": "3a6fecc9d06d23e2af941061d9a29f6c39b6bb3be9f1d8686e92b2cc41d839ef",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l02.ogg",
+     "audio_bytes": 4348189,
+     "audio_sha256": "20b756c1ccde5e40e669082ead2b597efdc2deb776f37d80256622a8ea592a18",
+     "minutes": 14.1
+    },
+    {
+     "n": 4,
+     "title": "القوانين الأساسية · كيرشوف",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L04.html",
+     "bytes": 90693,
+     "sha256": "9717ac532086d5ecb8c0315466620d699b566b148ad2aad907d119fb44a690ae",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l04.ogg",
+     "audio_bytes": 3722284,
+     "audio_sha256": "30b04bb578207f880e7d19bb3c69047ea7a877b77c696da893b336012a518e05",
+     "minutes": 11.9
+    },
+    {
+     "n": 5,
+     "title": "التحويلات · دلتا وواي",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L05.html",
+     "bytes": 86099,
+     "sha256": "4c696e9da170a8b6fa57d314e7e439e0ebb844fb977bdec760f5107b74f60817",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l05.ogg",
+     "audio_bytes": 3663853,
+     "audio_sha256": "77ff59497cb3ad3f51a2ce5d3ae426eb791c06ce345ec7e8101dfc2365139a32",
+     "minutes": 11.7
+    },
+    {
+     "n": 6,
+     "title": "تحليل العُقد",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L06.html",
+     "bytes": 86881,
+     "sha256": "7aec4be80d52cc0d4f2ab5dd4e10b4318feff16cc26ab6e51c571ff125f7f4ab",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l06.ogg",
+     "audio_bytes": 3808365,
+     "audio_sha256": "03faddec4b37165db13f3d008813a27e9c7cf4f358dea069fe71784b5ca01e88",
+     "minutes": 12.4
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "title": "الرياضيات",
+   "lectures": []
+  },
+  {
+   "id": "comm",
+   "title": "مهارات الاتصال",
+   "lectures": []
+  }
+ ]
+}
