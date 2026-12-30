@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T02:43:00Z",
+ "generated": "2026-12-30T02:46:00Z",
  "subjects": [
   {
    "id": "programming",
@@ -41,6 +41,17 @@
      "audio_bytes": 4348189,
      "audio_sha256": "20b756c1ccde5e40e669082ead2b597efdc2deb776f37d80256622a8ea592a18",
      "minutes": 14.1
+    },
+    {
+     "n": 3,
+     "title": "القوانين الأساسية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/electronics/L03.html",
+     "bytes": 89777,
+     "sha256": "abb63b3ec5cdd2e9ee7608235c6821494180bd0ff11fb47371c9b3bf3510afa7",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/el-l03.ogg",
+     "audio_bytes": 4794971,
+     "audio_sha256": "f931112f2947f4c29413c94ac20e7f5080e4b02bd03433ceddeb5056ed22fbb3",
+     "minutes": 15.6
     },
     {
      "n": 4,
