@@ -2,7 +2,9 @@
 const SUBJECTS = [
   {id:'programming', name:'البرمجة سي شارب', en:'C# Programming', color:'violet', lectures:[]},
   {id:'computing',   name:'مقدمة الحاسب',    en:'Introduction to Computing', color:'blue', lectures:[]},
-  {id:'qadaya',      name:'القضايا المجتمعية', en:'Community Issues', color:'amber', lectures:[]},
+  {id:'qadaya',      name:'القضايا المجتمعية', en:'Community Issues', color:'amber', lectures:[
+    {n:1, title:'الزيادة السكانية والصحة الإنجابية', file:'lectures/qadaya/L01.html'}
+  ]},
   {id:'electronics', name:'الإلكترونيكس',    en:'Electronics', color:'cyan', lectures:[
     {n:1, title:'مقدمة · الكميات والمكونات', file:'lectures/electronics/L01.html'},
     {n:2, title:'المفاهيم الأساسية', file:'lectures/electronics/L02.html'},
@@ -12,7 +14,10 @@ const SUBJECTS = [
     {n:6, title:'تحليل العُقد', file:'lectures/electronics/L06.html'}
   ]},
   {id:'math', name:'الرياضيات', en:'Mathematics', color:'green', lectures:[]},
-  {id:'comm', name:'مهارات الاتصال', en:'Communication Skills', color:'pink', lectures:[]}
+  {id:'comm', name:'مهارات الاتصال', en:'Communication Skills', color:'pink', lectures:[
+    {n:1, title:'مقدمة في الاتصال', file:'lectures/comm/L01.html'},
+    {n:2, title:'دورة الاتصال وعوائقها', file:'lectures/comm/L02.html'}
+  ]}
 ];
 
 const app = document.getElementById('app');
