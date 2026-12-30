@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T02:46:00Z",
+ "generated": "2026-12-30T03:15:00Z",
  "subjects": [
   {
    "id": "programming",
@@ -14,7 +14,19 @@
   {
    "id": "qadaya",
    "title": "القضايا المجتمعية",
-   "lectures": []
+   "lectures": [
+    {
+     "n": 1,
+     "title": "الزيادة السكانية والصحة الإنجابية",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/L01.html",
+     "bytes": 90330,
+     "sha256": "67f80c80c61eef275461948b218395b8cc66dadbdf42cd3fcc7598093e79c5f5",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/qadaya-L01.mp3",
+     "audio_bytes": 4431825,
+     "audio_sha256": "ed9509663ce216b6f495325e64a2592a6ac4ec24a4f5867593fc920efaf745c5",
+     "minutes": 14.8
+    }
+   ]
   },
   {
    "id": "electronics",
@@ -96,7 +108,30 @@
   {
    "id": "comm",
    "title": "مهارات الاتصال",
-   "lectures": []
+   "lectures": [
+    {
+     "n": 1,
+     "title": "مقدمة في الاتصال",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/L01.html",
+     "bytes": 88621,
+     "sha256": "c78ed752d3ababeb7e0d7ddffb8c46b5660df0c18aee3f014a4c2c1e07a30f80",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/comm-L01.mp3",
+     "audio_bytes": 3607965,
+     "audio_sha256": "b2472713074146a9db49aa70b6fd176541b9a8f57d97539a87d70882208e375c",
+     "minutes": 12.0
+    },
+    {
+     "n": 2,
+     "title": "دورة الاتصال وعوائقها",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/L02.html",
+     "bytes": 76794,
+     "sha256": "400451fea28b28c090a408a9cb53a1dd6d3b4df66722a484fa90a98a3ecdeedb",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/lectures/audio/comm-L02.mp3",
+     "audio_bytes": 2867625,
+     "audio_sha256": "dcee82a82c899f6e2ee60f5930cad6214109be079aefd5d6fefe5c35cbfcc6e8",
+     "minutes": 9.6
+    }
+   ]
   }
  ]
 }
