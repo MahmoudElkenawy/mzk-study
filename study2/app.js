@@ -26,6 +26,7 @@ const SUBJECTS = [
     {n:3, title:'الاجتماعات المباشرة', file:'lectures/comm/L03.html'},
     {n:4, title:'أخلاقيات الحاسوب', file:'lectures/comm/L04.html'},
     {n:5, title:'أهمية أخلاقيات الحاسوب', file:'lectures/comm/L05.html'},
+    {n:6, title:'سياسات أخلاقيات الحاسوب', file:'lectures/comm/comm-L06-5d852205.html'},
     {n:7, title:'الحاسوب والمجتمع', file:'lectures/comm/comm-L07-115c7418%20(2).html'},
     {n:8, title:'جرائم الحاسوب', file:'lectures/comm/comm-L08-4211a25a.html'}
   ]}
