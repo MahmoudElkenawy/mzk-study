@@ -62,9 +62,9 @@
     {
      "n": 5,
      "title": "التربية الإعلامية الرقمية",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L05-25a034be.html",
-     "bytes": 6629301,
-     "sha256": "e20544622c9b5e652b94e7de75050392c324fb50f64b279b421cb0ae44c17a3f",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L05-3262615e.html",
+     "bytes": 6714261,
+     "sha256": "95fb78585f36b0fa7c9909d1de87fd63990c3f3376f72ad09036cea76efd76d5",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
@@ -73,9 +73,9 @@
     {
      "n": 6,
      "title": "مصر القديمة والمتحف المصري الكبير",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L06-539074df.html",
-     "bytes": 6369339,
-     "sha256": "e9b542f878a9fc909696d25adac3920d9c5c86188ecb7c376208684ab9d2f2cd",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L06-004315e5.html",
+     "bytes": 6443019,
+     "sha256": "0bca75f1b0503c00413a13e2cc5fe3b7805ad0d46ee5eb09e2fe30281c99247d",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
@@ -84,9 +84,9 @@
     {
      "n": 7,
      "title": "حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L07-91f3ba90.html",
-     "bytes": 5627667,
-     "sha256": "7497a294c757472619bde91d74493b9e228ada8416c44d0129b31701da7017e4",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/qadaya/soc-L07-c564b05c.html",
+     "bytes": 5695587,
+     "sha256": "bdb6f1c4e4210dc05fc22411ac52d2ea7a18d9ba99d2b352864e9dfe42649293",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
@@ -244,9 +244,9 @@
     {
      "n": 7,
      "title": "الحاسوب والمجتمع",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L07-115c7418%20(2).html",
-     "bytes": 5033163,
-     "sha256": "05577a61de1518e39db61b3497ca1980f7b9a8884e59df0dc646ffa17eb01158",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L07-70ad085f.html",
+     "bytes": 5106843,
+     "sha256": "b16828b8a34a626138c2bc8066f2e4558a51fc28f0e8bdfbde5e16b628192aac",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
@@ -255,42 +255,42 @@
     {
      "n": 8,
      "title": "جرائم الحاسوب",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L08-4211a25a.html",
-     "bytes": 4698475,
-     "sha256": "d9ee0650df75d7b0b0680fea41f42d5eff387b2f4b7eadbd59832843d0282eda",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L08-e0c8b710.html",
+     "bytes": 4777675,
+     "sha256": "19c18f7335d98b972281b1761d2186a67e3b96e8fda60a09a2b0af6e26af26df",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
-     "minutes": 11.8
+     "minutes": 11.7
     },
     {
      "n": 9,
      "title": "تحليل الجريمة والتنقيب في النصوص",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/L09.html",
-     "bytes": 73954,
-     "sha256": "14ba73f4e4d8272d97674484685e8cb45193b62328e7e51cb2508360a9e4cf18",
-     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L09-audio.mp3",
-     "audio_bytes": 3042045,
-     "audio_sha256": "a01cfecde6c9e1b966ff8ee7eb6942cfdb8bd250d6cf7be7e1699670762a51e3",
-     "minutes": 10.1
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L09-b7930cc7.html",
+     "bytes": 4197939,
+     "sha256": "82fc99525bddd92dda2454f938cbcf5c0e9cfe925b11013c637371ac20433a35",
+     "audio_file": null,
+     "audio_bytes": 0,
+     "audio_sha256": null,
+     "minutes": 10.3
     },
     {
      "n": 10,
      "title": "التشفير: الإبدال والنقل والمفاتيح",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L10-4135c89e.html",
-     "bytes": 3987606,
-     "sha256": "1f316a70759958ff4b9a29e6737398846573a652cdcdf35da53fe24df59ae03d",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L10-1d2d6916.html",
+     "bytes": 4050006,
+     "sha256": "fa48583cffc6151c287e5b7bca150d89c0242a449ee1a78f8263dd29a2e72603",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
-     "minutes": 10.0
+     "minutes": 9.9
     },
     {
      "n": 11,
      "title": "أخلاقيات الذكاء الاصطناعي",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L11-0aad8b3e.html",
-     "bytes": 3491312,
-     "sha256": "d01984f6ed9b58bbc771c33f050b21ed07ae3852fd62424479879e7f33b0d0d6",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L11-3eb39343.html",
+     "bytes": 3553712,
+     "sha256": "be5ab6cf954e69f1ac10f9199a873a674ab80ce481b46c02874763464a69e6cd",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
@@ -299,13 +299,13 @@
     {
      "n": 12,
      "title": "أخلاقيات الطائرات بدون طيار",
-     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L12-85359f4a.html",
-     "bytes": 3307448,
-     "sha256": "2a3dd8ef0bb83f37330270cff28e9e95c7dd21f0925a482bc038532bee8dc53e",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L12-69b627ad.html",
+     "bytes": 3369608,
+     "sha256": "38e50df3e37431a04a6eecbf242a4d13e4ad3c8dd3dcb34be2b1dbf59f0d0754",
      "audio_file": null,
      "audio_bytes": 0,
      "audio_sha256": null,
-     "minutes": 8.3
+     "minutes": 8.2
     }
    ]
   }
