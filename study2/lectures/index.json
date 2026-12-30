@@ -264,6 +264,17 @@
      "minutes": 11.8
     },
     {
+     "n": 9,
+     "title": "تحليل الجريمة والتنقيب في النصوص",
+     "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/L09.html",
+     "bytes": 73954,
+     "sha256": "14ba73f4e4d8272d97674484685e8cb45193b62328e7e51cb2508360a9e4cf18",
+     "audio_file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L09-audio.mp3",
+     "audio_bytes": 3042045,
+     "audio_sha256": "a01cfecde6c9e1b966ff8ee7eb6942cfdb8bd250d6cf7be7e1699670762a51e3",
+     "minutes": 10.1
+    },
+    {
      "n": 10,
      "title": "التشفير: الإبدال والنقل والمفاتيح",
      "file": "https://mahmoudelkenawy.github.io/mzk-study/study2/lectures/comm/comm-L10-4135c89e.html",
