@@ -101,7 +101,7 @@ text.warn{fill:var(--warn);font-weight:700}
 <header>
   <div>
     <div class="t" id="hTitle">التحويلات · دلتا وواي — محاضرة 5</div>
-    <div class="s" id="hSub">الإلكترونيات · محاضرة</div>
+    <div class="s" id="hSub">الإلكترونيات · محاضرة 5</div>
   </div>
   <div class="grow"></div>
   <button class="btn" id="zo">−</button>
@@ -116,7 +116,7 @@ text.warn{fill:var(--warn);font-weight:700}
 </header>
 
 <main>
-  <div class="boardwrap"><svg id="board" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="boardwrap"><svg id="board" viewBox="0 0 1200 675" data-phone="0" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <div class="now" id="now"></div>
 </main>
 
@@ -196,8 +196,60 @@ const SYM={
 
 function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
 
+/* ---- phone layout: single centred text column, shapes dropped ---- */
+const PHONE=(window.innerWidth<=640);
+const PW=390, PH=675, PPAD=18;
+function fitFont(text,base,maxw){
+  const n=Math.max(1,(text||"").length);
+  return Math.max(10.5,Math.min(base, (maxw*0.94)/(0.56*n)));
+}
+function isFigureLabel(str){
+  const t=(str||"").trim();
+  if(!t) return true;
+  if(t.length<=6) return true;                                   /* node numbers, "1", "2 A" */
+  if(/^[\d\s.,+\-]+(V|A|Ω|W|mA|kΩ|ohm)?$/i.test(t)) return true; /* 10 V, 5 Ω, 2 A */
+  if(/^[vi]\s*\d$/i.test(t)) return true;                       /* v1, i2 */
+  if(!/[\u0600-\u06FF]/.test(t) && !/\s/.test(t) && t.length<13) return true; /* supernode, ground */
+  return false;
+}
+function renderPhoneScene(ch){
+  const g=el("g",{class:"scene","data-id":ch.id});
+  const inner=PW-2*PPAD;
+  const ops=(ch.scene||[]).filter(o=>o.t==="h"||o.t==="en"||o.t==="txt");
+  const head=ops.filter(o=>o.t==="h").slice(0,1);
+  const sub=ops.filter(o=>o.t==="en").slice(0,1);
+  const body=ops.filter(o=>o.t!=="h"&&o.t!=="en"&&!(o.cls!=="eq"&&isFigureLabel(o.s)));
+  let y=54;
+  head.forEach(o=>{
+    const t=el("text",{x:PW/2,y:y,class:"op h","text-anchor":"middle","data-at":o.at||0});
+    t.textContent=o.s; t.style.direction=(/[\u0600-\u06FF]/.test(o.s)?"rtl":"ltr");
+    t.style.fontSize=fitFont(o.s,21,inner)+"px"; g.appendChild(t); y=82;
+  });
+  sub.forEach(o=>{
+    const t=el("text",{x:PW/2,y:y,class:"op en","text-anchor":"middle","data-at":o.at||0});
+    t.textContent=o.s; t.style.direction="ltr";
+    t.style.fontSize=fitFont(o.s,13,inner)+"px"; g.appendChild(t); y=112;
+  });
+  const n=body.length;
+  if(n){
+    const top=y+14, bottom=PH-24;
+    const step=Math.min(42,(bottom-top)/n);
+    let yy=top+step*0.5;
+    body.forEach(o=>{
+      const t=el("text",{x:PW/2,y:yy,class:"op t "+(o.cls||""),"text-anchor":"middle","data-at":o.at||0});
+      t.textContent=o.s;
+      t.style.direction=(/[\u0600-\u06FF]/.test(o.s)?"rtl":"ltr");
+      t.style.fontSize=fitFont(o.s,Math.min(19,step*0.56),inner)+"px";
+      g.appendChild(t); yy+=step;
+    });
+  }
+  g._flows=[];
+  return g;
+}
+
 /* ---- render one chunk's scene into a <g> ---- */
 function renderScene(ch){
+  if(PHONE) return renderPhoneScene(ch);
   const g=el("g",{class:"scene","data-id":ch.id});
   const flows=[];
   (ch.scene||[]).forEach(op=>{
@@ -434,18 +486,25 @@ const quizEl=$("#quiz");
   const d=document.createElement("div"); d.className="q";
   const qt=document.createElement("div"); qt.className="qt"; qt.innerHTML=(qi+1)+". "+esc(q.q); d.appendChild(qt);
   const why=document.createElement("div"); why.className="why";
-  q.opts.forEach((o,oi)=>{
+  const QOPTS=q.opts||null;
+  if(!QOPTS){
+    const b=document.createElement("button"); b.className="opt"; b.innerHTML="اعرض الإجابة";
+    b.onclick=()=>{ if(d.classList.contains("done")) return; d.classList.add("done");
+      b.classList.add("right"); why.innerHTML=`<div><span class="ok">الإجابة</span> — ${esc(q.a||"")}</div>`; };
+    d.appendChild(b); d.appendChild(why); quizEl.appendChild(d); return;
+  }
+  QOPTS.forEach((o,oi)=>{
     const b=document.createElement("button"); b.className="opt"; b.innerHTML=esc(o.t);
     b.onclick=()=>{
       if(d.classList.contains("done")) return;
       d.classList.add("done");
       [...d.querySelectorAll(".opt")].forEach((bb,k)=>{
-        if(q.opts[k].ok) bb.classList.add("right");
+        if(QOPTS[k].ok) bb.classList.add("right");
         else if(k===oi) bb.classList.add("wrong");
         const mk=document.createElement("span"); mk.className="mk";
-        mk.textContent=q.opts[k].ok?"✓":"✕"; bb.appendChild(mk);
+        mk.textContent=QOPTS[k].ok?"✓":"✕"; bb.appendChild(mk);
       });
-      why.innerHTML=q.opts.map(o2=>`<div><span class="${o2.ok?'ok':'no'}">${o2.ok?'صح':'غلط'}</span> — ${esc(o2.t)}: ${esc(o2.why)}</div>`).join("");
+      why.innerHTML=QOPTS.map(o2=>`<div><span class="${o2.ok?'ok':'no'}">${o2.ok?'صح':'غلط'}</span> — ${esc(o2.t)}: ${esc(o2.why)}</div>`).join("");
     };
     d.appendChild(b);
   });
@@ -483,15 +542,18 @@ document.getElementById("theme").onclick=e=>{
   document.body.classList.toggle("light");
   e.target.textContent=document.body.classList.contains("light")?"☀":"☾";
 };
-let zoom=(window.innerWidth<760?1.9:1);
+let zoom=1;
 function applyZoom(){
   document.documentElement.style.setProperty("--zoom",zoom);
   const w=document.querySelector(".boardwrap");
   if(w&&zoom>1) requestAnimationFrame(()=>{ w.scrollLeft=(w.scrollWidth-w.clientWidth)/2; });
 }
-document.getElementById("zi").onclick=()=>{zoom=Math.min(3,zoom+0.3);applyZoom();};
-document.getElementById("zo").onclick=()=>{zoom=Math.max(1,zoom-0.3);applyZoom();};
+document.getElementById("zi").onclick=()=>{zoom=Math.min(3,zoom+0.3);applyZoom();
+if(window.innerWidth<=640){document.getElementById("board").setAttribute("viewBox","0 0 390 675");}};
+document.getElementById("zo").onclick=()=>{zoom=Math.max(1,zoom-0.3);applyZoom();
+if(window.innerWidth<=640){document.getElementById("board").setAttribute("viewBox","0 0 390 675");}};
 applyZoom();
+if(window.innerWidth<=640){document.getElementById("board").setAttribute("viewBox","0 0 390 675");}
 
 const qp=new URLSearchParams(location.search);
 if(qp.get("static")){const st=document.createElement("style");st.textContent="*{transition:none!important}";document.head.appendChild(st);}
