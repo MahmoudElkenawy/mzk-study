@@ -6,6 +6,7 @@ const SUBJECTS = [
     {n:1, title:'الزيادة السكانية والصحة الإنجابية', file:'lectures/qadaya/L01.html'},
     {n:2, title:'حقوق الإنسان', file:'lectures/qadaya/L02.html'},
     {n:3, title:'الشفافية ومكافحة الفساد', file:'lectures/qadaya/soc-L03-2f77b975%20(2).html'},
+    {n:4, title:'سماحة الأديان وآداب الحوار', file:'lectures/qadaya/L04.html'},
     {n:5, title:'التربية الإعلامية الرقمية', file:'lectures/qadaya/soc-L05-25a034be.html'},
     {n:6, title:'مصر القديمة والمتحف المصري الكبير', file:'lectures/qadaya/soc-L06-539074df.html'},
     {n:7, title:'حقوق وواجبات العاملين بالقطاعات الطبية والهندسية والتكنولوجية', file:'lectures/qadaya/soc-L07-91f3ba90.html'}
@@ -24,7 +25,9 @@ const SUBJECTS = [
     {n:2, title:'دورة الاتصال وعوائقها', file:'lectures/comm/L02.html'},
     {n:3, title:'الاجتماعات المباشرة', file:'lectures/comm/L03.html'},
     {n:4, title:'أخلاقيات الحاسوب', file:'lectures/comm/L04.html'},
-    {n:5, title:'أهمية أخلاقيات الحاسوب', file:'lectures/comm/L05.html'}
+    {n:5, title:'أهمية أخلاقيات الحاسوب', file:'lectures/comm/L05.html'},
+    {n:7, title:'الحاسوب والمجتمع', file:'lectures/comm/comm-L07-115c7418%20(2).html'},
+    {n:8, title:'جرائم الحاسوب', file:'lectures/comm/comm-L08-4211a25a.html'}
   ]}
 ];
 
