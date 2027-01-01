@@ -95,6 +95,8 @@ text.warn{fill:var(--warn);font-weight:700}
   .now{font-size:16px}
 }
 
+
+.enq{unicode-bidi:isolate;direction:ltr;display:inline-block}
 </style>
 </head>
 <body class="dark">
@@ -431,13 +433,23 @@ function loop(){
 if(hasAudio){ audio.addEventListener("ended",()=>{playing=false;playBtn.textContent="▶";}); }
 
 /* ---- quiz ---- */
+/* LTR isolation for math/Latin runs inside an Arabic line, so bidi cannot reorder them */
+const MCHAR = "[0-9A-Za-z+\\-\\u2212\\u00d7\\u00f7\\u00b7*/^().=<>\\u221a\\u03c0\\u2264\\u2265\\u2260]";
+const MRUN = new RegExp(MCHAR+"+(?:[ \\t]+"+MCHAR+"+)*","g");
+function iso(raw){
+  return String(raw).replace(MRUN,(m)=>{
+    let trail=""; const t=m.match(/[.]+$/); if(t){ trail=t[0]; m=m.slice(0,-t[0].length); }
+    if(!/[0-9A-Za-z]/.test(m)) return m+trail;
+    return '<span class="enq">'+esc(m)+'</span>'+trail;
+  });
+}
 const quizEl=$("#quiz");
 (LECTURE.quiz||[]).forEach((q,qi)=>{
   const d=document.createElement("div"); d.className="q";
-  const qt=document.createElement("div"); qt.className="qt"; qt.innerHTML=(qi+1)+". "+esc(q.q); d.appendChild(qt);
+  const qt=document.createElement("div"); qt.className="qt"; qt.innerHTML=(qi+1)+". <span class=\"enq\">"+esc(q.q)+"</span>"; d.appendChild(qt);
   const why=document.createElement("div"); why.className="why";
   q.opts.forEach((o,oi)=>{
-    const b=document.createElement("button"); b.className="opt"; b.innerHTML=esc(o.t);
+    const b=document.createElement("button"); b.className="opt"; b.innerHTML="<span class=\"enq\">"+esc(o.t)+"</span>";
     b.onclick=()=>{
       if(d.classList.contains("done")) return;
       d.classList.add("done");
@@ -447,7 +459,7 @@ const quizEl=$("#quiz");
         const mk=document.createElement("span"); mk.className="mk";
         mk.textContent=q.opts[k].ok?"✓":"✕"; bb.appendChild(mk);
       });
-      why.innerHTML=q.opts.map(o2=>`<div><span class="${o2.ok?'ok':'no'}">${o2.ok?'صح':'غلط'}</span> — ${esc(o2.t)}: ${esc(o2.why)}</div>`).join("");
+      why.innerHTML=q.opts.map(o2=>`<div><span class="${o2.ok?'ok':'no'}">${o2.ok?'صح':'غلط'}</span> — <span class="enq">${esc(o2.t)}</span>: ${iso(o2.why)}</div>`).join("");
     };
     d.appendChild(b);
   });
